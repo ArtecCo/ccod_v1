@@ -59,20 +59,31 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 .resource-report-table { table-layout:fixed; }
 .resource-report-table th, .resource-report-table td { font-size:6.6pt; padding:1.5mm 1mm; }
 </style>
+@include('reports.pdf.partials.page-frame-styles')
 </head>
 <body>
-<div class="page-header"><table><tr>
-    <td class="logo-cell">
-        <img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">
-    </td>
-    <td class="brand-cell">{{ $reportBrandTitle }}</td>
-</tr></table></div>
-<div class="footer">System generated report <span class="right">Page <span class="page-number"></span></span></div>
-<div class="cover"><div class="cover-inner">
-    <div class="cover-kicker">Consolidated report</div><div class="cover-rule"></div>
-    <h1>Consolidated report</h1>
-    <div class="cover-meta">{{ $report->scope_name }}<br>{{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}<br>Generated {{ $generatedAt->format('d M Y H:i') }}</div>
-</div></div>
+@include('reports.pdf.partials.page-frame')
+<div class="cover">
+    <div class="cover-inner">
+        <div class="cover-kicker">Consolidated report</div>
+        <div class="cover-rule"></div>
+        <h1>Consolidated report</h1>
+        <div class="cover-meta">
+            {{ $report->scope_name }}
+            @if(in_array($report->scope_type, ['project', 'business_unit'], true))
+                <div class="cover-subscriptions">
+                    <div class="cover-subscriptions-title">Subscriptions in scope</div>
+                    <ul>
+                        @foreach($scopeSubscriptions as $subscription)
+                            <li>{{ $subscription->display_name }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            <div>{{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}</div>
+        </div>
+    </div>
+</div>
 <h2>Report index</h2>
 <table><thead><tr><th>Report section</th><th>Starting page</th><th>Pages</th></tr></thead><tbody>
 @foreach($index as $item)
