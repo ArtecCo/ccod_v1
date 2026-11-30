@@ -2,60 +2,65 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-@php($primaryColor = $primaryColor ?? '#64748b')
-<style>
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 400;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Regular.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 500;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Medium.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 600;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-SemiBold.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 700;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Bold.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: italic;
-    font-weight: 400;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Italic.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: italic;
-    font-weight: 700;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-BoldItalic.ttf') }}') format('truetype');
-}
+@php
+    $primaryColor = $primaryColor ?? '#64748b';
+    $fontUri = static function (string $file): string {
+        $path = str_replace(DIRECTORY_SEPARATOR, '/', public_path('fonts/instrument_sans/static/'.$file));
+        return 'file://'.(str_starts_with($path, '/') ? '' : '/').$path;
+    };
+@endphp
+<style>@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Regular.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:500; src:url('{{ $fontUri('InstrumentSans-Medium.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:600; src:url('{{ $fontUri('InstrumentSans-SemiBold.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:700; src:url('{{ $fontUri('InstrumentSans-Bold.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Italic.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:700; src:url('{{ $fontUri('InstrumentSans-BoldItalic.ttf') }}') format('truetype'); }
 
-@page { margin:25mm 20mm; }
-body { font-family: 'Instrument Sans', sans-serif; color:#20252b; font-size:10pt; line-height:1.55; }
-.cover { height:245mm; text-align:center; page-break-after:always; }
-.cover-inner { padding-top:78mm; }
-.logo { max-width:150px; max-height:48px; margin-bottom:24px; }
-.brand { font-size:10pt; font-weight:bold; letter-spacing:2px; color:#526171; text-transform:uppercase; }
-h1 { font-size:27pt; font-weight:normal; margin:15px 0; }
-.rule { width:70px; border-top:2px solid {{ $primaryColor }}; margin:25px auto; }
-.meta { color:#687582; line-height:2; }
-h2 { font-size:17pt; font-weight:normal; margin:0 0 20px; border-left:3px solid {{ $primaryColor }}; padding-left:9px; }
-table { width:100%; border-collapse:collapse; }
-th { text-align:left; background:{{ $primaryColor }}; padding:10px 8px; color:#ffffff; font-size:8pt; }
-td { padding:11px 8px; border-bottom:1px solid #e0e4e8; font-size:9pt; }
-.footer { position:fixed; bottom:-14mm; left:0; right:0; border-top:1px solid #d8dde2; padding-top:5px; color:#77818a; font-size:7pt; }
-.page-number:before { content: counter(page) " / " counter(pages); }
+@page { margin:30mm 18mm 23mm 18mm; }
+html, body { margin:0; padding:0; }
+body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt; line-height:1.42; }
+.page-header { position:fixed; top:-22mm; left:0; right:0; height:16mm; border-bottom:1px solid #d9e0e7; }
+.page-header table { width:100%; border-collapse:collapse; margin:0; table-layout:fixed; }
+.page-header td { border:0; padding:0 0 3mm; vertical-align:middle; }
+.page-header .logo-cell { width:38%; text-align:left; }
+.page-header .brand-cell { width:62%; text-align:right; color:#243244; font-size:9pt; font-weight:700; letter-spacing:.2pt; }
+.page-header .logo { max-width:82px; max-height:13mm; }
+.page-header .brand-accent { color:{{ $primaryColor }}; }
+.footer { position:fixed; bottom:-15mm; left:0; right:0; border-top:1px solid #d9e0e7; padding-top:2.5mm; color:#64748b; font-size:7pt; }
+.footer .right { float:right; }
+.page-number:before { content:counter(page) " / " counter(pages); }
+.cover { height:244mm; width:100%; display:table; table-layout:fixed; page-break-after:always; }
+.cover-inner { display:table-cell; vertical-align:middle; text-align:center; }
+.cover-rule { width:64px; border-top:3px solid {{ $primaryColor }}; margin:8mm auto; }
+.cover-kicker { color:{{ $primaryColor }}; font-size:8pt; font-weight:700; letter-spacing:1.5pt; text-transform:uppercase; }
+h1 { font-size:25pt; line-height:1.18; font-weight:600; margin:0 0 5mm; color:#17212b; }
+.cover-meta { color:#64748b; font-size:10pt; line-height:1.8; }
+h2 { font-size:15pt; line-height:1.25; font-weight:600; margin:0 0 3mm; color:#17212b; border-left:3px solid {{ $primaryColor }}; padding:1mm 0 1mm 3mm; }
+h3 { font-size:9.5pt; font-weight:600; margin:7mm 0 2.5mm; color:#263548; border-bottom:1px solid #dce3ea; padding-bottom:1.5mm; page-break-after:avoid; }
+p { margin:2mm 0 3mm; }
+table { width:100%; border-collapse:collapse; table-layout:auto; margin:2.5mm 0 4mm; }
+thead { display:table-header-group; }
+tr { page-break-inside:avoid; }
+th { text-align:left; background:{{ $primaryColor }}; color:#fff; font-size:7pt; font-weight:600; padding:2mm 1.6mm; border:0.4pt solid {{ $primaryColor }}; vertical-align:middle; overflow-wrap:anywhere; }
+td { padding:1.8mm 1.6mm; border-bottom:0.5pt solid #e1e7ed; vertical-align:top; font-size:7.2pt; overflow-wrap:anywhere; word-wrap:break-word; }
+tbody tr:nth-child(even) td { background:#f7f9fb; }
+.muted { color:#64748b; }
+.empty { padding:4mm; border:1px solid #dce3ea; color:#64748b; background:#f8fafc; }
+.small { font-size:6.5pt; }
+.summary-grid { width:100%; display:table; table-layout:fixed; border-spacing:2.5mm 0; margin:3mm -2.5mm 5mm; }
+.summary-card { display:table-cell; width:33.33%; padding:3mm; border:1px solid #dce3ea; border-top:2.5pt solid {{ $primaryColor }}; background:#f8fafc; vertical-align:top; }
+.summary-label { color:#64748b; font-size:6.8pt; margin-bottom:1.5mm; }
+.summary-value { color:#17212b; font-size:12pt; font-weight:700; overflow-wrap:anywhere; }
+.chart-panel { border:1px solid #dce3ea; padding:3mm; margin:2mm 0 4mm; background:#fff; }
+.cost-history-svg { display:block; width:100%; height:43mm; }
+.chart-months { width:100%; table-layout:fixed; margin:0; }
+.chart-months td { border:0; background:transparent!important; padding:1mm 0 0; text-align:center; font-size:5.8pt; color:#64748b; white-space:nowrap; }
+.top-resources-table { table-layout:fixed; }\n.top-resources-table th { font-size:6.4pt; padding:1.5mm 1mm; }
+.top-resources-table td { font-size:6.5pt; padding:1.5mm 1mm; }
+.distribution { display:table; width:100%; table-layout:fixed; }
+.pie-chart { display:table-cell; width:34%; vertical-align:middle; text-align:center; }
+.distribution-table { display:table-cell; width:66%; vertical-align:middle; }
+.distribution-table table { margin-top:0; }\n.url-report-table { table-layout:fixed; }\n.url-report-table th, .url-report-table td { font-size:6.2pt; padding:1.2mm .8mm; }\n.resource-report-table { table-layout:fixed; }\n.resource-report-table th, .resource-report-table td { font-size:6.6pt; padding:1.5mm 1mm; }
 </style>
 </head>
 <body>
