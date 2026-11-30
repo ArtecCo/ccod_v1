@@ -5,9 +5,9 @@ html, body { margin: 0; padding: 0; width: 100%; max-width: 100%; }
 body { font-family: 'Instrument Sans'; color: #20252b; font-size: 8.5pt; line-height: 1.42; }
 .page-header {
     position: fixed;
-    top: 7mm;
-    left: 18mm;
-    right: 18mm;
+    top: -22mm;
+    left: 0;
+    right: 0;
     height: 12mm;
     border-bottom: 0.5pt solid #d9e0e7;
 }
@@ -26,9 +26,9 @@ body { font-family: 'Instrument Sans'; color: #20252b; font-size: 8.5pt; line-he
 .page-header .logo { max-width: 82px; max-height: 11mm; }
 .footer {
     position: fixed;
-    bottom: 8mm;
-    left: 18mm;
-    right: 18mm;
+    bottom: -15mm;
+    left: 0;
+    right: 0;
     min-height: 5mm;
     border-top: 0.5pt solid #d9e0e7;
     padding-top: 2mm;
