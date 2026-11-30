@@ -379,7 +379,7 @@ class ReportPdfService
             }
         }
 
-        throw new \\RuntimeException('The report logo could not be resolved. Configure a logo in Developer > Styling or restore Bosch-Logo-2001.png.');
+        return null;
     }
 
     private function pageCount(string $path): int
