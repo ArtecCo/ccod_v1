@@ -69,7 +69,7 @@ td { padding:11px 8px; border-bottom:1px solid #e0e4e8; font-size:9pt; }
     <h1>Consolidated report</h1>
     <div class="meta">{{ $report->scope_name }}<br>{{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}<br>Generated {{ $generatedAt->format('d M Y H:i') }}</div>
 </div></div>
-<div class="page-break"></div><h2>Report index</h2>
+<h2>Report index</h2>
 <table><thead><tr><th>Report section</th><th>Starting page</th><th>Pages</th></tr></thead><tbody>
 @foreach($index as $item)
 <tr><td>{{ $item['title'] }}</td><td>{{ $item['page'] }}</td><td>{{ $item['pages'] }}</td></tr>
