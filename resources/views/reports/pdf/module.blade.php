@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 @php
-    $primaryColor = $primaryColor ?? '#64748b';
+    $primaryColor = $primaryColor ?? '#d97706';
 @endphp
-<style>@page { size:A4 portrait; margin:25mm 18mm 22mm 18mm; }
+<style>@page { margin:25mm 18mm 22mm 18mm; }
 
 html, body { margin:0; padding:0; width:100%; max-width:100%; }
 body { font-family:'Instrument Sans'; color:#20252b; font-size:8.5pt; line-height:1.42; }
@@ -137,49 +137,66 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
     <h3>12-month actual cost history</h3>
     @if(count($valid))
     @php
-        // Dompdf does not reliably paint inline SVG in every Windows/IIS
-        // deployment. Render the history as a native HTML/CSS chart instead.
-        $chartBars = [];
-        foreach ($history as $row) {
-            $value = $row->actual_cost === null ? null : (float) $row->actual_cost;
-            $height = $value === null ? 0 : max(2, (int) round((($value - $min) / $range) * 34 + 4));
-            $chartBars[] = ['label' => $row->period_start->format('M y'), 'value' => $value, 'height' => $height];
+        $chartWidth = 720;
+        $left = 62; $right = 704; $top = 18; $bottom = 188;
+        $plotHeight = $bottom - $top; $plotWidth = $right - $left;
+        $chartPoints = [];
+        foreach ($history as $i => $row) {
+            if ($row->actual_cost === null) continue;
+            $value = (float) $row->actual_cost;
+            $x = count($history) > 1 ? $left + ($i * $plotWidth / (count($history) - 1)) : ($left + $plotWidth / 2);
+            $y = $bottom - (($value - $min) / $range * ($plotHeight - 16)) - 8;
+            $chartPoints[] = ['x'=>round($x,2),'y'=>round($y,2),'label'=>$row->period_start->format('M y')];
         }
-        $maxLabel = count($valid) ? number_format((float) max($valid), 2) : '0.00';
-        $minLabel = count($valid) ? number_format((float) min($valid), 2) : '0.00';
+        $lineSegments = [];
+        $previous = null;
+        foreach ($history as $i => $row) {
+            if ($row->actual_cost === null) { $previous = null; continue; }
+            $value = (float) $row->actual_cost;
+            $point = [
+                'x' => count($history) > 1 ? $left + ($i * $plotWidth / (count($history) - 1)) : ($left + $plotWidth / 2),
+                'y' => $bottom - (($value - $min) / $range * ($plotHeight - 16)) - 8,
+            ];
+            if ($previous !== null) $lineSegments[] = [$previous, $point];
+            $previous = $point;
+        }
+        $maxLabel = number_format((float) max($valid), 2);
+        $midLabel = number_format(((float) max($valid) + (float) min($valid)) / 2, 2);
+        $minLabel = number_format((float) min($valid), 2);
     @endphp
-    <div class="chart-panel" style="border:1px solid #dce3ea;padding:3mm;margin:2mm 0 4mm;">
-      <table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:0;">
-        <tbody>
-          <tr>
-            <td style="width:13%;border:0;border-bottom:1px solid #94a3b8;padding:0 2mm 0 0;vertical-align:top;color:#64748b;font-size:6pt;">{{ $maxLabel }}</td>
-            <td style="border:0;border-bottom:1px solid #e5eaf0;padding:0;vertical-align:bottom;height:38mm;">
-              <table style="width:100%;height:38mm;border-collapse:collapse;table-layout:fixed;margin:0;">
-                <tbody><tr>
-                @foreach($chartBars as $bar)
-                  <td style="border:0;border-bottom:1px solid #94a3b8;padding:0 1px;vertical-align:bottom;text-align:center;">
-                    @if($bar['value'] !== null)
-                      <div style="height:{{ $bar['height'] }}mm;background:{{ $primaryColor }};border:0.3pt solid {{ $primaryColor }};"></div>
-                    @endif
-                  </td>
-                @endforeach
-                </tr></tbody>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="border:0;padding:1mm 2mm 0 0;color:#64748b;font-size:6pt;">{{ $minLabel }}</td>
-            <td style="border:0;padding:1mm 0 0;">
-              <table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:0;"><tbody><tr>
-                @foreach($chartBars as $bar)
-                  <td style="border:0;padding:0;text-align:center;color:#64748b;font-size:5.5pt;">{{ $bar['label'] }}</td>
-                @endforeach
-              </tr></tbody></table>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="muted small" style="margin-top:2mm;">Monthly actual cost · {{ $currency ?: 'currency not specified' }}. Bars show recorded monthly values.</div>
+    <div class="chart-panel">
+      <svg class="cost-history-svg" viewBox="0 0 720 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monthly actual cost line chart">
+        <g stroke="#dce3ea" stroke-width="1">
+          <line x1="62" y1="18" x2="704" y2="18"/>
+          <line x1="62" y1="103" x2="704" y2="103"/>
+          <line x1="62" y1="188" x2="704" y2="188"/>
+        </g>
+        <g stroke="#64748b" stroke-width="1.2">
+          <line x1="62" y1="18" x2="62" y2="188"/>
+          <line x1="62" y1="188" x2="704" y2="188"/>
+        </g>
+        <g fill="#64748b" font-size="11" font-family="Instrument Sans, sans-serif">
+          <text x="54" y="22" text-anchor="end">{{ $maxLabel }}</text>
+          <text x="54" y="107" text-anchor="end">{{ $midLabel }}</text>
+          <text x="54" y="192" text-anchor="end">{{ $minLabel }}</text>
+        </g>
+        <g stroke="{{ $primaryColor }}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          @foreach($lineSegments as [$from, $to])
+            <line x1="{{ $from['x'] }}" y1="{{ $from['y'] }}" x2="{{ $to['x'] }}" y2="{{ $to['y'] }}"/>
+          @endforeach
+        </g>
+        <g fill="{{ $primaryColor }}" stroke="#fff" stroke-width="2">
+          @foreach($chartPoints as $point)
+            <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4"/>
+          @endforeach
+        </g>
+        <g fill="#64748b" font-size="10" font-family="Instrument Sans, sans-serif" text-anchor="middle">
+          @foreach($chartPoints as $point)
+            <text x="{{ $point['x'] }}" y="211">{{ $point['label'] }}</text>
+          @endforeach
+        </g>
+      </svg>
+      <div class="muted small">Monthly actual cost · {{ $currency ?: 'currency not specified' }}. Line connects recorded monthly values.</div>
     </div>
     @else<div class="empty">No 12-month cost history is available.</div>@endif
 
