@@ -399,10 +399,10 @@ class ReportPdfService
                 throw new \RuntimeException('Unable to resolve report font path: '.$font['file']);
             }
 
-            $uri = 'file://'.str_replace(DIRECTORY_SEPARATOR, '/', $path);
-            if (preg_match('/^[A-Za-z]:\//', str_replace('file://', '', $uri))) {
-                $uri = 'file:///'.substr($uri, 7);
-            }
+            // Dompdf validates file:// URIs by stripping exactly the
+            // "file://" prefix before calling realpath(). On Windows this
+            // must leave C:/...; file:///C:/... becomes invalid /C:/....
+            $uri = 'file://'.str_replace('\\', '/', $path);
 
             if (! $metrics->registerFont([
                 'family' => 'Instrument Sans',
