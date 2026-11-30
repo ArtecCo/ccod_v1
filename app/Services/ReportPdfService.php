@@ -74,7 +74,7 @@ class ReportPdfService
             ])->setPaper('a4', 'portrait')->setOptions([
                 'isRemoteEnabled' => false,
                 'isHtml5ParserEnabled' => true,
-                'defaultFont' => 'DejaVu Sans',
+                'defaultFont' => 'Instrument Sans',
             ])->save($absolutePath);
 
             $modulePaths[$type] = $absolutePath;
@@ -117,7 +117,7 @@ class ReportPdfService
                 'generatedAt' => now(),
             ])->setPaper('a4', 'portrait')->setOptions([
                 'isRemoteEnabled' => false,
-                'defaultFont' => 'DejaVu Sans',
+                'defaultFont' => 'Instrument Sans',
             ])->output();
 
             $frontMatterPath = Storage::disk('local')->path($directory.'/front-matter.pdf');

@@ -6,8 +6,45 @@
     $primaryColor = $primaryColor ?? '#64748b';
 @endphp
 <style>
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 400;
+    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Regular.ttf') }}') format('truetype');
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 500;
+    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Medium.ttf') }}') format('truetype');
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 600;
+    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-SemiBold.ttf') }}') format('truetype');
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 700;
+    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Bold.ttf') }}') format('truetype');
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: italic;
+    font-weight: 400;
+    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Italic.ttf') }}') format('truetype');
+}
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: italic;
+    font-weight: 700;
+    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-BoldItalic.ttf') }}') format('truetype');
+}
+
 @page { margin: 25mm 18mm 22mm 18mm; }
-body { font-family: DejaVu Sans, sans-serif; color:#20252b; font-size:9pt; line-height:1.55; }
+body { font-family: 'Instrument Sans', sans-serif; color:#20252b; font-size:9pt; line-height:1.55; }
 .cover { height:235mm; text-align:center; }
 .cover-inner { padding-top:75mm; }
 .logo { max-width:150px; max-height:48px; margin-bottom:24px; }
