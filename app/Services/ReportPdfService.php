@@ -378,15 +378,8 @@ class ReportPdfService
             }
         }
 
-        // Keep the header branded when no custom logo has been configured.
-        // Use the product monogram, never a third-party/customer logo.
-        $mark = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="54" viewBox="0 0 180 54">'
-            . '<rect x="1" y="1" width="52" height="52" rx="8" fill="#17212b"/>'
-            . '<path d="M14 17h26M14 27h19M14 37h26" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>'
-            . '<text x="64" y="35" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#17212b">CCOD</text>'
-            . '</svg>';
-
-        return 'data:image/svg+xml;base64,'.base64_encode($mark);
+        // Let the PDF template render its native CCOD monogram fallback.
+        return null;
     }
 
     private function pageCount(string $path): int
