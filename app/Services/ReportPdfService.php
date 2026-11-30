@@ -65,7 +65,7 @@ class ReportPdfService
             app('dompdf.wrapper')->loadView('reports.pdf.module', [
                 'primaryColor' => $primaryColor,
                 'brandName' => FilamentStyling::brandName(),
-                'reportBrandTitle' => 'Cloud Cost Optimization Dashboard (CCOD)',
+                'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard (CCOD)',
                 'logoPath' => $this->logoDataUri(),
                 'report' => $report,
                 'label' => self::REPORT_LABELS[$type],
@@ -112,7 +112,7 @@ class ReportPdfService
             $frontMatter = app('dompdf.wrapper')->loadView('reports.pdf.consolidated-front', [
                 'primaryColor' => $primaryColor,
                 'brandName' => FilamentStyling::brandName(),
-                'reportBrandTitle' => 'Cloud Cost Optimization Dashboard (CCOD)',
+                'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard (CCOD)',
                 'logoPath' => $this->logoPath(),
                 'report' => $report,
                 'index' => $index,
