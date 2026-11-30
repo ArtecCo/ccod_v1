@@ -340,7 +340,7 @@ class ReportPdfService
             }
 
             // Filament's built-in palettes commonly store each shade as "R, G, B".
-            if (is_string($channels[0]) && preg_match('/^\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*$/', $channels[0], $matches)) {
+            if (is_string($channels[0]) && preg_match('/^\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$/', $channels[0], $matches)) {
                 return sprintf(
                     '#%02x%02x%02x',
                     min(255, (int) $matches[1]),
@@ -360,7 +360,7 @@ class ReportPdfService
             return '#'.strtolower($matches[1]);
         }
 
-        if (preg_match('/^rgba?\\(\\s*(\\d{1,3})[\\s,]+(\\d{1,3})[\\s,]+(\\d{1,3})/i', $value, $matches)) {
+        if (preg_match('/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i', $value, $matches)) {
             return sprintf(
                 '#%02x%02x%02x',
                 min(255, (int) $matches[1]),
