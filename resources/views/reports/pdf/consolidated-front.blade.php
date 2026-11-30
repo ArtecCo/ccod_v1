@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 @php
-    $primaryColor = $primaryColor ?? '#64748b';
+    $primaryColor = $primaryColor ?? '#d97706';
 @endphp
-<style>@page { size:A4 portrait; margin:25mm 18mm 22mm 18mm; }
+<style>@page { margin:25mm 18mm 22mm 18mm; }
 
 html, body { margin:0; padding:0; width:100%; max-width:100%; }
 body { font-family:'Instrument Sans'; color:#20252b; font-size:8.5pt; line-height:1.42; }
