@@ -324,7 +324,11 @@ class ReportPdfService
     private function reportPrimaryColor(): string
     {
         $palette = FilamentStyling::colors()['primary'] ?? [];
-        $value = $palette[600] ?? $palette[500] ?? '#64748b';
+        $value = $palette[600] ?? $palette[500] ?? null;
+
+        if (! is_string($value) || trim($value) === '') {
+            throw new \\RuntimeException('The configured primary brand colour could not be resolved for the PDF report.');
+        }
 
         if (is_array($value) && count($value) >= 3) {
             $channels = array_values($value);
@@ -342,7 +346,7 @@ class ReportPdfService
             return sprintf('#%02x%02x%02x', min(255, (int) $matches[1]), min(255, (int) $matches[2]), min(255, (int) $matches[3]));
         }
 
-        return '#64748b';
+        throw new \\RuntimeException('The configured primary brand colour is not a supported HEX or RGB value: '.$value);
     }
 
     /**
@@ -447,7 +451,14 @@ class ReportPdfService
             throw new \RuntimeException('The configured CCOD logo file is empty: '.$path);
         }
 
-        return 'data:'.$mime.';base64,'.base64_encode($contents);
+        $absolutePath = realpath($disk->path($path));
+
+        if ($absolutePath === false || ! is_readable($absolutePath)) {
+            throw new \\RuntimeException('The configured CCOD logo cannot be read by the PDF renderer: '.$path);
+        }
+
+        // Dompdf's Windows resolver expects file://C:/..., not file:///C:/....
+        return 'file://'.str_replace('\\\\', '/', $absolutePath);
     }
 
     private function pageCount(string $path): int
