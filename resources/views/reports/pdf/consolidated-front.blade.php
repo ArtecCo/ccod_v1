@@ -9,17 +9,17 @@
         return 'file://'.(str_starts_with($path, '/') ? '' : '/').$path;
     };
 @endphp
-<style>@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Regular.ttf') }}') format('truetype'); }
+<style>@page { size:A4 portrait; margin:25mm 18mm 22mm 18mm; }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Regular.ttf') }}') format('truetype'); }
 @font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:500; src:url('{{ $fontUri('InstrumentSans-Medium.ttf') }}') format('truetype'); }
 @font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:600; src:url('{{ $fontUri('InstrumentSans-SemiBold.ttf') }}') format('truetype'); }
 @font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:700; src:url('{{ $fontUri('InstrumentSans-Bold.ttf') }}') format('truetype'); }
 @font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Italic.ttf') }}') format('truetype'); }
 @font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:700; src:url('{{ $fontUri('InstrumentSans-BoldItalic.ttf') }}') format('truetype'); }
 
-@page { margin:30mm 18mm 23mm 18mm; }
 html, body { margin:0; padding:0; }
 body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt; line-height:1.42; }
-.page-header { position:fixed; top:-22mm; left:0; right:0; height:16mm; border-bottom:1px solid #d9e0e7; }
+.page-header { position:fixed; top:-19mm; left:0; right:0; height:15mm; border-bottom:1px solid #d9e0e7; }
 .page-header table { width:100%; border-collapse:collapse; margin:0; table-layout:fixed; }
 .page-header td { border:0; padding:0 0 3mm; vertical-align:middle; }
 .page-header .logo-cell { width:38%; text-align:left; }
@@ -29,7 +29,7 @@ body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt
 .footer { position:fixed; bottom:-15mm; left:0; right:0; border-top:1px solid #d9e0e7; padding-top:2.5mm; color:#64748b; font-size:7pt; }
 .footer .right { float:right; }
 .page-number:before { content:counter(page) " / " counter(pages); }
-.cover { height:244mm; width:100%; display:table; table-layout:fixed; page-break-after:always; }
+.cover { height:238mm; width:100%; display:table; table-layout:fixed; page-break-after:always; }
 .cover-inner { display:table-cell; vertical-align:middle; text-align:center; }
 .cover-rule { width:64px; border-top:3px solid {{ $primaryColor }}; margin:8mm auto; }
 .cover-kicker { color:{{ $primaryColor }}; font-size:8pt; font-weight:700; letter-spacing:1.5pt; text-transform:uppercase; }
@@ -42,12 +42,12 @@ table { width:100%; border-collapse:collapse; table-layout:auto; margin:2.5mm 0 
 thead { display:table-header-group; }
 tr { page-break-inside:avoid; }
 th { text-align:left; background:{{ $primaryColor }}; color:#fff; font-size:7pt; font-weight:600; padding:2mm 1.6mm; border:0.4pt solid {{ $primaryColor }}; vertical-align:middle; overflow-wrap:anywhere; }
-td { padding:1.8mm 1.6mm; border-bottom:0.5pt solid #e1e7ed; vertical-align:top; font-size:7.2pt; overflow-wrap:anywhere; word-wrap:break-word; }
+td { padding:1.8mm 1.6mm; border-bottom:0.5pt solid #e1e7ed; vertical-align:top; font-size:7.2pt; word-wrap:break-word; }
 tbody tr:nth-child(even) td { background:#f7f9fb; }
 .muted { color:#64748b; }
 .empty { padding:4mm; border:1px solid #dce3ea; color:#64748b; background:#f8fafc; }
 .small { font-size:6.5pt; }
-.summary-grid { width:100%; display:table; table-layout:fixed; border-spacing:2.5mm 0; margin:3mm -2.5mm 5mm; }
+.summary-grid { width:100%; display:table; table-layout:fixed; border-spacing:1.5mm 0; margin:3mm 0 5mm; }
 .summary-card { display:table-cell; width:33.33%; padding:3mm; border:1px solid #dce3ea; border-top:2.5pt solid {{ $primaryColor }}; background:#f8fafc; vertical-align:top; }
 .summary-label { color:#64748b; font-size:6.8pt; margin-bottom:1.5mm; }
 .summary-value { color:#17212b; font-size:12pt; font-weight:700; overflow-wrap:anywhere; }
@@ -55,12 +55,17 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 .cost-history-svg { display:block; width:100%; height:43mm; }
 .chart-months { width:100%; table-layout:fixed; margin:0; }
 .chart-months td { border:0; background:transparent!important; padding:1mm 0 0; text-align:center; font-size:5.8pt; color:#64748b; white-space:nowrap; }
-.top-resources-table { table-layout:fixed; }\n.top-resources-table th { font-size:6.4pt; padding:1.5mm 1mm; }
+.top-resources-table { table-layout:fixed; }
+.top-resources-table th { font-size:6.4pt; padding:1.5mm 1mm; }
 .top-resources-table td { font-size:6.5pt; padding:1.5mm 1mm; }
-.distribution { display:table; width:100%; table-layout:fixed; }
-.pie-chart { display:table-cell; width:34%; vertical-align:middle; text-align:center; }
-.distribution-table { display:table-cell; width:66%; vertical-align:middle; }
-.distribution-table table { margin-top:0; }\n.url-report-table { table-layout:fixed; }\n.url-report-table th, .url-report-table td { font-size:6.2pt; padding:1.2mm .8mm; }\n.resource-report-table { table-layout:fixed; }\n.resource-report-table th, .resource-report-table td { font-size:6.6pt; padding:1.5mm 1mm; }
+.distribution { display:block; width:100%; }
+.pie-chart { display:block; width:100%; text-align:center; margin:0 auto 3mm; }
+.distribution-table { display:block; width:100%; }
+.distribution-table table { margin-top:0; }
+.url-report-table { table-layout:fixed; }
+.url-report-table th, .url-report-table td { font-size:6.2pt; padding:1.2mm .8mm; }
+.resource-report-table { table-layout:fixed; }
+.resource-report-table th, .resource-report-table td { font-size:6.6pt; padding:1.5mm 1mm; }
 </style>
 </head>
 <body>
