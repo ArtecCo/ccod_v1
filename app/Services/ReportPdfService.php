@@ -365,7 +365,7 @@ class ReportPdfService
         foreach ($fontFiles as $font) {
             $path = $fontDirectory.DIRECTORY_SEPARATOR.$font['file'];
             if (! is_file($path) || ! is_readable($path)) {
-                throw new \\RuntimeException('Required report font file is missing or unreadable: '.$path);
+                throw new \RuntimeException('Required report font file is missing or unreadable: '.$path);
             }
         }
 
@@ -381,7 +381,7 @@ class ReportPdfService
         foreach ($fontFiles as $font) {
             $path = realpath($fontDirectory.DIRECTORY_SEPARATOR.$font['file']);
             if ($path === false) {
-                throw new RuntimeException('Unable to resolve report font path: '.$font['file']);
+                throw new \RuntimeException('Unable to resolve report font path: '.$font['file']);
             }
 
             $uri = 'file://'.str_replace(DIRECTORY_SEPARATOR, '/', $path);
@@ -394,7 +394,7 @@ class ReportPdfService
                 'weight' => $font['weight'],
                 'style' => $font['style'],
             ], $uri)) {
-                throw new RuntimeException('Dompdf could not register the required Instrument Sans font: '.$font['file']);
+                throw new \RuntimeException('Dompdf could not register the required Instrument Sans font: '.$font['file']);
             }
         }
     }
