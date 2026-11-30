@@ -25,6 +25,7 @@ body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt
 .page-header .logo-cell { width:38%; text-align:left; }
 .page-header .brand-cell { width:62%; text-align:right; color:#243244; font-size:9pt; font-weight:700; letter-spacing:.2pt; }
 .page-header .logo { max-width:82px; max-height:13mm; }
+ .page-header .brand-cell { font-family:'Instrument Sans','DejaVu Sans',Arial,sans-serif; }
 .page-header .brand-accent { color:{{ $primaryColor }}; }
 .footer { position:fixed; bottom:-15mm; left:0; right:0; border-top:1px solid #d9e0e7; padding-top:2.5mm; color:#64748b; font-size:7pt; }
 .footer .right { float:right; }
@@ -36,9 +37,9 @@ body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt
 h1 { font-size:25pt; line-height:1.18; font-weight:600; margin:0 0 5mm; color:#17212b; }
 .cover-meta { color:#64748b; font-size:10pt; line-height:1.8; }
 h2 { font-size:15pt; line-height:1.25; font-weight:600; margin:0 0 3mm; color:#17212b; border-left:3px solid {{ $primaryColor }}; padding:1mm 0 1mm 3mm; }
-h3 { font-size:9.5pt; font-weight:600; margin:7mm 0 2.5mm; color:#263548; border-bottom:1px solid #dce3ea; padding-bottom:1.5mm; page-break-after:avoid; }
+h3 { font-size:10pt; font-weight:600; margin:6mm 0 2.5mm; color:#263548; border-bottom:1px solid #dce3ea; padding-bottom:1.5mm; page-break-after:avoid; }
 p { margin:2mm 0 3mm; }
-table { width:100%; max-width:100%; border-collapse:collapse; table-layout:fixed; margin:2.5mm 0 4mm; }
+table { width:100%; max-width:100%; border-collapse:collapse; table-layout:fixed; margin:3mm 0 4mm; }
 thead { display:table-header-group; }
 tr { page-break-inside:avoid; }
 th { text-align:left; background:{{ $primaryColor }}; color:#fff; font-size:7pt; font-weight:600; padding:2mm 1.6mm; border:0.4pt solid {{ $primaryColor }}; vertical-align:middle; overflow-wrap:anywhere; }
@@ -70,8 +71,11 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 </head>
 <body>
 <div class="page-header"><table><tr>
-    <td class="logo-cell">@if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">@endif</td>
-    <td class="brand-cell">Consolidated Cloud Ops Dashboard <span class="brand-accent">(CCOD)</span></td>
+    <td class="logo-cell">
+        @if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">
+        @else<span class="logo-fallback"><span class="logo-mark">C</span><span class="logo-word">CCOD</span></span>@endif
+    </td>
+    <td class="brand-cell">{{ $reportBrandTitle }}</td>
 </tr></table></div>
 <div class="footer">System generated report <span class="right">Page <span class="page-number"></span></span></div>
 <div class="cover">
