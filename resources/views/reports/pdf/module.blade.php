@@ -4,83 +4,59 @@
 <meta charset="utf-8">
 @php
     $primaryColor = $primaryColor ?? '#64748b';
+    $fontUri = static function (string $file): string {
+        $path = str_replace(DIRECTORY_SEPARATOR, '/', public_path('fonts/instrument_sans/static/'.$file));
+        return 'file://'.(str_starts_with($path, '/') ? '' : '/').$path;
+    };
 @endphp
-<style>
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 400;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Regular.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 500;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Medium.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 600;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-SemiBold.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: normal;
-    font-weight: 700;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Bold.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: italic;
-    font-weight: 400;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-Italic.ttf') }}') format('truetype');
-}
-@font-face {
-    font-family: 'Instrument Sans';
-    font-style: italic;
-    font-weight: 700;
-    src: url('{{ public_path('fonts/instrument_sans/static/InstrumentSans-BoldItalic.ttf') }}') format('truetype');
-}
+<style>@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Regular.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:500; src:url('{{ $fontUri('InstrumentSans-Medium.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:600; src:url('{{ $fontUri('InstrumentSans-SemiBold.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:700; src:url('{{ $fontUri('InstrumentSans-Bold.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Italic.ttf') }}') format('truetype'); }
+@font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:700; src:url('{{ $fontUri('InstrumentSans-BoldItalic.ttf') }}') format('truetype'); }
 
-@page { margin: 25mm 18mm 22mm 18mm; }
-body { font-family: 'Instrument Sans', sans-serif; color:#20252b; font-size:9pt; line-height:1.55; }
-.cover { height:235mm; text-align:center; }
-.cover-inner { padding-top:75mm; }
-.logo { max-width:150px; max-height:48px; margin-bottom:24px; }
-.brand { font-size:10pt; font-weight:bold; letter-spacing:2px; color:#526171; text-transform:uppercase; }
-h1 { font-size:25pt; font-weight:normal; margin:14px 0 10px; color:#17212b; }
-.cover-meta { color:#687582; font-size:10pt; line-height:2; }
-.cover-rule { width:70px; border-top:2px solid {{ $primaryColor }}; margin:24px auto; }
-.page-break { page-break-after:always; }
-.page-number:before { content: counter(page) " / " counter(pages); }
-.footer { position:fixed; bottom:-14mm; left:0; right:0; border-top:1px solid #d8dde2; padding-top:5px; color:#77818a; font-size:7pt; }
+@page { margin:30mm 18mm 23mm 18mm; }
+html, body { margin:0; padding:0; }
+body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt; line-height:1.42; }
+.page-header { position:fixed; top:-22mm; left:0; right:0; height:16mm; border-bottom:1px solid #d9e0e7; }
+.page-header table { width:100%; border-collapse:collapse; margin:0; table-layout:fixed; }
+.page-header td { border:0; padding:0 0 3mm; vertical-align:middle; }
+.page-header .logo-cell { width:38%; text-align:left; }
+.page-header .brand-cell { width:62%; text-align:right; color:#243244; font-size:9pt; font-weight:700; letter-spacing:.2pt; }
+.page-header .logo { max-width:82px; max-height:13mm; }
+.page-header .brand-accent { color:{{ $primaryColor }}; }
+.footer { position:fixed; bottom:-15mm; left:0; right:0; border-top:1px solid #d9e0e7; padding-top:2.5mm; color:#64748b; font-size:7pt; }
 .footer .right { float:right; }
-h2 { font-size:15pt; font-weight:normal; margin:0 0 10px; color:#1e2933; border-left:3px solid {{ $primaryColor }}; padding-left:9px; }
-h3 { font-size:10pt; margin:17px 0 7px; color:#394653; border-bottom:1px solid #e3e7ea; padding-bottom:5px; }
-p { margin:4px 0 9px; }
-table { width:100%; border-collapse:collapse; margin:8px 0 15px; }
-table.top-resources-table { width:100%; table-layout:fixed; }
-table.top-resources-table th, table.top-resources-table td { overflow-wrap:break-word; word-wrap:break-word; }
-table.top-resources-table th { font-size:6.5pt; padding:5px 4px; }
-table.top-resources-table td { font-size:7pt; padding:5px 4px; }
+.page-number:before { content:counter(page) " / " counter(pages); }
+.cover { height:244mm; width:100%; display:table; table-layout:fixed; page-break-after:always; }
+.cover-inner { display:table-cell; vertical-align:middle; text-align:center; }
+.cover-rule { width:64px; border-top:3px solid {{ $primaryColor }}; margin:8mm auto; }
+.cover-kicker { color:{{ $primaryColor }}; font-size:8pt; font-weight:700; letter-spacing:1.5pt; text-transform:uppercase; }
+h1 { font-size:25pt; line-height:1.18; font-weight:600; margin:0 0 5mm; color:#17212b; }
+.cover-meta { color:#64748b; font-size:10pt; line-height:1.8; }
+h2 { font-size:15pt; line-height:1.25; font-weight:600; margin:0 0 3mm; color:#17212b; border-left:3px solid {{ $primaryColor }}; padding:1mm 0 1mm 3mm; }
+h3 { font-size:9.5pt; font-weight:600; margin:7mm 0 2.5mm; color:#263548; border-bottom:1px solid #dce3ea; padding-bottom:1.5mm; page-break-after:avoid; }
+p { margin:2mm 0 3mm; }
+table { width:100%; border-collapse:collapse; table-layout:fixed; margin:2.5mm 0 4mm; }
 thead { display:table-header-group; }
 tr { page-break-inside:avoid; }
-th { text-align:left; background:{{ $primaryColor }}; color:#ffffff; font-size:7.5pt; font-weight:bold; padding:7px 6px; border-bottom:1px solid {{ $primaryColor }}; }
-td { padding:6px; border-bottom:1px solid #e3e7ea; vertical-align:top; font-size:8pt; }
-.muted { color:#687582; }
-.empty { padding:14px; border:1px solid #e0e4e8; color:#687582; }
-.small { font-size:7.5pt; }
-.summary-grid { width:100%; display:table; table-layout:fixed; border-spacing:8px 0; margin:10px -8px 18px; }
-.summary-card { display:table-cell; width:33.33%; padding:12px; border:1px solid #e0e4e8; border-top:3px solid {{ $primaryColor }}; background:#f8fafc; vertical-align:top; }
-.summary-label { color:#64748b; font-size:7.5pt; margin-bottom:7px; }
-.summary-value { color:#17212b; font-size:14pt; font-weight:bold; }
-.chart-panel { border:1px solid #e2e8f0; padding:10px 12px; margin:8px 0 12px; }
-.cost-history-chart { width:100%; table-layout:fixed; margin:0; }
-.cost-history-chart td { border:0; padding:4px 2px; text-align:center; vertical-align:bottom; }
-.cost-history-bar { display:block; width:62%; margin:0 auto; background:{{ $primaryColor }}; min-height:3px; }
-.cost-history-value { display:block; font-size:6pt; color:#475569; white-space:nowrap; }
-.cost-history-month { display:block; font-size:6pt; color:#64748b; white-space:nowrap; }
+th { text-align:left; background:{{ $primaryColor }}; color:#fff; font-size:7pt; font-weight:600; padding:2mm 1.6mm; border:0.4pt solid {{ $primaryColor }}; vertical-align:middle; overflow-wrap:anywhere; }
+td { padding:1.8mm 1.6mm; border-bottom:0.5pt solid #e1e7ed; vertical-align:top; font-size:7.2pt; overflow-wrap:anywhere; word-wrap:break-word; }
+tbody tr:nth-child(even) td { background:#f7f9fb; }
+.muted { color:#64748b; }
+.empty { padding:4mm; border:1px solid #dce3ea; color:#64748b; background:#f8fafc; }
+.small { font-size:6.5pt; }
+.summary-grid { width:100%; display:table; table-layout:fixed; border-spacing:2.5mm 0; margin:3mm -2.5mm 5mm; }
+.summary-card { display:table-cell; width:33.33%; padding:3mm; border:1px solid #dce3ea; border-top:2.5pt solid {{ $primaryColor }}; background:#f8fafc; vertical-align:top; }
+.summary-label { color:#64748b; font-size:6.8pt; margin-bottom:1.5mm; }
+.summary-value { color:#17212b; font-size:12pt; font-weight:700; overflow-wrap:anywhere; }
+.chart-panel { border:1px solid #dce3ea; padding:3mm; margin:2mm 0 4mm; background:#fff; }
+.cost-history-svg { display:block; width:100%; height:43mm; }
+.chart-months { width:100%; table-layout:fixed; margin:0; }
+.chart-months td { border:0; background:transparent!important; padding:1mm 0 0; text-align:center; font-size:5.8pt; color:#64748b; white-space:nowrap; }
+.top-resources-table th { font-size:6.4pt; padding:1.5mm 1mm; }
+.top-resources-table td { font-size:6.5pt; padding:1.5mm 1mm; }
 .distribution { display:table; width:100%; table-layout:fixed; }
 .pie-chart { display:table-cell; width:34%; vertical-align:middle; text-align:center; }
 .distribution-table { display:table-cell; width:66%; vertical-align:middle; }
@@ -88,11 +64,14 @@ td { padding:6px; border-bottom:1px solid #e3e7ea; vertical-align:top; font-size
 </style>
 </head>
 <body>
+<div class="page-header"><table><tr>
+    <td class="logo-cell">@if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">@endif</td>
+    <td class="brand-cell">Consolidated Cloud Ops Dashboard <span class="brand-accent">(CCOD)</span></td>
+</tr></table></div>
 <div class="footer">System generated report <span class="right">Page <span class="page-number"></span></span></div>
 <div class="cover">
     <div class="cover-inner">
-        @if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">@endif
-        <div class="brand">{{ $reportBrandTitle }}</div>
+        <div class="cover-kicker">Report</div>
         <div class="cover-rule"></div>
         <h1>{{ $label }}</h1>
         <div class="cover-meta">
@@ -159,22 +138,30 @@ td { padding:6px; border-bottom:1px solid #e3e7ea; vertical-align:top; font-size
     <h3>12-month actual cost history</h3>
     @if(count($valid))
     <div class="chart-panel">
-      @php($chartMax = max(1, (float) $history->max('actual_cost')))
-      <table class="cost-history-chart"><tbody><tr>
-        @foreach($history as $row)
-          <td>
-            @if($row->actual_cost !== null)
-              <span class="cost-history-value">{{ number_format((float) $row->actual_cost, 0) }}</span>
-              <span class="cost-history-bar" style="height:{{ max(3, ((float) $row->actual_cost / $chartMax) * 92) }}px"></span>
-            @else
-              <span class="cost-history-value">—</span>
-              <span class="cost-history-bar" style="height:3px;background:#cbd5e1"></span>
-            @endif
-            <span class="cost-history-month">{{ $row->period_start->format('M y') }}</span>
-          </td>
+      <svg class="cost-history-svg" viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twelve-month actual cost trend">
+        <line x1="24" y1="28" x2="576" y2="28" stroke="#e5eaf0" stroke-width="1"/>
+        <line x1="24" y1="54" x2="576" y2="54" stroke="#e5eaf0" stroke-width="1"/>
+        <line x1="24" y1="80" x2="576" y2="80" stroke="#e5eaf0" stroke-width="1"/>
+        <line x1="24" y1="106" x2="576" y2="106" stroke="#e5eaf0" stroke-width="1"/>
+        <line x1="24" y1="132" x2="576" y2="132" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="24" y1="20" x2="24" y2="132" stroke="#94a3b8" stroke-width="1.2"/>
+        @if(count($points) > 1)
+          <polyline points="{{ implode(' ', $points) }}" fill="none" stroke="{{ $primaryColor }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        @endif
+        @foreach($history as $i => $row)
+          @if($row->actual_cost !== null)
+            @php
+              $cx = round(count($values) > 1 ? 24 + $i * 552 / (count($values) - 1) : 300, 1);
+              $cy = round(132 - (((float) $row->actual_cost - $min) / $range * 104), 1);
+            @endphp
+            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="3.5" fill="{{ $primaryColor }}" stroke="#ffffff" stroke-width="1.5"/>
+          @endif
         @endforeach
+      </svg>
+      <table class="chart-months"><tbody><tr>
+        @foreach($history as $row)<td>{{ $row->period_start->format('M y') }}</td>@endforeach
       </tr></tbody></table>
-      <div class="muted small">Actual monthly values stored in ConsolidatedCostHistory.</div>
+      <div class="muted small">Monthly actual cost · {{ $currency ?: 'currency not specified' }}</div>
     </div>
     @else<div class="empty">No 12-month cost history is available.</div>@endif
 
