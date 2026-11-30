@@ -321,8 +321,25 @@ class ReportPdfService
     private function reportPrimaryColor(): string
     {
         $palette = FilamentStyling::colors()['primary'] ?? [];
+        $value = $palette[600] ?? $palette[500] ?? '#64748b';
 
-        return (string) ($palette[600] ?? $palette[500] ?? '#64748b');
+        if (is_array($value) && count($value) >= 3) {
+            $channels = array_values($value);
+
+            return sprintf('#%02x%02x%02x', (int) $channels[0], (int) $channels[1], (int) $channels[2]);
+        }
+
+        $value = trim((string) $value);
+
+        if (preg_match('/^#([0-9a-f]{6})$/i', $value)) {
+            return $value;
+        }
+
+        if (preg_match('/^rgba?\\(\\s*(\\d{1,3})[\\s,]+(\\d{1,3})[\\s,]+(\\d{1,3})/i', $value, $matches)) {
+            return sprintf('#%02x%02x%02x', min(255, (int) $matches[1]), min(255, (int) $matches[2]), min(255, (int) $matches[3]));
+        }
+
+        return '#64748b';
     }
 
     private function logoDataUri(): ?string
