@@ -39,6 +39,11 @@ td { padding:6px; border-bottom:1px solid #e3e7ea; vertical-align:top; font-size
 .summary-label { color:#64748b; font-size:7.5pt; margin-bottom:7px; }
 .summary-value { color:#17212b; font-size:14pt; font-weight:bold; }
 .chart-panel { border:1px solid #e2e8f0; padding:10px 12px; margin:8px 0 12px; }
+.cost-history-chart { width:100%; table-layout:fixed; margin:0; }
+.cost-history-chart td { border:0; padding:4px 2px; text-align:center; vertical-align:bottom; }
+.cost-history-bar { display:block; width:62%; margin:0 auto; background:{{ $primaryColor }}; min-height:3px; }
+.cost-history-value { display:block; font-size:6pt; color:#475569; white-space:nowrap; }
+.cost-history-month { display:block; font-size:6pt; color:#64748b; white-space:nowrap; }
 .distribution { display:table; width:100%; table-layout:fixed; }
 .pie-chart { display:table-cell; width:34%; vertical-align:middle; text-align:center; }
 .distribution-table { display:table-cell; width:66%; vertical-align:middle; }
@@ -117,18 +122,21 @@ td { padding:6px; border-bottom:1px solid #e3e7ea; vertical-align:top; font-size
     <h3>12-month actual cost history</h3>
     @if(count($valid))
     <div class="chart-panel">
-      <svg viewBox="0 0 600 165" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
-        <line x1="24" y1="132" x2="576" y2="132" stroke="#cbd5e1"/><line x1="24" y1="80" x2="576" y2="80" stroke="#e2e8f0"/><line x1="24" y1="28" x2="576" y2="28" stroke="#e2e8f0"/>
-        @if(count($points)>1)<polyline points="{{ implode(' ',$points) }}" fill="none" stroke="{{ $primaryColor }}" stroke-width="3"/>@endif
-        @foreach($history as $i=>$row) @if($row->actual_cost!==null)
-          @php
-              $x = $n > 1 ? 24 + ($i * 552 / ($n - 1)) : 300;
-              $y = 132 - ((((float) $row->actual_cost - $min) / $range) * 104);
-          @endphp
-          <circle cx="{{ $x }}" cy="{{ $y }}" r="3" fill="{{ $primaryColor }}"/>
-          <text x="{{ $x }}" y="151" text-anchor="middle" font-size="9" fill="#64748b">{{ $row->period_start->format('M y') }}</text>
-        @endif @endforeach
-      </svg>
+      @php($chartMax = max(1, (float) $history->max('actual_cost')))
+      <table class="cost-history-chart"><tbody><tr>
+        @foreach($history as $row)
+          <td>
+            @if($row->actual_cost !== null)
+              <span class="cost-history-value">{{ number_format((float) $row->actual_cost, 0) }}</span>
+              <span class="cost-history-bar" style="height:{{ max(3, ((float) $row->actual_cost / $chartMax) * 92) }}px"></span>
+            @else
+              <span class="cost-history-value">—</span>
+              <span class="cost-history-bar" style="height:3px;background:#cbd5e1"></span>
+            @endif
+            <span class="cost-history-month">{{ $row->period_start->format('M y') }}</span>
+          </td>
+        @endforeach
+      </tr></tbody></table>
       <div class="muted small">Actual monthly values stored in ConsolidatedCostHistory.</div>
     </div>
     @else<div class="empty">No 12-month cost history is available.</div>@endif
