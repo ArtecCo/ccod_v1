@@ -41,6 +41,11 @@ class ReportPdfService
         $directory = 'reports/'.$report->developer_id.'/'.$report->getKey();
         Storage::disk('local')->makeDirectory($directory);
 
+        $scopeSubscriptions = AzureSubscription::query()
+            ->whereIn('subscription_id', $subscriptionIds)
+            ->orderBy('display_name')
+            ->get(['display_name']);
+
         $individualFiles = [];
         $modulePaths = [];
         $selectedTypes = array_values(array_diff($report->report_types ?? [], ['consolidated']));
@@ -66,9 +71,11 @@ class ReportPdfService
             $pdf->loadView('reports.pdf.module', [
                 'primaryColor' => $primaryColor,
                 'brandName' => FilamentStyling::brandName(),
-                'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard (CCOD)',
+                'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard',
                 'logoPath' => $this->logoDataUri(),
                 'report' => $report,
+                'scopeSubscriptions' => $scopeSubscriptions,
+                'showPageNumber' => ! $isConsolidated,
                 'label' => self::REPORT_LABELS[$type],
                 'type' => $type,
                 'payload' => $payload,
@@ -110,9 +117,11 @@ class ReportPdfService
             $frontMatter = $frontPdf->loadView('reports.pdf.consolidated-front', [
                 'primaryColor' => $primaryColor,
                 'brandName' => FilamentStyling::brandName(),
-                'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard (CCOD)',
+                'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard',
                 'logoPath' => $this->logoDataUri(),
                 'report' => $report,
+                'scopeSubscriptions' => $scopeSubscriptions,
+                'showPageNumber' => false,
                 'index' => $index,
                 'generatedAt' => now(),
             ])->setPaper('a4', 'portrait')->output();
@@ -533,6 +542,7 @@ class ReportPdfService
     private function mergePdfs(array $paths, string $destination): void
     {
         $pdf = new Fpdi();
+        $continuousPageNumber = 0;
 
         foreach ($paths as $path) {
             if (! is_file($path)) {
@@ -546,6 +556,14 @@ class ReportPdfService
                 $size = $pdf->getTemplateSize($template);
                 $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
                 $pdf->useTemplate($template);
+
+                // The source PDFs intentionally omit local page counters for a
+                // consolidated export. Add one continuous sequence after merging.
+                $continuousPageNumber++;
+                $pdf->SetFont('Arial', '', 7);
+                $pdf->SetTextColor(100, 116, 139);
+                $pdf->SetXY(166, 283);
+                $pdf->Cell(26, 4, 'Page '.$continuousPageNumber, 0, 0, 'R');
             }
         }
 
