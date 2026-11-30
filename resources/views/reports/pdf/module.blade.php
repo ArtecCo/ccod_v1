@@ -17,7 +17,7 @@
 @font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Italic.ttf') }}') format('truetype'); }
 @font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:700; src:url('{{ $fontUri('InstrumentSans-BoldItalic.ttf') }}') format('truetype'); }
 
-html, body { margin:0; padding:0; }
+html, body { margin:0; padding:0; width:100%; max-width:100%; }
 body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt; line-height:1.42; }
 .page-header { position:fixed; top:-19mm; left:0; right:0; height:15mm; border-bottom:1px solid #d9e0e7; }
 .page-header table { width:100%; border-collapse:collapse; margin:0; table-layout:fixed; }
@@ -37,11 +37,12 @@ body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt
 h1 { font-size:25pt; line-height:1.18; font-weight:600; margin:0 0 5mm; color:#17212b; }
 .cover-meta { color:#64748b; font-size:10pt; line-height:1.8; }
 h2 { font-size:15pt; line-height:1.25; font-weight:600; margin:0 0 3mm; color:#17212b; border-left:3px solid {{ $primaryColor }}; padding:1mm 0 1mm 3mm; }
-h3 { font-size:10pt; font-weight:600; margin:6mm 0 2.5mm; color:#263548; border-bottom:1px solid #dce3ea; padding-bottom:1.5mm; page-break-after:avoid; }
+h3 { font-size:10pt; font-weight:600; margin:6mm 0 2.5mm; color:#263548; border-bottom:1px solid {{ $primaryColor }}; padding-bottom:1.5mm; page-break-after:avoid; }
 p { margin:2mm 0 3mm; }
 table { width:100%; max-width:100%; border-collapse:collapse; table-layout:fixed; margin:3mm 0 4mm; }
 thead { display:table-header-group; }
 tr { page-break-inside:avoid; }
+th, td { max-width:100%; }
 th { text-align:left; background:{{ $primaryColor }}; color:#fff; font-size:7pt; font-weight:600; padding:2mm 1.6mm; border:0.4pt solid {{ $primaryColor }}; vertical-align:middle; overflow-wrap:anywhere; }
 td { padding:1.8mm 1.6mm; border-bottom:0.5pt solid #e1e7ed; vertical-align:top; font-size:7.2pt; word-wrap:break-word; overflow-wrap:anywhere; }
 tbody tr:nth-child(even) td { background:#f7f9fb; }
