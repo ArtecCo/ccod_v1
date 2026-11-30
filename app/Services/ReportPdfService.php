@@ -368,8 +368,11 @@ class ReportPdfService
 
             if ($disk->exists($path)) {
                 $contents = $disk->get($path);
-                $mime = $disk->mimeType($path) ?: 'image/png';
-                if (str_starts_with($mime, 'image/')) {
+                $mime = strtolower((string) ($disk->mimeType($path) ?: 'image/png'));
+                // Dompdf's SVG data-URI support is inconsistent. Use embedded
+                // raster logos only; the Blade header renders a CCOD lockup
+                // when the configured asset is SVG or cannot be resolved.
+                if (in_array($mime, ['image/png', 'image/jpeg', 'image/gif'], true)) {
                     return 'data:'.$mime.';base64,'.base64_encode($contents);
                 }
             }
