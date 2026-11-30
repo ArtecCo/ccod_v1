@@ -338,6 +338,16 @@ class ReportPdfService
                     max(0, min(255, (int) $channels[2])),
                 );
             }
+
+            // Filament's built-in palettes commonly store each shade as "R, G, B".
+            if (is_string($channels[0]) && preg_match('/^\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*$/', $channels[0], $matches)) {
+                return sprintf(
+                    '#%02x%02x%02x',
+                    min(255, (int) $matches[1]),
+                    min(255, (int) $matches[2]),
+                    min(255, (int) $matches[3]),
+                );
+            }
         }
 
         if (! is_string($value) || trim($value) === '') {
