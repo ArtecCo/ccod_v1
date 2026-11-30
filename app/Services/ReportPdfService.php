@@ -76,6 +76,7 @@ class ReportPdfService
                 'report' => $report,
                 'scopeSubscriptions' => $scopeSubscriptions,
                 'showPageNumber' => ! $isConsolidated,
+                'includeCover' => ! $isConsolidated,
                 'label' => self::REPORT_LABELS[$type],
                 'type' => $type,
                 'payload' => $payload,
