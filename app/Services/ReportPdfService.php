@@ -74,6 +74,8 @@ class ReportPdfService
             ])->setPaper('a4', 'portrait')->setOptions([
                 'isRemoteEnabled' => false,
                 'isHtml5ParserEnabled' => true,
+                'isFontSubsettingEnabled' => true,
+                'chroot' => base_path(),
                 'defaultFont' => 'Instrument Sans',
             ])->save($absolutePath);
 
@@ -117,6 +119,8 @@ class ReportPdfService
                 'generatedAt' => now(),
             ])->setPaper('a4', 'portrait')->setOptions([
                 'isRemoteEnabled' => false,
+                'isFontSubsettingEnabled' => true,
+                'chroot' => base_path(),
                 'defaultFont' => 'Instrument Sans',
             ])->output();
 
