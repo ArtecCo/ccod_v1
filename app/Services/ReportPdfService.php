@@ -306,11 +306,17 @@ class ReportPdfService
     private function securityData(ReportExport $report, array $subscriptionIds): array
     {
         return [
+            // Keep the newest snapshot for each subscription/initiative pair.
+            // Older captures remain in storage but must not duplicate the
+            // classification row in a single report.
             'scores' => AzureSecurityScore::query()
                 ->with('subscription:subscription_id,display_name')
                 ->whereIn('subscription_id', $subscriptionIds)
                 ->whereBetween('captured_at', [$report->period_start->copy()->startOfDay(), $report->period_end->copy()->endOfDay()])
-                ->orderByDesc('captured_at')->get(),
+                ->orderByDesc('captured_at')
+                ->get()
+                ->unique(fn (AzureSecurityScore $row): string => $row->subscription_id.'|'.mb_strtolower(trim((string) $row->initiative_name)))
+                ->values(),
             'assessments' => AzureSecurityAssessment::query()
                 ->with('subscription:subscription_id,display_name')
                 ->whereIn('subscription_id', $subscriptionIds)
