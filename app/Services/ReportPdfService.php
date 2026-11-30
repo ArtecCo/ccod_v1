@@ -59,8 +59,7 @@ class ReportPdfService
             $path = $directory.'/'.$type.'.pdf';
             $absolutePath = Storage::disk('local')->path($path);
             $payload = $this->buildModuleData($report, $type, $subscriptionIds);
-            $primaryPalette = FilamentStyling::colors()['primary'] ?? [];
-            $primaryColor = (string) ($primaryPalette[600] ?? $primaryPalette[500] ?? '#64748b');
+            $primaryColor = $this->reportPrimaryColor();
 
             app('dompdf.wrapper')->loadView('reports.pdf.module', [
                 'primaryColor' => $primaryColor,
@@ -107,13 +106,12 @@ class ReportPdfService
                 $page += $count;
             }
 
-            $primaryPalette = FilamentStyling::colors()['primary'] ?? [];
-            $primaryColor = (string) ($primaryPalette[600] ?? $primaryPalette[500] ?? '#64748b');
+            $primaryColor = $this->reportPrimaryColor();
             $frontMatter = app('dompdf.wrapper')->loadView('reports.pdf.consolidated-front', [
                 'primaryColor' => $primaryColor,
                 'brandName' => FilamentStyling::brandName(),
                 'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard (CCOD)',
-                'logoPath' => $this->logoPath(),
+                'logoPath' => $this->logoDataUri(),
                 'report' => $report,
                 'index' => $index,
                 'generatedAt' => now(),
@@ -314,6 +312,17 @@ class ReportPdfService
                 ->whereIn('subscription_id', $subscriptionIds)
                 ->orderBy('severity')->orderBy('recommendation_name')->get(),
         ];
+    }
+
+    /**
+     * Resolve the live primary-600 token from Developer > Styling for each
+     * report generation, including palettes created from custom hex colours.
+     */
+    private function reportPrimaryColor(): string
+    {
+        $palette = FilamentStyling::colors()['primary'] ?? [];
+
+        return (string) ($palette[600] ?? $palette[500] ?? '#64748b');
     }
 
     private function logoDataUri(): ?string
