@@ -375,7 +375,7 @@ class ReportPdfService
             return $this->oklchToHex((float) $matches[1], (float) $matches[2], (float) $matches[3]);
         }
 
-        throw new \\RuntimeException('The configured primary brand colour is not a supported HEX, RGB, or OKLCH value: '.$value);
+        throw new \RuntimeException('The configured primary brand colour is not a supported HEX, RGB, or OKLCH value: '.$value);
     }
 
     /**
