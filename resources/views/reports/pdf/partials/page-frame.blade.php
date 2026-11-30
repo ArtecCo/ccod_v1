@@ -10,5 +10,7 @@
 </div>
 <div class="footer">
     System generated report
-    <span class="right">Page @if($showPageNumber ?? true)<span class="page-number"></span>@endif</span>
+    @if($showPageNumber ?? true)
+        <span class="right">Page <span class="page-number"></span></span>
+    @endif
 </div>
