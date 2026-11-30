@@ -59,14 +59,17 @@ td { padding:11px 8px; border-bottom:1px solid #e0e4e8; font-size:9pt; }
 </style>
 </head>
 <body>
-<div class="footer">System generated report <span style="float:right">Page <span class="page-number"></span></span></div>
+<div class="page-header"><table><tr>
+    <td class="logo-cell">@if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">@endif</td>
+    <td class="brand-cell">Consolidated Cloud Ops Dashboard <span class="brand-accent">(CCOD)</span></td>
+</tr></table></div>
+<div class="footer">System generated report <span class="right">Page <span class="page-number"></span></span></div>
 <div class="cover"><div class="cover-inner">
-    @if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">@endif
-    <div class="brand">{{ $reportBrandTitle }}</div><div class="rule"></div>
+    <div class="cover-kicker">Consolidated report</div><div class="cover-rule"></div>
     <h1>Consolidated report</h1>
     <div class="meta">{{ $report->scope_name }}<br>{{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}<br>Generated {{ $generatedAt->format('d M Y H:i') }}</div>
 </div></div>
-<h2>Report index</h2>
+<div class="page-break"></div><h2>Report index</h2>
 <table><thead><tr><th>Report section</th><th>Starting page</th><th>Pages</th></tr></thead><tbody>
 @foreach($index as $item)
 <tr><td>{{ $item['title'] }}</td><td>{{ $item['page'] }}</td><td>{{ $item['pages'] }}</td></tr>
