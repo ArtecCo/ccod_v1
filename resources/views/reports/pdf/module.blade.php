@@ -23,6 +23,10 @@ h2 { font-size:15pt; font-weight:normal; margin:0 0 10px; color:#1e2933; border-
 h3 { font-size:10pt; margin:17px 0 7px; color:#394653; border-bottom:1px solid #e3e7ea; padding-bottom:5px; }
 p { margin:4px 0 9px; }
 table { width:100%; border-collapse:collapse; margin:8px 0 15px; }
+table.top-resources-table { width:100%; table-layout:fixed; }
+table.top-resources-table th, table.top-resources-table td { overflow-wrap:break-word; word-wrap:break-word; }
+table.top-resources-table th { font-size:6.5pt; padding:5px 4px; }
+table.top-resources-table td { font-size:7pt; padding:5px 4px; }
 thead { display:table-header-group; }
 tr { page-break-inside:avoid; }
 th { text-align:left; background:{{ $primaryColor }}; color:#ffffff; font-size:7.5pt; font-weight:bold; padding:7px 6px; border-bottom:1px solid {{ $primaryColor }}; }
@@ -163,7 +167,7 @@ td { padding:6px; border-bottom:1px solid #e3e7ea; vertical-align:top; font-size
     <h3>Top 10 cost-consuming resources</h3>
     @if($payload['top_resources']->isEmpty())<div class="empty">No resource cost records are available.</div>
     @else
-    <table><thead><tr><th>#</th><th>Resource</th><th>Type</th><th>Subscription</th><th>Monthly cost (EUR)</th></tr></thead><tbody>
+    <table class="top-resources-table"><colgroup><col style="width:5%"><col style="width:31%"><col style="width:25%"><col style="width:21%"><col style="width:18%"></colgroup><thead><tr><th>#</th><th>Resource</th><th>Type</th><th>Subscription</th><th>Monthly cost (EUR)</th></tr></thead><tbody>
     @foreach($payload['top_resources'] as $i=>$row)<tr><td>{{ $i+1 }}</td><td>{{ $row->name ?: $row->resource_id }}</td><td>{{ $row->resource_type ?: 'Unknown' }}</td><td>{{ $row->subscription?->display_name ?? $row->subscription_id }}</td><td>{{ number_format((float)$row->cost_eur,2) }}</td></tr>@endforeach
     </tbody></table>
     @endif
