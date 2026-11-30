@@ -71,7 +71,7 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 <div class="cover"><div class="cover-inner">
     <div class="cover-kicker">Consolidated report</div><div class="cover-rule"></div>
     <h1>Consolidated report</h1>
-    <div class="meta">{{ $report->scope_name }}<br>{{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}<br>Generated {{ $generatedAt->format('d M Y H:i') }}</div>
+    <div class="cover-meta">{{ $report->scope_name }}<br>{{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}<br>Generated {{ $generatedAt->format('d M Y H:i') }}</div>
 </div></div>
 <h2>Report index</h2>
 <table><thead><tr><th>Report section</th><th>Starting page</th><th>Pages</th></tr></thead><tbody>
