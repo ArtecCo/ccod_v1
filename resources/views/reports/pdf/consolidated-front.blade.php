@@ -4,18 +4,8 @@
 <meta charset="utf-8">
 @php
     $primaryColor = $primaryColor ?? '#64748b';
-    $fontUri = static function (string $file): string {
-        $path = str_replace(DIRECTORY_SEPARATOR, '/', public_path('fonts/instrument_sans/static/'.$file));
-        return 'file://'.(str_starts_with($path, '/') ? '' : '/').$path;
-    };
 @endphp
 <style>@page { size:A4 portrait; margin:25mm 18mm 22mm 18mm; }
-@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Regular.ttf') }}') format('truetype'); }
-@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:500; src:url('{{ $fontUri('InstrumentSans-Medium.ttf') }}') format('truetype'); }
-@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:600; src:url('{{ $fontUri('InstrumentSans-SemiBold.ttf') }}') format('truetype'); }
-@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:700; src:url('{{ $fontUri('InstrumentSans-Bold.ttf') }}') format('truetype'); }
-@font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:400; src:url('{{ $fontUri('InstrumentSans-Italic.ttf') }}') format('truetype'); }
-@font-face { font-family:'Instrument Sans'; font-style:italic; font-weight:700; src:url('{{ $fontUri('InstrumentSans-BoldItalic.ttf') }}') format('truetype'); }
 
 html, body { margin:0; padding:0; width:100%; max-width:100%; }
 body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt; line-height:1.42; }
@@ -73,8 +63,7 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 <body>
 <div class="page-header"><table><tr>
     <td class="logo-cell">
-        @if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">
-        @else<span class="logo-fallback"><span class="logo-mark">C</span><span class="logo-word">CCOD</span></span>@endif
+        <img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">
     </td>
     <td class="brand-cell">{{ $reportBrandTitle }}</td>
 </tr></table></div>
