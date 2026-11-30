@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-@php($primaryColor = $primaryColor ?? '#64748b')
+@php
+    $primaryColor = $primaryColor ?? '#64748b';
+@endphp
 <style>
 @page { margin: 25mm 18mm 22mm 18mm; }
 body { font-family: DejaVu Sans, sans-serif; color:#20252b; font-size:9pt; line-height:1.55; }
@@ -118,8 +120,12 @@ td { padding:6px; border-bottom:1px solid #e3e7ea; vertical-align:top; font-size
         <line x1="24" y1="132" x2="576" y2="132" stroke="#cbd5e1"/><line x1="24" y1="80" x2="576" y2="80" stroke="#e2e8f0"/><line x1="24" y1="28" x2="576" y2="28" stroke="#e2e8f0"/>
         @if(count($points)>1)<polyline points="{{ implode(' ',$points) }}" fill="none" stroke="{{ $primaryColor }}" stroke-width="3"/>@endif
         @foreach($history as $i=>$row) @if($row->actual_cost!==null)
-          @php($x=$n>1?24+$i*552/($n-1):300) @php($y=132-(((float)$row->actual_cost-$min)/$range*104))
-          <circle cx="{{ $x }}" cy="{{ $y }}" r="3" fill="{{ $primaryColor }}"/><text x="{{ $x }}" y="151" text-anchor="middle" font-size="9" fill="#64748b">{{ $row->period_start->format('M y') }}</text>
+          @php
+              $x = $n > 1 ? 24 + ($i * 552 / ($n - 1)) : 300;
+              $y = 132 - ((((float) $row->actual_cost - $min) / $range) * 104);
+          @endphp
+          <circle cx="{{ $x }}" cy="{{ $y }}" r="3" fill="{{ $primaryColor }}"/>
+          <text x="{{ $x }}" y="151" text-anchor="middle" font-size="9" fill="#64748b">{{ $row->period_start->format('M y') }}</text>
         @endif @endforeach
       </svg>
       <div class="muted small">Actual monthly values stored in ConsolidatedCostHistory.</div>
