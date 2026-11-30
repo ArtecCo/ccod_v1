@@ -22,15 +22,13 @@ td { padding:11px 8px; border-bottom:1px solid #e0e4e8; font-size:9pt; }
 </style>
 </head>
 <body>
-<div class="header">@if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">@endif <span style="float:right">{{ $brandName }}</span></div>
 <div class="footer">System generated report <span style="float:right">Page <span class="page-number"></span></span></div>
 <div class="cover"><div class="cover-inner">
     @if($logoPath)<img class="logo" src="{{ $logoPath }}" alt="{{ $brandName }}">@endif
-    <div class="brand">{{ $brandName }}</div><div class="rule"></div>
+    <div class="brand">{{ $reportBrandTitle }}</div><div class="rule"></div>
     <h1>Consolidated report</h1>
     <div class="meta">{{ $report->scope_name }}<br>{{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}<br>Generated {{ $generatedAt->format('d M Y H:i') }}</div>
 </div></div>
-<div class="footer">System generated report <span style="float:right">Page <span class="page-number"></span></span></div>
 <h2>Report index</h2>
 <table><thead><tr><th>Report section</th><th>Starting page</th><th>Pages</th></tr></thead><tbody>
 @foreach($index as $item)
