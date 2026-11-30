@@ -61,7 +61,9 @@ class ReportPdfService
             $payload = $this->buildModuleData($report, $type, $subscriptionIds);
             $primaryColor = $this->reportPrimaryColor();
 
-            app('dompdf.wrapper')->loadView('reports.pdf.module', [
+            $pdf = app('dompdf.wrapper');
+            $this->configureReportPdf($pdf);
+            $pdf->loadView('reports.pdf.module', [
                 'primaryColor' => $primaryColor,
                 'brandName' => FilamentStyling::brandName(),
                 'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard (CCOD)',
@@ -71,13 +73,7 @@ class ReportPdfService
                 'type' => $type,
                 'payload' => $payload,
                 'generatedAt' => now(),
-            ])->setPaper('a4', 'portrait')->setOptions([
-                'isRemoteEnabled' => false,
-                'isHtml5ParserEnabled' => true,
-                'isFontSubsettingEnabled' => true,
-                'chroot' => base_path(),
-                'defaultFont' => 'Instrument Sans',
-            ])->save($absolutePath);
+            ])->setPaper('a4', 'portrait')->save($absolutePath);
 
             $modulePaths[$type] = $absolutePath;
             if (! $isConsolidated) {
@@ -109,7 +105,9 @@ class ReportPdfService
             }
 
             $primaryColor = $this->reportPrimaryColor();
-            $frontMatter = app('dompdf.wrapper')->loadView('reports.pdf.consolidated-front', [
+            $frontPdf = app('dompdf.wrapper');
+            $this->configureReportPdf($frontPdf);
+            $frontMatter = $frontPdf->loadView('reports.pdf.consolidated-front', [
                 'primaryColor' => $primaryColor,
                 'brandName' => FilamentStyling::brandName(),
                 'reportBrandTitle' => 'Consolidated Cloud Ops Dashboard (CCOD)',
@@ -117,12 +115,7 @@ class ReportPdfService
                 'report' => $report,
                 'index' => $index,
                 'generatedAt' => now(),
-            ])->setPaper('a4', 'portrait')->setOptions([
-                'isRemoteEnabled' => false,
-                'isFontSubsettingEnabled' => true,
-                'chroot' => base_path(),
-                'defaultFont' => 'Instrument Sans',
-            ])->output();
+            ])->setPaper('a4', 'portrait')->output();
 
             $frontMatterPath = Storage::disk('local')->path($directory.'/front-matter.pdf');
             file_put_contents($frontMatterPath, $frontMatter);
@@ -352,12 +345,70 @@ class ReportPdfService
         return '#64748b';
     }
 
+    /**
+     * Register the real bundled Instrument Sans files with Dompdf before
+     * parsing either report template. This avoids relying on CSS @font-face
+     * file URI resolution, which is unreliable on Windows/IIS workers.
+     */
+    private function configureReportPdf($pdf): void
+    {
+        $fontDirectory = public_path('fonts/instrument_sans/static');
+        $fontFiles = [
+            ['weight' => 'normal', 'style' => 'normal', 'file' => 'InstrumentSans-Regular.ttf'],
+            ['weight' => '500', 'style' => 'normal', 'file' => 'InstrumentSans-Medium.ttf'],
+            ['weight' => '600', 'style' => 'normal', 'file' => 'InstrumentSans-SemiBold.ttf'],
+            ['weight' => 'bold', 'style' => 'normal', 'file' => 'InstrumentSans-Bold.ttf'],
+            ['weight' => 'normal', 'style' => 'italic', 'file' => 'InstrumentSans-Italic.ttf'],
+            ['weight' => 'bold', 'style' => 'italic', 'file' => 'InstrumentSans-BoldItalic.ttf'],
+        ];
+
+        foreach ($fontFiles as $font) {
+            $path = $fontDirectory.DIRECTORY_SEPARATOR.$font['file'];
+            if (! is_file($path) || ! is_readable($path)) {
+                throw new RuntimeException('Required report font file is missing or unreadable: '.$path);
+            }
+        }
+
+        $pdf->setOptions([
+            'isRemoteEnabled' => false,
+            'isHtml5ParserEnabled' => true,
+            'isFontSubsettingEnabled' => true,
+            'chroot' => [base_path(), public_path(), storage_path()],
+            'defaultFont' => 'Instrument Sans',
+        ]);
+
+        $metrics = $pdf->getDomPDF()->getFontMetrics();
+        foreach ($fontFiles as $font) {
+            $path = realpath($fontDirectory.DIRECTORY_SEPARATOR.$font['file']);
+            if ($path === false) {
+                throw new RuntimeException('Unable to resolve report font path: '.$font['file']);
+            }
+
+            $uri = 'file://'.str_replace(DIRECTORY_SEPARATOR, '/', $path);
+            if (preg_match('/^[A-Za-z]:\//', str_replace('file://', '', $uri))) {
+                $uri = 'file:///'.substr($uri, 7);
+            }
+
+            if (! $metrics->registerFont([
+                'family' => 'Instrument Sans',
+                'weight' => $font['weight'],
+                'style' => $font['style'],
+            ], $uri)) {
+                throw new RuntimeException('Dompdf could not register the required Instrument Sans font: '.$font['file']);
+            }
+        }
+    }
+
     private function logoDataUri(): ?string
     {
         $configured = FilamentStyling::settings()?->logo_light;
 
-        // Prefer the logo configured in Developer > Styling.
-        if (is_string($configured) && trim($configured) !== '') {
+        // The PDF must use the actual logo configured in Developer > Styling.
+        if (! is_string($configured) || trim($configured) === '') {
+            throw new \RuntimeException('No Light logo is configured in Developer > Styling. Configure the actual CCOD logo before generating PDF reports.');
+        }
+
+        {
             $path = $configured;
             if (filter_var($path, FILTER_VALIDATE_URL)) {
                 $path = (string) parse_url($path, PHP_URL_PATH);
@@ -369,17 +420,17 @@ class ReportPdfService
             if ($disk->exists($path)) {
                 $contents = $disk->get($path);
                 $mime = strtolower((string) ($disk->mimeType($path) ?: 'image/png'));
-                // Dompdf's SVG data-URI support is inconsistent. Use embedded
-                // raster logos only; the Blade header renders a CCOD lockup
-                // when the configured asset is SVG or cannot be resolved.
-                if (in_array($mime, ['image/png', 'image/jpeg', 'image/gif'], true)) {
+                if (in_array($mime, ['image/png', 'image/jpeg', 'image/gif', 'image/svg+xml'], true)) {
                     return 'data:'.$mime.';base64,'.base64_encode($contents);
                 }
+
+                throw new \RuntimeException('The configured CCOD logo has an unsupported image type: '.$mime);
             }
+
+            throw new \RuntimeException('The configured CCOD logo file does not exist on the public storage disk: '.$path);
         }
 
-        // Let the PDF template render its native CCOD monogram fallback.
-        return null;
+        throw new \RuntimeException('The configured CCOD logo could not be loaded from public storage.');
     }
 
     private function pageCount(string $path): int
