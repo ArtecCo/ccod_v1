@@ -369,17 +369,15 @@ class ReportPdfService
             }
         }
 
-        // The repository ships the Bosch brand mark; use it rather than
-        // silently producing a header with an empty logo cell.
-        $fallback = base_path('Bosch-Logo-2001.png');
-        if (is_file($fallback) && is_readable($fallback)) {
-            $contents = file_get_contents($fallback);
-            if ($contents !== false) {
-                return 'data:image/png;base64,'.base64_encode($contents);
-            }
-        }
+        // Keep the header branded when no custom logo has been configured.
+        // Use the product monogram, never a third-party/customer logo.
+        $mark = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="54" viewBox="0 0 180 54">'
+            . '<rect x="1" y="1" width="52" height="52" rx="8" fill="#17212b"/>'
+            . '<path d="M14 17h26M14 27h19M14 37h26" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>'
+            . '<text x="64" y="35" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#17212b">CCOD</text>'
+            . '</svg>';
 
-        return null;
+        return 'data:image/svg+xml;base64,'.base64_encode($mark);
     }
 
     private function pageCount(string $path): int
