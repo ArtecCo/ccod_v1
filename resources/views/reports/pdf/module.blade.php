@@ -63,6 +63,7 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 </head>
 <body>
 @include('reports.pdf.partials.page-frame')
+@if($includeCover ?? true)
 <div class="cover">
     <div class="cover-inner">
         <div class="cover-kicker">Report</div>
@@ -84,8 +85,11 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
         </div>
     </div>
 </div>
+@endif
 <h2>{{ $label }}</h2>
+@if($includeCover ?? true)
 <p class="muted">{{ $report->scope_name }} · {{ $report->period_start->format('d M Y') }} – {{ $report->period_end->format('d M Y') }}</p>
+@endif
 
 @if($type === 'overview')
     <h3>Scope summary</h3>
