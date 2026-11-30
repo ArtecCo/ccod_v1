@@ -38,7 +38,7 @@ h1 { font-size:25pt; line-height:1.18; font-weight:600; margin:0 0 5mm; color:#1
 h2 { font-size:15pt; line-height:1.25; font-weight:600; margin:0 0 3mm; color:#17212b; border-left:3px solid {{ $primaryColor }}; padding:1mm 0 1mm 3mm; }
 h3 { font-size:9.5pt; font-weight:600; margin:7mm 0 2.5mm; color:#263548; border-bottom:1px solid #dce3ea; padding-bottom:1.5mm; page-break-after:avoid; }
 p { margin:2mm 0 3mm; }
-table { width:100%; border-collapse:collapse; table-layout:fixed; margin:2.5mm 0 4mm; }
+table { width:100%; border-collapse:collapse; table-layout:auto; margin:2.5mm 0 4mm; }
 thead { display:table-header-group; }
 tr { page-break-inside:avoid; }
 th { text-align:left; background:{{ $primaryColor }}; color:#fff; font-size:7pt; font-weight:600; padding:2mm 1.6mm; border:0.4pt solid {{ $primaryColor }}; vertical-align:middle; overflow-wrap:anywhere; }
@@ -55,12 +55,12 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 .cost-history-svg { display:block; width:100%; height:43mm; }
 .chart-months { width:100%; table-layout:fixed; margin:0; }
 .chart-months td { border:0; background:transparent!important; padding:1mm 0 0; text-align:center; font-size:5.8pt; color:#64748b; white-space:nowrap; }
-.top-resources-table th { font-size:6.4pt; padding:1.5mm 1mm; }
+.top-resources-table { table-layout:fixed; }\n.top-resources-table th { font-size:6.4pt; padding:1.5mm 1mm; }
 .top-resources-table td { font-size:6.5pt; padding:1.5mm 1mm; }
 .distribution { display:table; width:100%; table-layout:fixed; }
 .pie-chart { display:table-cell; width:34%; vertical-align:middle; text-align:center; }
 .distribution-table { display:table-cell; width:66%; vertical-align:middle; }
-.distribution-table table { margin-top:0; }
+.distribution-table table { margin-top:0; }\n.url-report-table { table-layout:fixed; }\n.url-report-table th, .url-report-table td { font-size:6.2pt; padding:1.2mm .8mm; }\n.resource-report-table { table-layout:fixed; }\n.resource-report-table th, .resource-report-table td { font-size:6.6pt; padding:1.5mm 1mm; }
 </style>
 </head>
 <body>
@@ -249,7 +249,7 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 @elseif($type === 'web_urls')
     @if($payload['rows']->isEmpty())<div class="empty">No active website URL records are available for this scope.</div>
     @else
-    <table><thead><tr><th>URL</th><th>Subscription</th><th>HTTP</th><th>Live</th><th>SSL</th><th>SSL expiry</th><th>Days left</th><th>Last checked</th></tr></thead><tbody>
+    <table class="url-report-table"><colgroup><col style="width:24%"><col style="width:18%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:13%"><col style="width:8%"><col style="width:16%"></colgroup><thead><tr><th>URL</th><th>Subscription</th><th>HTTP</th><th>Live</th><th>SSL</th><th>SSL expiry</th><th>Days left</th><th>Last checked</th></tr></thead><tbody>
     @foreach($payload['rows'] as $row)
         <tr><td>{{ $row->url }}</td><td>{{ $row->subscription?->display_name ?? $row->subscription_id }}</td><td>{{ $row->http_status ?? '—' }}</td><td>{{ is_null($row->is_live) ? 'Unknown' : ($row->is_live ? 'Yes' : 'No') }}</td><td>{{ is_null($row->ssl_status) ? 'Unknown' : ($row->ssl_status ? 'Valid' : 'Invalid') }}</td><td>{{ $row->ssl_expires_at?->format('d M Y') ?? '—' }}</td><td>{{ $row->ssl_days_remaining ?? '—' }}</td><td>{{ $row->last_checked_at?->format('d M Y H:i') ?? '—' }}</td></tr>
     @endforeach
@@ -258,7 +258,7 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 @elseif($type === 'resources')
     @if($payload['rows']->isEmpty())<div class="empty">No billing resource records are available for this scope.</div>
     @else
-    <table><thead><tr><th>Resource</th><th>Type</th><th>Subscription</th><th>Region</th><th>SKU</th><th>Cost (EUR)</th></tr></thead><tbody>
+    <table class="resource-report-table"><colgroup><col style="width:25%"><col style="width:18%"><col style="width:22%"><col style="width:12%"><col style="width:13%"><col style="width:10%"></colgroup><thead><tr><th>Resource</th><th>Type</th><th>Subscription</th><th>Region</th><th>SKU</th><th>Cost (EUR)</th></tr></thead><tbody>
     @foreach($payload['rows'] as $row)
         <tr><td>{{ $row->name ?: $row->resource_id }}</td><td>{{ $row->resource_type ?: '—' }}</td><td>{{ $row->subscription?->display_name ?? $row->subscription_id }}</td><td>{{ $row->region ?: '—' }}</td><td>{{ $row->sku ?: '—' }}</td><td>{{ $row->cost_eur ?? '—' }}</td></tr>
     @endforeach
