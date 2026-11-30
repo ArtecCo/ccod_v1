@@ -142,31 +142,50 @@ tbody tr:nth-child(even) td { background:#f7f9fb; }
 
     <h3>12-month actual cost history</h3>
     @if(count($valid))
-    <div class="chart-panel">
-      <svg class="cost-history-svg" width="600" height="160" viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twelve-month actual cost trend">
-        <line x1="24" y1="28" x2="576" y2="28" stroke="#e5eaf0" stroke-width="1"/>
-        <line x1="24" y1="54" x2="576" y2="54" stroke="#e5eaf0" stroke-width="1"/>
-        <line x1="24" y1="80" x2="576" y2="80" stroke="#e5eaf0" stroke-width="1"/>
-        <line x1="24" y1="106" x2="576" y2="106" stroke="#e5eaf0" stroke-width="1"/>
-        <line x1="24" y1="132" x2="576" y2="132" stroke="#94a3b8" stroke-width="1.2"/>
-        <line x1="24" y1="20" x2="24" y2="132" stroke="#94a3b8" stroke-width="1.2"/>
-        @if(count($points) > 1)
-          <polyline points="{{ implode(' ', $points) }}" fill="none" stroke="{{ $primaryColor }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        @endif
-        @foreach($history as $i => $row)
-          @if($row->actual_cost !== null)
-            @php
-              $cx = round(count($values) > 1 ? 24 + $i * 552 / (count($values) - 1) : 300, 1);
-              $cy = round(132 - (((float) $row->actual_cost - $min) / $range * 104), 1);
-            @endphp
-            <circle cx="{{ $cx }}" cy="{{ $cy }}" r="3.5" fill="{{ $primaryColor }}" stroke="#ffffff" stroke-width="1.5"/>
-          @endif
-        @endforeach
-      </svg>
-      <table class="chart-months"><tbody><tr>
-        @foreach($history as $row)<td>{{ $row->period_start->format('M y') }}</td>@endforeach
-      </tr></tbody></table>
-      <div class="muted small">Monthly actual cost · {{ $currency ?: 'currency not specified' }}</div>
+    @php
+        // Dompdf does not reliably paint inline SVG in every Windows/IIS
+        // deployment. Render the history as a native HTML/CSS chart instead.
+        $chartBars = [];
+        foreach ($history as $row) {
+            $value = $row->actual_cost === null ? null : (float) $row->actual_cost;
+            $height = $value === null ? 0 : max(2, (int) round((($value - $min) / $range) * 34 + 4));
+            $chartBars[] = ['label' => $row->period_start->format('M y'), 'value' => $value, 'height' => $height];
+        }
+        $maxLabel = count($valid) ? number_format((float) max($valid), 2) : '0.00';
+        $minLabel = count($valid) ? number_format((float) min($valid), 2) : '0.00';
+    @endphp
+    <div class="chart-panel" style="border:1px solid #dce3ea;padding:3mm;margin:2mm 0 4mm;">
+      <table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:0;">
+        <tbody>
+          <tr>
+            <td style="width:13%;border:0;border-bottom:1px solid #94a3b8;padding:0 2mm 0 0;vertical-align:top;color:#64748b;font-size:6pt;">{{ $maxLabel }}</td>
+            <td style="border:0;border-bottom:1px solid #e5eaf0;padding:0;vertical-align:bottom;height:38mm;">
+              <table style="width:100%;height:38mm;border-collapse:collapse;table-layout:fixed;margin:0;">
+                <tbody><tr>
+                @foreach($chartBars as $bar)
+                  <td style="border:0;border-bottom:1px solid #94a3b8;padding:0 1px;vertical-align:bottom;text-align:center;">
+                    @if($bar['value'] !== null)
+                      <div style="height:{{ $bar['height'] }}mm;background:{{ $primaryColor }};border:0.3pt solid {{ $primaryColor }};"></div>
+                    @endif
+                  </td>
+                @endforeach
+                </tr></tbody>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="border:0;padding:1mm 2mm 0 0;color:#64748b;font-size:6pt;">{{ $minLabel }}</td>
+            <td style="border:0;padding:1mm 0 0;">
+              <table style="width:100%;border-collapse:collapse;table-layout:fixed;margin:0;"><tbody><tr>
+                @foreach($chartBars as $bar)
+                  <td style="border:0;padding:0;text-align:center;color:#64748b;font-size:5.5pt;">{{ $bar['label'] }}</td>
+                @endforeach
+              </tr></tbody></table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="muted small" style="margin-top:2mm;">Monthly actual cost · {{ $currency ?: 'currency not specified' }}. Bars show recorded monthly values.</div>
     </div>
     @else<div class="empty">No 12-month cost history is available.</div>@endif
 
