@@ -8,14 +8,14 @@
 <style>@page { size:A4 portrait; margin:25mm 18mm 22mm 18mm; }
 
 html, body { margin:0; padding:0; width:100%; max-width:100%; }
-body { font-family:'Instrument Sans', sans-serif; color:#20252b; font-size:8.5pt; line-height:1.42; }
+body { font-family:'Instrument Sans'; color:#20252b; font-size:8.5pt; line-height:1.42; }
 .page-header { position:fixed; top:-19mm; left:0; right:0; height:15mm; border-bottom:1px solid #d9e0e7; }
 .page-header table { width:100%; border-collapse:collapse; margin:0; table-layout:fixed; }
 .page-header td { border:0; padding:0 0 3mm; vertical-align:middle; }
 .page-header .logo-cell { width:38%; text-align:left; }
 .page-header .brand-cell { width:62%; text-align:right; color:#243244; font-size:9pt; font-weight:700; letter-spacing:.2pt; }
 .page-header .logo { max-width:82px; max-height:13mm; }
- .page-header .brand-cell { font-family:'Instrument Sans','DejaVu Sans',Arial,sans-serif; }
+ .page-header .brand-cell { font-family:'Instrument Sans'; }
 .page-header .brand-accent { color:{{ $primaryColor }}; }
 .footer { position:fixed; bottom:-15mm; left:0; right:0; border-top:1px solid #d9e0e7; padding-top:2.5mm; color:#64748b; font-size:7pt; }
 .footer .right { float:right; }
