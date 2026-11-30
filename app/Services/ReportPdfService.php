@@ -341,7 +341,7 @@ class ReportPdfService
         }
 
         if (! is_string($value) || trim($value) === '') {
-            throw new \\RuntimeException('The configured primary brand colour could not be resolved for the PDF report.');
+            throw new \RuntimeException('The configured primary brand colour could not be resolved for the PDF report.');
         }
 
         $value = trim($value);
@@ -359,7 +359,7 @@ class ReportPdfService
             );
         }
 
-        throw new \\RuntimeException('The configured primary brand colour is not a supported HEX or RGB value: '.$value);
+        throw new \RuntimeException('The configured primary brand colour is not a supported HEX or RGB value: '.$value);
     }
 
     /**
@@ -467,11 +467,11 @@ class ReportPdfService
         $absolutePath = realpath($disk->path($path));
 
         if ($absolutePath === false || ! is_readable($absolutePath)) {
-            throw new \\RuntimeException('The configured CCOD logo cannot be read by the PDF renderer: '.$path);
+            throw new \RuntimeException('The configured CCOD logo cannot be read by the PDF renderer: '.$path);
         }
 
         // Dompdf's Windows resolver expects file://C:/..., not file:///C:/....
-        return 'file://'.str_replace('\\\\', '/', $absolutePath);
+        return 'file://'.str_replace('\\', '/', $absolutePath);
     }
 
     private function pageCount(string $path): int
