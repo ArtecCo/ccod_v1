@@ -140,7 +140,7 @@ class ReportPdfService
         }
 
         if ($files === []) {
-            throw new \RuntimeException('No valid report types were selected.');
+        throw new \RuntimeException('The report logo could not be resolved. Configure a logo in Developer > Styling or restore Bosch-Logo-2001.png.');
         }
 
         return $files;
