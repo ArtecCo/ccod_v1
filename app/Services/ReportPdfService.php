@@ -326,24 +326,37 @@ class ReportPdfService
         $palette = FilamentStyling::colors()['primary'] ?? [];
         $value = $palette[600] ?? $palette[500] ?? null;
 
+        // Filament palettes can expose either RGB channel arrays or CSS/hex strings.
+        if (is_array($value) && count($value) >= 3) {
+            $channels = array_values($value);
+
+            if (is_numeric($channels[0]) && is_numeric($channels[1]) && is_numeric($channels[2])) {
+                return sprintf(
+                    '#%02x%02x%02x',
+                    max(0, min(255, (int) $channels[0])),
+                    max(0, min(255, (int) $channels[1])),
+                    max(0, min(255, (int) $channels[2])),
+                );
+            }
+        }
+
         if (! is_string($value) || trim($value) === '') {
             throw new \\RuntimeException('The configured primary brand colour could not be resolved for the PDF report.');
         }
 
-        if (is_array($value) && count($value) >= 3) {
-            $channels = array_values($value);
+        $value = trim($value);
 
-            return sprintf('#%02x%02x%02x', (int) $channels[0], (int) $channels[1], (int) $channels[2]);
+        if (preg_match('/^#?([0-9a-f]{6})$/i', $value, $matches)) {
+            return '#'.strtolower($matches[1]);
         }
 
-        $value = trim((string) $value);
-
-        if (preg_match('/^#([0-9a-f]{6})$/i', $value)) {
-            return $value;
-        }
-
-        if (preg_match('/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i', $value, $matches)) {
-            return sprintf('#%02x%02x%02x', min(255, (int) $matches[1]), min(255, (int) $matches[2]), min(255, (int) $matches[3]));
+        if (preg_match('/^rgba?\\(\\s*(\\d{1,3})[\\s,]+(\\d{1,3})[\\s,]+(\\d{1,3})/i', $value, $matches)) {
+            return sprintf(
+                '#%02x%02x%02x',
+                min(255, (int) $matches[1]),
+                min(255, (int) $matches[2]),
+                min(255, (int) $matches[3]),
+            );
         }
 
         throw new \\RuntimeException('The configured primary brand colour is not a supported HEX or RGB value: '.$value);
