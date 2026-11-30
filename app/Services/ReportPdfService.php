@@ -369,11 +369,26 @@ class ReportPdfService
             }
         }
 
+        // Keep Dompdf's generated font metrics/cache in Laravel's writable
+        // private storage, not beside the application source or under IIS web root.
+        $fontCacheDirectory = Storage::disk('local')->path('dompdf/fonts');
+        $tempDirectory = Storage::disk('local')->path('dompdf/tmp');
+        Storage::disk('local')->makeDirectory('dompdf/fonts');
+        Storage::disk('local')->makeDirectory('dompdf/tmp');
+
+        if (! is_dir($fontCacheDirectory) || ! is_writable($fontCacheDirectory)
+            || ! is_dir($tempDirectory) || ! is_writable($tempDirectory)) {
+            throw new \RuntimeException('Dompdf font cache and temporary directories must be writable by the IIS application-pool identity.');
+        }
+
         $pdf->setOptions([
             'isRemoteEnabled' => false,
             'isHtml5ParserEnabled' => true,
             'isFontSubsettingEnabled' => true,
             'chroot' => [base_path(), public_path(), storage_path()],
+            'fontDir' => $fontCacheDirectory,
+            'fontCache' => $fontCacheDirectory,
+            'tempDir' => $tempDirectory,
             'defaultFont' => 'Instrument Sans',
         ]);
 
