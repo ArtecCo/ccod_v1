@@ -369,7 +369,47 @@ class ReportPdfService
             );
         }
 
-        throw new \RuntimeException('The configured primary brand colour is not a supported HEX or RGB value: '.$value);
+        // Filament's newer colour palettes expose CSS OKLCH tokens, for example
+        // "oklch(0.666 0.179 58.318)". Dompdf needs a concrete sRGB colour.
+        if (preg_match('/^oklch\(\s*([+-]?(?:\d*\.)?\d+)\s+([+-]?(?:\d*\.)?\d+)\s+([+-]?(?:\d*\.)?\d+)(?:\s*\/\s*[+-]?(?:\d*\.)?\d+%?)?\s*\)$/i', $value, $matches)) {
+            return $this->oklchToHex((float) $matches[1], (float) $matches[2], (float) $matches[3]);
+        }
+
+        throw new \\RuntimeException('The configured primary brand colour is not a supported HEX, RGB, or OKLCH value: '.$value);
+    }
+
+    /**
+     * Convert CSS OKLCH (D65) to sRGB for PDF renderers that do not understand
+     * modern CSS colour functions. The configured theme token remains the source;
+     * this only converts its representation without substituting a fallback.
+     */
+    private function oklchToHex(float $lightness, float $chroma, float $hue): string
+    {
+        $a = $chroma * cos(deg2rad($hue));
+        $b = $chroma * sin(deg2rad($hue));
+
+        $lRoot = $lightness + 0.3963377774 * $a + 0.2158037573 * $b;
+        $mRoot = $lightness - 0.1055613458 * $a - 0.0638541728 * $b;
+        $sRoot = $lightness - 0.0894841775 * $a - 1.2914855480 * $b;
+
+        $l = $lRoot ** 3;
+        $m = $mRoot ** 3;
+        $s = $sRoot ** 3;
+
+        $red =  4.0767416621 * $l - 3.3077115913 * $m + 0.2309699292 * $s;
+        $green = -1.2684380046 * $l + 2.6097574011 * $m - 0.3413193965 * $s;
+        $blue = -0.0041960863 * $l - 0.7034186147 * $m + 1.7076147010 * $s;
+
+        $toSrgb = static function (float $channel): int {
+            $channel = max(0.0, min(1.0, $channel));
+            $encoded = $channel <= 0.0031308
+                ? 12.92 * $channel
+                : 1.055 * ($channel ** (1 / 2.4)) - 0.055;
+
+            return (int) round(max(0.0, min(1.0, $encoded)) * 255);
+        };
+
+        return sprintf('#%02x%02x%02x', $toSrgb($red), $toSrgb($green), $toSrgb($blue));
     }
 
     /**
