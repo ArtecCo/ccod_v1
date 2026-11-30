@@ -365,7 +365,7 @@ class ReportPdfService
         foreach ($fontFiles as $font) {
             $path = $fontDirectory.DIRECTORY_SEPARATOR.$font['file'];
             if (! is_file($path) || ! is_readable($path)) {
-                throw new RuntimeException('Required report font file is missing or unreadable: '.$path);
+                throw new \\RuntimeException('Required report font file is missing or unreadable: '.$path);
             }
         }
 
@@ -399,38 +399,40 @@ class ReportPdfService
         }
     }
 
-    private function logoDataUri(): ?string
+    private function logoDataUri(): string
     {
         $configured = FilamentStyling::settings()?->logo_light;
 
-        // The PDF must use the actual logo configured in Developer > Styling.
         if (! is_string($configured) || trim($configured) === '') {
-            throw new \RuntimeException('No Light logo is configured in Developer > Styling. Configure the actual CCOD logo before generating PDF reports.');
+            throw new \RuntimeException('No Light logo is configured in Developer > Styling.');
         }
 
-        {
-            $path = $configured;
-            if (filter_var($path, FILTER_VALIDATE_URL)) {
-                $path = (string) parse_url($path, PHP_URL_PATH);
-            }
-            $path = preg_replace('#^/?storage/#', '', $path) ?? $path;
-            $path = ltrim($path, '/');
-            $disk = Storage::disk('public');
+        $path = trim($configured);
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            $path = (string) parse_url($path, PHP_URL_PATH);
+        }
 
-            if ($disk->exists($path)) {
-                $contents = $disk->get($path);
-                $mime = strtolower((string) ($disk->mimeType($path) ?: 'image/png'));
-                if (in_array($mime, ['image/png', 'image/jpeg', 'image/gif', 'image/svg+xml'], true)) {
-                    return 'data:'.$mime.';base64,'.base64_encode($contents);
-                }
+        $path = preg_replace('#^/?storage/#', '', $path) ?? $path;
+        $path = ltrim(rawurldecode($path), '/');
+        $disk = Storage::disk('public');
 
-                throw new \RuntimeException('The configured CCOD logo has an unsupported image type: '.$mime);
-            }
-
+        if (! $disk->exists($path)) {
             throw new \RuntimeException('The configured CCOD logo file does not exist on the public storage disk: '.$path);
         }
 
-        throw new \RuntimeException('The configured CCOD logo could not be loaded from public storage.');
+        $contents = $disk->get($path);
+        $mime = strtolower((string) ($disk->mimeType($path) ?: ''));
+        $allowedMimeTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/svg+xml'];
+
+        if (! in_array($mime, $allowedMimeTypes, true)) {
+            throw new \RuntimeException('The configured CCOD logo has an unsupported image type: '.($mime ?: 'unknown'));
+        }
+
+        if ($contents === '') {
+            throw new \RuntimeException('The configured CCOD logo file is empty: '.$path);
+        }
+
+        return 'data:'.$mime.';base64,'.base64_encode($contents);
     }
 
     private function pageCount(string $path): int
