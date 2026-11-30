@@ -140,7 +140,7 @@ class ReportPdfService
         }
 
         if ($files === []) {
-        throw new \RuntimeException('The report logo could not be resolved. Configure a logo in Developer > Styling or restore Bosch-Logo-2001.png.');
+            abort(422, 'No report files were generated.');
         }
 
         return $files;
@@ -410,3 +410,5 @@ class ReportPdfService
         $pdf->Output('F', $destination);
     }
 }
+
+// Syntax hotfix: no namespaced exception token in logo fallback.
