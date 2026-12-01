@@ -4,10 +4,10 @@ namespace App\Filament\Pages;
 
 use App\Filament\Pages\Widgets\ConsolidatedDashboardStats;
 use App\Filament\Pages\Widgets\ConsolidatedDashboardTable;
-use App\Filament\Pages\Widgets\ConsolidatedAlertHealthSummary;
-use App\Filament\Pages\Widgets\ConsolidatedSubscriptionAlertChart;
 use App\Filament\Pages\Widgets\ConsolidatedCostHistoryChart;
 use App\Filament\Pages\Widgets\ConsolidatedCostHistoryTable;
+use App\Filament\Pages\Widgets\ConsolidatedSubscriptionCostTable;
+use App\Filament\Pages\Widgets\ConsolidatedAlertHealthTable;
 use App\Filament\Pages\Widgets\ConsolidatedResourceCostBreakdown;
 use App\Filament\Pages\Widgets\ConsolidatedResourceCostPieChart;
 use App\Filament\Pages\Widgets\ConsolidatedSubscriptionCostBarChart;
@@ -132,12 +132,13 @@ class Dashboard extends BaseDashboard
                     Livewire::make(ConsolidatedCostHistoryChart::class)->lazy()->columnSpan(1),
                     Livewire::make(ConsolidatedCostHistoryTable::class)->lazy()->columnSpan(1),
                     Livewire::make(ConsolidatedResourceCostPieChart::class)->lazy()->columnSpan(1),
-                    Livewire::make(ConsolidatedSubscriptionCostBarChart::class)->lazy()->columnSpan(1),
+                    Livewire::make(ConsolidatedSubscriptionCostBarChart::class)->lazy()->columnSpanFull(),
+                    Livewire::make(ConsolidatedSubscriptionCostTable::class)->lazy()->columnSpanFull(),
                     Livewire::make(ConsolidatedResourceCostBreakdown::class)->lazy()->columnSpanFull(),
                 ])))->columns(2),
                 $this->makeTab('Alerts', 'alerts.view')->schema(fn (): array => [
                     Livewire::make(ConsolidatedDashboardStats::class, ['activeTab' => 'alerts'])->lazy()->columnSpanFull(),
-                    Livewire::make(ConsolidatedAlertHealthSummary::class)->lazy()->columnSpanFull(),
+                    Livewire::make(ConsolidatedAlertHealthTable::class)->lazy()->columnSpanFull(),
                     Livewire::make(ConsolidatedSubscriptionAlertChart::class)->lazy()->columnSpanFull(),
                     Livewire::make(ConsolidatedDashboardTable::class, ['activeTab' => 'alerts'])->lazy()->columnSpanFull(),
                 ])->columns(1),
