@@ -16,7 +16,7 @@ use Livewire\Attributes\Url;
 class ConsolidatedRecommendationAgeChart extends ChartWidget
 {
     #[Url(as: 'scope', history: true)]
-    public string $filter = 'all';
+    public ?string $filter = 'all';
 
     protected ?string $heading = 'Unhealthy Recommendations by Age';
     protected static bool $isLazy = true;
@@ -31,11 +31,11 @@ class ConsolidatedRecommendationAgeChart extends ChartWidget
         $authorization = app(AccessAuthorizationService::class);
         $subscriptions = $authorization->accessibleSubscriptionQuery($user);
 
-        if (preg_match('/^project:(\d+)$/', $this->filter, $matches) === 1) {
+        if (preg_match('/^project:(\\d+)$/', $this->filter ?? 'all', $matches) === 1) {
             $subscriptions->whereHas('projects', fn ($query) => $query->whereKey((int) $matches[1]));
-        } elseif (preg_match('/^business_unit:(\d+)$/', $this->filter, $matches) === 1) {
+        } elseif (preg_match('/^business_unit:(\\d+)$/', $this->filter ?? 'all', $matches) === 1) {
             $subscriptions->whereHas('projects', fn ($query) => $query->where('business_unit_id', (int) $matches[1]));
-        } elseif ($this->filter !== 'all') {
+        } elseif (($this->filter ?? 'all') !== 'all') {
             abort(403);
         }
 
