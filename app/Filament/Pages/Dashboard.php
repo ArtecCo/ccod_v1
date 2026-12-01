@@ -145,6 +145,8 @@ class Dashboard extends BaseDashboard
                 ])->columns(1),
                 $this->makeTab('Security', 'security.view')->schema(fn (): array => [
                     Livewire::make(ConsolidatedDashboardStats::class, ['activeTab' => 'security'])->lazy()->columnSpanFull(),
+                    Livewire::make(ConsolidatedSecurityScoreTable::class)->lazy()->columnSpanFull(),
+                    Livewire::make(ConsolidatedRecommendationAgeChart::class)->lazy()->columnSpanFull(),
                     Livewire::make(ConsolidatedDashboardTable::class, ['activeTab' => 'security'])->lazy()->columnSpanFull(),
                 ])->columns(1),
                 // TEMPORARILY HIDDEN: Tickets tab. Restore by uncommenting this line.
