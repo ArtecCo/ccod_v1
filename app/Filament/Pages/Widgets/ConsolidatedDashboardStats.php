@@ -89,7 +89,9 @@ class ConsolidatedDashboardStats extends BaseWidget
                 : null;
 
             $monthlyTotals = $currency !== null
-                ? $costRows->groupBy(fn ($row): string => $row->period_start->format('Y-m'))
+                ? $costRows
+                    ->filter(fn ($row): bool => $row->currency === $currency)
+                    ->groupBy(fn ($row): string => $row->period_start->format('Y-m'))
                     ->map(fn ($rows): float => (float) $rows->sum('total'))
                 : collect();
 
