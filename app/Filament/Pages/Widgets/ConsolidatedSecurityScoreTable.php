@@ -25,7 +25,7 @@ class ConsolidatedSecurityScoreTable extends TableWidget
 
     protected function getTableHeading(): ?string
     {
-        return 'Security Scores by Subscription';
+        return 'Subscription Security Overview';
     }
 
     protected function getTableQuery(): Builder
@@ -60,6 +60,7 @@ class ConsolidatedSecurityScoreTable extends TableWidget
             ->select('azure_subscriptions.*')
             ->selectSub($latestScore('percentage_score'), 'latest_security_score')
             ->selectSub($latestScore('captured_at'), 'latest_security_score_at')
+            ->withCount(['securityAssessments as unhealthy_recommendations_count' => fn (Builder $query): Builder => $query->where('state', 'Unhealthy')])
             ->orderBy('display_name');
     }
 
@@ -74,6 +75,11 @@ class ConsolidatedSecurityScoreTable extends TableWidget
                     ->formatStateUsing(fn ($state): string => $state === null ? '—' : number_format($state, 2) . '%')
                     ->badge()
                     ->color(fn ($state): string => $state === null ? 'gray' : ((float) $state < 80 ? 'danger' : 'success'))
+                    ->sortable(),
+                TextColumn::make('unhealthy_recommendations_count')
+                    ->label('Unhealthy Recommendations')
+                    ->badge()
+                    ->color(fn ($state): string => (int) $state > 0 ? 'warning' : 'success')
                     ->sortable(),
                 TextColumn::make('latest_security_score_at')->label('Last Captured')->dateTime('d M Y, H:i')->placeholder('—')->sortable(),
             ])
