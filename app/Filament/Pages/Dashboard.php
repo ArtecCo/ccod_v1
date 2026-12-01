@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Pages\Widgets\ConsolidatedDashboardStats;
 use App\Filament\Pages\Widgets\ConsolidatedDashboardTable;
 use App\Filament\Pages\Widgets\ConsolidatedSecurityScoreTable;
+use App\Filament\Pages\Widgets\ConsolidatedSecurityRecommendationsTable;
 use App\Filament\Pages\Widgets\ConsolidatedRecommendationAgeChart;
 use App\Filament\Pages\Widgets\ConsolidatedCostHistoryChart;
 use App\Filament\Pages\Widgets\ConsolidatedCostHistoryTable;
