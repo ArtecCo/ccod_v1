@@ -111,8 +111,7 @@ class ConsolidatedDashboardTable extends BaseWidget
     {
         $table = parent::table($table)
             ->paginated([10, 25, 50])
-            ->defaultPaginationPageOption(25)
-            ->enforcePaginationPageOptions();
+            ->defaultPaginationPageOption(25);
 
         if ($this->activeTab !== 'alerts') {
             return $table;
