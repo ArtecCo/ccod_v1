@@ -75,7 +75,13 @@ class ConsolidatedCostHistoryService
                 ? (float) $budgetRows->sum(fn (AzureBudget $budget): float => (float) $budget->amount)
                 : null;
 
-            $forecastRows = AzureCostForecast::query()->whereIn('subscription_id', $ids)->get(['subscription_id', 'forecast_amount', 'currency']);
+            // Forecast records are a current-period snapshot. Ignore records
+            // fetched before this month so a prior month's forecast cannot roll
+            // forward when the latest Azure forecast sync returns no data.
+            $forecastRows = AzureCostForecast::query()
+                ->whereIn('subscription_id', $ids)
+                ->whereDate('fetched_at', '>=', $currentPeriod)
+                ->get(['subscription_id', 'forecast_amount', 'currency']);
             $forecastCurrencies = $forecastRows->pluck('currency')->filter()->unique();
             $forecastCurrency = $forecastCurrencies->count() === 1 ? $forecastCurrencies->first() : null;
 
