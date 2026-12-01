@@ -7,12 +7,12 @@ namespace App\Filament\Pages\Widgets;
 use App\Models\User;
 use App\Services\ConsolidatedAlertAggregationService;
 use Filament\Widgets\ChartWidget;
-use Livewire\Attributes\Reactive;
+use Livewire\Attributes\Url;
 
 class ConsolidatedSubscriptionAlertChart extends ChartWidget
 {
-    #[Reactive]
-    public ?string $filter = 'all';
+    #[Url(as: 'scope', history: true)]
+    public string $filter = 'all';
 
     protected ?string $pollingInterval = '10s';
 
