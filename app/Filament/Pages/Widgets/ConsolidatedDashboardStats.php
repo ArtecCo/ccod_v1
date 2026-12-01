@@ -217,22 +217,16 @@ class ConsolidatedDashboardStats extends BaseWidget
             $budgetEligibleSubscriptionIds = $monthlyBudgets->pluck('subscription_id')->unique();
             $evaluatedSubscriptionIds = $budgetEligibleSubscriptionIds->filter(
                 fn ($subscriptionId): bool => isset($mtdBySubscription[$subscriptionId])
-                    && (
-                        filled($mtdBySubscription[$subscriptionId]->currency)
-                        || (float) $mtdBySubscription[$subscriptionId]->amount === 0.0
-                    ),
+                    && filled($mtdBySubscription[$subscriptionId]->currency),
             )->values();
 
             $overBudgetSubscriptionIds = $monthlyBudgets
                 ->filter(function (AzureBudget $budget) use ($mtdBySubscription): bool {
                     $cost = $mtdBySubscription[$budget->subscription_id] ?? null;
                     return $cost !== null
+                        && filled($cost->currency)
                         && filled($budget->currency)
-                        && (
-                            (filled($cost->currency)
-                                && strtoupper((string) $cost->currency) === strtoupper((string) $budget->currency))
-                            || (! filled($cost->currency) && (float) $cost->amount === 0.0)
-                        )
+                        && strtoupper((string) $cost->currency) === strtoupper((string) $budget->currency)
                         && (float) $cost->amount > (float) $budget->amount;
                 })
                 ->pluck('subscription_id')
