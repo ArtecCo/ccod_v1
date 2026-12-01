@@ -116,7 +116,6 @@ class ConsolidatedAlertHealthTable extends TableWidget
             ->defaultSort('sev0_count', 'desc')
             ->paginated([10, 25, 50])
             ->defaultPaginationPageOption(25)
-            ->enforcePaginationPageOptions()
             ->striped()
             ->recordActions([]);
     }
