@@ -78,6 +78,17 @@ class ConsolidatedRecommendationAgeChart extends ChartWidget
             {
                 responsive: true,
                 maintainAspectRatio: false,
+                onClick: (event, elements) => {
+                    if (!elements.length) return;
+                    Livewire.dispatch('filter-consolidated-recommendations-by-age', {
+                        bucket: elements[0].index
+                    });
+                },
+                onHover: (event, elements) => {
+                    if (event?.native?.target) {
+                        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+                    }
+                },
                 scales: {
                     y: {
                         beginAtZero: true,
