@@ -14,7 +14,7 @@ class ConsolidatedAlertHealthSummary extends Widget
     #[Url(as: 'scope', history: true)]
     public string $filter = 'all';
 
-    protected static string $view = 'filament.pages.widgets.consolidated-alert-health-summary';
+    protected string $view = 'filament.pages.widgets.consolidated-alert-health-summary';
 
     protected static bool $isLazy = true;
 
