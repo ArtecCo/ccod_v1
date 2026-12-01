@@ -149,6 +149,9 @@ class ConsolidatedResourceCostBreakdown extends TableWidget
                         $this->resetTable();
                     }),
             ])
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25)
+            ->enforcePaginationPageOptions()
             ->striped(false)
             ->recordActions([]);
     }
