@@ -192,29 +192,46 @@ class ConsolidatedDashboardStats extends BaseWidget
                 $mtdStat = $mtdStat->description('Previous month unavailable');
             }
 
-            // Do not carry last month's budget spend into a new month if the
-            // scheduled Azure budget sync has not refreshed the records yet.
-            $budgetSyncedSubscriptionIds = AzureBudget::query()
+            // Evaluate current-month actual cost against active monthly budgets.
+            // A subscription is counted once, and unknown/mismatched currencies
+            // are excluded rather than treated as zero or converted implicitly.
+            $mtdBySubscription = AzureSubscriptionCost::query()
                 ->whereIn('subscription_id', $ids)
-                ->whereDate('fetched_at', '>=', $currentMonth->toDateString())
-                ->distinct()
-                ->pluck('subscription_id');
+                ->where('granularity', 'monthly')
+                ->whereDate('period_start', $currentMonth->toDateString())
+                ->get(['subscription_id', 'amount', 'currency'])
+                ->keyBy('subscription_id');
 
-            // A subscription is counted once when at least one budget active
-            // today has exceeded its latest current-period spend limit.
-            $overBudgetSubscriptionIds = AzureBudget::query()
-                ->whereIn('subscription_id', $budgetSyncedSubscriptionIds)
-                ->whereDate('fetched_at', '>=', $currentMonth->toDateString())
+            $monthlyBudgets = AzureBudget::query()
+                ->whereIn('subscription_id', $ids)
+                ->whereRaw('UPPER(time_grain) = ?', ['MONTHLY'])
+                ->where('amount', '>', 0)
                 ->where(function ($query): void {
                     $query->whereNull('start_date')->orWhereDate('start_date', '<=', today());
                 })
                 ->where(function ($query): void {
                     $query->whereNull('end_date')->orWhereDate('end_date', '>=', today());
                 })
-                ->where('amount', '>', 0)
-                ->whereColumn('current_spend', '>', 'amount')
-                ->distinct()
-                ->pluck('subscription_id');
+                ->get(['subscription_id', 'budget_name', 'amount', 'currency']);
+
+            $budgetEligibleSubscriptionIds = $monthlyBudgets->pluck('subscription_id')->unique();
+            $evaluatedSubscriptionIds = $budgetEligibleSubscriptionIds->filter(
+                fn ($subscriptionId): bool => isset($mtdBySubscription[$subscriptionId])
+                    && filled($mtdBySubscription[$subscriptionId]->currency),
+            )->values();
+
+            $overBudgetSubscriptionIds = $monthlyBudgets
+                ->filter(function (AzureBudget $budget) use ($mtdBySubscription): bool {
+                    $cost = $mtdBySubscription[$budget->subscription_id] ?? null;
+                    return $cost !== null
+                        && filled($cost->currency)
+                        && filled($budget->currency)
+                        && strtoupper((string) $cost->currency) === strtoupper((string) $budget->currency)
+                        && (float) $cost->amount > (float) $budget->amount;
+                })
+                ->pluck('subscription_id')
+                ->unique()
+                ->values();
 
             return [
                 $mtdStat,
@@ -239,13 +256,13 @@ class ConsolidatedDashboardStats extends BaseWidget
                     ->descriptionColor($trendColor)->color($trendColor)->icon('heroicon-o-arrow-trending-up'),
                 Stat::make(
                     'Subscriptions over budget',
-                    $budgetSyncedSubscriptionIds->isEmpty() ? '—' : (string) $overBudgetSubscriptionIds->count(),
+                    $evaluatedSubscriptionIds->isEmpty() ? '—' : (string) $overBudgetSubscriptionIds->count(),
                 )
-                    ->description($budgetSyncedSubscriptionIds->isEmpty()
-                        ? 'Awaiting current-month budget sync'
-                        : 'Based on ' . $budgetSyncedSubscriptionIds->count() . ' subscriptions synced this month')
+                    ->description($evaluatedSubscriptionIds->isEmpty()
+                        ? 'Awaiting current-month cost data'
+                        : 'Based on ' . $evaluatedSubscriptionIds->count() . ' subscriptions with current-month cost data')
                     ->icon('heroicon-o-exclamation-triangle')
-                    ->color($budgetSyncedSubscriptionIds->isEmpty()
+                    ->color($evaluatedSubscriptionIds->isEmpty()
                         ? 'gray'
                         : ($overBudgetSubscriptionIds->isNotEmpty() ? 'danger' : 'success')),
             ];
