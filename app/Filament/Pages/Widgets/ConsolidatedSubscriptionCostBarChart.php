@@ -22,6 +22,11 @@ class ConsolidatedSubscriptionCostBarChart extends ChartWidget
 
     protected static bool $isLazy = true;
 
+    protected function getMaxHeight(): ?string
+    {
+        return max(320, $this->authorizedCostSubscriptions($this->scopeFilter)->count() * 24) . 'px';
+    }
+
     protected function getData(): array
     {
         $subscriptions = $this->authorizedCostSubscriptions($this->scopeFilter);
