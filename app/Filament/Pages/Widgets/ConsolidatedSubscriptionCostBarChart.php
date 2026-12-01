@@ -18,8 +18,6 @@ class ConsolidatedSubscriptionCostBarChart extends ChartWidget
 
     protected ?string $heading = 'Cost Distribution by Subscription';
 
-    protected ?string $maxHeight = '320px';
-
     protected static bool $isLazy = true;
 
     protected function getMaxHeight(): ?string
