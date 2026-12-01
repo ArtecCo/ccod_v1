@@ -36,9 +36,9 @@ class ConsolidatedSecurityScoreTable extends TableWidget
         $authorization = app(AccessAuthorizationService::class);
         $subscriptions = $authorization->accessibleSubscriptionQuery($user);
 
-        if (preg_match('/^project:(\d+)$/', $this->filter, $matches) === 1) {
+        if (preg_match('/^project:(\\d+)$/', $this->filter, $matches) === 1) {
             $subscriptions->whereHas('projects', fn (Builder $query): Builder => $query->whereKey((int) $matches[1]));
-        } elseif (preg_match('/^business_unit:(\d+)$/', $this->filter, $matches) === 1) {
+        } elseif (preg_match('/^business_unit:(\\d+)$/', $this->filter, $matches) === 1) {
             $subscriptions->whereHas('projects', fn (Builder $query): Builder => $query->where('business_unit_id', (int) $matches[1]));
         } elseif ($this->filter !== 'all') {
             abort(403);
@@ -59,7 +59,6 @@ class ConsolidatedSecurityScoreTable extends TableWidget
             ->whereIn('subscription_id', $ids)
             ->select('azure_subscriptions.*')
             ->selectSub($latestScore('percentage_score'), 'latest_security_score')
-            ->selectSub($latestScore('initiative_name'), 'latest_security_initiative')
             ->selectSub($latestScore('captured_at'), 'latest_security_score_at')
             ->orderBy('display_name');
     }
@@ -76,7 +75,6 @@ class ConsolidatedSecurityScoreTable extends TableWidget
                     ->badge()
                     ->color(fn ($state): string => $state === null ? 'gray' : ((float) $state < 80 ? 'danger' : 'success'))
                     ->sortable(),
-                TextColumn::make('latest_security_initiative')->label('Initiative')->placeholder('—')->wrap(),
                 TextColumn::make('latest_security_score_at')->label('Last Captured')->dateTime('d M Y, H:i')->placeholder('—')->sortable(),
             ])
             ->defaultSort('display_name')
