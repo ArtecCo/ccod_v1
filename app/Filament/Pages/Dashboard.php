@@ -11,6 +11,7 @@ use App\Filament\Pages\Widgets\ConsolidatedAlertHealthTable;
 use App\Filament\Pages\Widgets\ConsolidatedResourceCostBreakdown;
 use App\Filament\Pages\Widgets\ConsolidatedResourceCostPieChart;
 use App\Filament\Pages\Widgets\ConsolidatedSubscriptionCostBarChart;
+use App\Filament\Pages\Widgets\ConsolidatedSubscriptionAlertChart;
 use App\Filament\Pages\Widgets\ConsolidatedWebUrlStats;
 use App\Filament\Pages\Widgets\ConsolidatedWebUrlsTable;
 use App\Filament\Resources\AzureSubscriptions\Widgets\SubscriptionStatsOverview;
