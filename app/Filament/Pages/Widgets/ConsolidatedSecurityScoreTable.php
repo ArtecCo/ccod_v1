@@ -75,12 +75,10 @@ class ConsolidatedSecurityScoreTable extends TableWidget
                     ->formatStateUsing(fn ($state): string => $state === null ? '—' : number_format($state, 2) . '%')
                     ->badge()
                     ->color(fn ($state): string => $state === null ? 'gray' : ((float) $state < 80 ? 'danger' : 'success'))
-                    ->sortable(),
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('latest_security_score', $direction)),
                 TextColumn::make('unhealthy_recommendations_count')
                     ->label('Unhealthy Recommendations')
-                    ->badge()
-                    ->color(fn ($state): string => (int) $state > 0 ? 'warning' : 'success')
-                    ->sortable(),
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('unhealthy_recommendations_count', $direction)),
                 TextColumn::make('latest_security_score_at')->label('Last Captured')->dateTime('d M Y, H:i')->placeholder('—')->sortable(),
             ])
             ->defaultSort('display_name')
