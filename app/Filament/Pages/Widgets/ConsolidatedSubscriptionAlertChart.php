@@ -16,7 +16,7 @@ class ConsolidatedSubscriptionAlertChart extends ChartWidget
 
     protected ?string $pollingInterval = '10s';
 
-    protected ?string $maxHeight = '1100px';
+    protected ?string $maxHeight = '620px';
 
     protected static bool $isLazy = true;
 
