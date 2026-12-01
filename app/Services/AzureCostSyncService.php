@@ -57,6 +57,7 @@ class AzureCostSyncService
         AzureSubscriptionCost::upsert($records, ['subscription_id', 'period_start', 'granularity'], ['period_end', 'amount', 'currency', 'source', 'synced_at', 'updated_at']);
         $current = collect($records)->last();
         $subscription->forceFill(['mtd_spend_eur' => $current !== null && strtoupper((string) ($current['currency'] ?? '')) === 'EUR' ? $current['amount'] : null, 'last_synced' => now()])->saveQuietly();
+        app(AzureBudgetThresholdService::class)->evaluate($subscription);
         return ['mode' => 'historical', 'months' => count($records), 'current_mtd' => $current['amount'] ?? null, 'currency' => $current['currency'] ?? null, 'source_rows' => count($rows), 'unmapped_rows' => $unmappedRows];
     }
 
@@ -72,6 +73,7 @@ class AzureCostSyncService
         }
         AzureSubscriptionCost::query()->updateOrCreate(['subscription_id' => $subscription->subscription_id, 'period_start' => $now->startOfMonth()->toDateString(), 'granularity' => self::GRANULARITY], ['period_end' => $now->endOfMonth()->toDateString(), 'amount' => $amount, 'currency' => $currency, 'source' => self::SOURCE, 'synced_at' => now()]);
         $subscription->forceFill(['mtd_spend_eur' => strtoupper((string) $currency) === 'EUR' ? $amount : null, 'last_synced' => now()])->saveQuietly();
+        app(AzureBudgetThresholdService::class)->evaluate($subscription);
         return ['mode' => 'mtd', 'months' => 1, 'current_mtd' => $amount, 'currency' => $currency, 'source_rows' => count($rows)];
     }
 
