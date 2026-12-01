@@ -151,7 +151,6 @@ class ConsolidatedResourceCostBreakdown extends TableWidget
             ])
             ->paginated([10, 25, 50])
             ->defaultPaginationPageOption(25)
-            ->enforcePaginationPageOptions()
             ->striped(false)
             ->recordActions([]);
     }
