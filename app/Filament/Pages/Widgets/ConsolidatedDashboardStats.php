@@ -80,15 +80,17 @@ class ConsolidatedDashboardStats extends BaseWidget
                 ->orderBy('period_start')
                 ->get();
 
-            // Amounts in different currencies (including unknown currencies) are never added.
-            $costCurrencies = $costRows->pluck('currency')->unique()->values();
-            $currency = $costCurrencies->count() === 1 && $costCurrencies->first() !== null
+            // Ignore null currency values from zero-usage month records. They
+            // must not invalidate otherwise consistent historical cost data.
+            // Known amounts in different currencies are still never combined.
+            $costCurrencies = $costRows->pluck('currency')->filter()->unique()->values();
+            $currency = $costCurrencies->count() === 1
                 ? (string) $costCurrencies->first()
                 : null;
 
             $monthlyTotals = $currency !== null
                 ? $costRows->groupBy(fn ($row): string => $row->period_start->format('Y-m'))
-                    ->map(fn ($rows): float => (float) $rows->first()->total)
+                    ->map(fn ($rows): float => (float) $rows->sum('total'))
                 : collect();
 
             $currentKey = $currentMonth->format('Y-m');
@@ -129,15 +131,26 @@ class ConsolidatedDashboardStats extends BaseWidget
                     ? ($current / $budget) * 100
                     : null;
 
+            // A forecast is valid only for the month in which Azure fetched it.
+            // This prevents November's last forecast being presented as December's.
             $forecastRows = AzureCostForecast::query()
                 ->whereIn('subscription_id', $ids)
+                ->whereDate('fetched_at', '>=', $currentMonth->toDateString())
                 ->get(['forecast_amount', 'currency']);
             $forecastCurrencies = $forecastRows->pluck('currency')->unique();
             $forecastCurrency = $forecastCurrencies->count() === 1 && $forecastCurrencies->first() !== null
                 ? (string) $forecastCurrencies->first()
                 : null;
-            $forecast = $forecastCurrency !== null && $current !== null && $currency === $forecastCurrency
-                ? $current + (float) $forecastRows->sum(fn ($row): float => (float) $row->forecast_amount)
+            $currentMonthRows = $costRows->filter(
+                fn ($row): bool => $row->period_start->format('Y-m') === $currentKey,
+            );
+            $forecastCanUseCurrentActual = $current !== null && $currency === $forecastCurrency;
+            $forecastCanUseZeroActual = $current === null
+                && $currentMonthRows->isEmpty()
+                && ($currency === null || $currency === $forecastCurrency);
+            $forecast = $forecastCurrency !== null
+                && ($forecastCanUseCurrentActual || $forecastCanUseZeroActual)
+                ? ($current ?? 0.0) + (float) $forecastRows->sum(fn ($row): float => (float) $row->forecast_amount)
                 : null;
 
             $trendColor = $difference === null ? 'gray' : ($difference > 0 ? 'danger' : ($difference < 0 ? 'success' : 'primary'));
@@ -162,10 +175,19 @@ class ConsolidatedDashboardStats extends BaseWidget
                 $mtdStat = $mtdStat->description('Previous month unavailable');
             }
 
-            // A subscription is counted once when at least one budget active
-            // today has exceeded its current spend limit.
-            $overBudgetSubscriptionIds = AzureBudget::query()
+            // Do not carry last month's budget spend into a new month if the
+            // scheduled Azure budget sync has not refreshed the records yet.
+            $budgetSyncedSubscriptionIds = AzureBudget::query()
                 ->whereIn('subscription_id', $ids)
+                ->whereDate('fetched_at', '>=', $currentMonth->toDateString())
+                ->distinct()
+                ->pluck('subscription_id');
+
+            // A subscription is counted once when at least one budget active
+            // today has exceeded its latest current-period spend limit.
+            $overBudgetSubscriptionIds = AzureBudget::query()
+                ->whereIn('subscription_id', $budgetSyncedSubscriptionIds)
+                ->whereDate('fetched_at', '>=', $currentMonth->toDateString())
                 ->where(function ($query): void {
                     $query->whereNull('start_date')->orWhereDate('start_date', '<=', today());
                 })
@@ -198,10 +220,17 @@ class ConsolidatedDashboardStats extends BaseWidget
                         ? 'Previous month unavailable'
                         : (($differencePercent > 0 ? '+' : '') . number_format($differencePercent, 1) . '% vs previous month total'))
                     ->descriptionColor($trendColor)->color($trendColor)->icon('heroicon-o-arrow-trending-up'),
-                Stat::make('Subscriptions over budget', (string) $overBudgetSubscriptionIds->count())
-                    ->description('Of ' . count($ids) . ' subscriptions')
+                Stat::make(
+                    'Subscriptions over budget',
+                    $budgetSyncedSubscriptionIds->isEmpty() ? '—' : (string) $overBudgetSubscriptionIds->count(),
+                )
+                    ->description($budgetSyncedSubscriptionIds->isEmpty()
+                        ? 'Awaiting current-month budget sync'
+                        : 'Based on ' . $budgetSyncedSubscriptionIds->count() . ' subscriptions synced this month')
                     ->icon('heroicon-o-exclamation-triangle')
-                    ->color($overBudgetSubscriptionIds->isNotEmpty() ? 'danger' : 'success'),
+                    ->color($budgetSyncedSubscriptionIds->isEmpty()
+                        ? 'gray'
+                        : ($overBudgetSubscriptionIds->isNotEmpty() ? 'danger' : 'success')),
             ];
         }
 
