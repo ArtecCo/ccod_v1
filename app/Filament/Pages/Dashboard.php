@@ -4,6 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Filament\Pages\Widgets\ConsolidatedDashboardStats;
 use App\Filament\Pages\Widgets\ConsolidatedDashboardTable;
+use App\Filament\Pages\Widgets\ConsolidatedAlertHealthSummary;
+use App\Filament\Pages\Widgets\ConsolidatedSubscriptionAlertChart;
 use App\Filament\Pages\Widgets\ConsolidatedCostHistoryChart;
 use App\Filament\Pages\Widgets\ConsolidatedCostHistoryTable;
 use App\Filament\Pages\Widgets\ConsolidatedResourceCostBreakdown;
@@ -135,6 +137,8 @@ class Dashboard extends BaseDashboard
                 ])))->columns(2),
                 $this->makeTab('Alerts', 'alerts.view')->schema(fn (): array => [
                     Livewire::make(ConsolidatedDashboardStats::class, ['activeTab' => 'alerts'])->lazy()->columnSpanFull(),
+                    Livewire::make(ConsolidatedAlertHealthSummary::class)->lazy()->columnSpanFull(),
+                    Livewire::make(ConsolidatedSubscriptionAlertChart::class)->lazy()->columnSpanFull(),
                     Livewire::make(ConsolidatedDashboardTable::class, ['activeTab' => 'alerts'])->lazy()->columnSpanFull(),
                 ])->columns(1),
                 $this->makeTab('Security', 'security.view')->schema(fn (): array => [
