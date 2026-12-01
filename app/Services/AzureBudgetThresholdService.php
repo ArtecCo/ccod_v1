@@ -20,18 +20,14 @@ class AzureBudgetThresholdService
             ->whereDate('period_start', $periodStart)
             ->first();
 
-        // A missing row or a non-zero amount without currency is unknown data.
-        // A confirmed zero amount is currency-neutral and can be compared using
-        // each budget's own currency.
-        if ($cost === null) {
+        // A missing row or currency is unknown data, not zero spend. Do not
+        // clear a previously reached threshold until comparable data exists.
+        if ($cost === null || $cost->currency === null || trim((string) $cost->currency) === '') {
             return 0;
         }
 
         $actualCost = (float) $cost->amount;
         $costCurrency = strtoupper(trim((string) $cost->currency));
-        if ($costCurrency === '' && $actualCost !== 0.0) {
-            return 0;
-        }
         $rules = app(NotificationRuleService::class);
         $triggered = 0;
 
@@ -49,7 +45,7 @@ class AzureBudgetThresholdService
 
         foreach ($budgets as $budget) {
             $budgetCurrency = strtoupper(trim((string) $budget->currency));
-            if ($budgetCurrency === '' || ($costCurrency !== '' && $budgetCurrency !== $costCurrency)) {
+            if ($budgetCurrency === '' || $budgetCurrency !== $costCurrency) {
                 continue;
             }
 
