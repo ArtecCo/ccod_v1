@@ -107,20 +107,26 @@ class NotificationRuleService
     public function configuredRuleMatches(string $eventKey, array $context): bool
     {
         $eventKey = NotificationEventCatalog::normalizeKey($eventKey);
-        $rule = NotificationRule::query()
+        $rules = NotificationRule::query()
             ->where('event_key', $eventKey)
             ->where('enabled', true)
-            ->first();
+            ->get();
 
-        if ($rule === null || ($rule->conditions ?? []) === []) {
-            return false;
+        foreach ($rules as $rule) {
+            if (($rule->conditions ?? []) === []) {
+                continue;
+            }
+
+            if ($this->matchesConditions(
+                $rule->conditions,
+                $rule->condition_mode ?? 'all',
+                $context,
+            )) {
+                return true;
+            }
         }
 
-        return $this->matchesConditions(
-            $rule->conditions,
-            $rule->condition_mode ?? 'all',
-            $context,
-        );
+        return false;
     }
 
     private function eventIsMandatory(string $eventKey): bool
