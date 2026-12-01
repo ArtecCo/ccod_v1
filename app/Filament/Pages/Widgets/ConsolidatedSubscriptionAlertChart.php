@@ -12,7 +12,7 @@ use Livewire\Attributes\Url;
 class ConsolidatedSubscriptionAlertChart extends ChartWidget
 {
     #[Url(as: 'scope', history: true)]
-    public string $filter = 'all';
+    public ?string $filter = 'all';
 
     protected ?string $pollingInterval = '10s';
 
