@@ -51,6 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo(fn (): ?string => FilamentStyling::logoDark())
             ->favicon(fn (): ?string => FilamentStyling::favicon())
             ->colors(FilamentStyling::colors())
+            ->viteTheme('resources/css/filament/developer/theme.css')
             ->sidebarWidth('16rem')->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(\Filament\Support\Enums\Width::Full)
             ->navigation(function (NavigationBuilder $builder): NavigationBuilder {
