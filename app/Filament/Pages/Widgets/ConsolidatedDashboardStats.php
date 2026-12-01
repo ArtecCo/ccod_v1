@@ -90,9 +90,24 @@ class ConsolidatedDashboardStats extends BaseWidget
 
             $monthlyTotals = $currency !== null
                 ? $costRows
-                    ->filter(fn ($row): bool => $row->currency === $currency)
                     ->groupBy(fn ($row): string => $row->period_start->format('Y-m'))
-                    ->map(fn ($rows): float => (float) $rows->sum('total'))
+                    ->map(function ($rows) use ($currency): ?float {
+                        $matchingRows = $rows->filter(fn ($row): bool => $row->currency === $currency);
+                        $hasUnknownNonZeroAmount = $rows->contains(
+                            fn ($row): bool => $row->currency === null && (float) $row->total !== 0.0,
+                        );
+
+                        if ($hasUnknownNonZeroAmount) {
+                            return null;
+                        }
+
+                        // A zero-cost month can legitimately have no currency
+                        // from Azure; use the established reporting currency.
+                        return $matchingRows->isEmpty()
+                            ? 0.0
+                            : (float) $matchingRows->sum('total');
+                    })
+                    ->filter(fn ($total): bool => $total !== null)
                 : collect();
 
             $currentKey = $currentMonth->format('Y-m');
