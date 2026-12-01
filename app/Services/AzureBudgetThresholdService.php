@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\AzureBudget;
-use App\\Models\\AzureSubscription;
-use App\\Models\\AzureSubscriptionCost;
-use Illuminate\\Support\\Facades\\DB;
+use App\Models\AzureBudget;
+use App\Models\AzureSubscription;
+use App\Models\AzureSubscriptionCost;
+use Illuminate\Support\Facades\DB;
 
 class AzureBudgetThresholdService
 {
