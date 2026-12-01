@@ -1,1 +1,6 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+/* The admin panel loads this Filament theme, not app.css. Include custom
+   Filament Blade views so their Tailwind utility classes are generated. */
+@source '../../../views/**/*.blade.php';
+@source '../../../**/*.php';
