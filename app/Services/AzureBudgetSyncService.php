@@ -63,20 +63,8 @@ class AzureBudgetSyncService
                 'subscription_id' => $subscription->subscription_id,
                 'budget_name' => $name,
             ]);
-            $previousContext = $budget->exists ? $this->thresholdContext($budget, $subscription) : null;
-
             $budget->fill($attributes);
             $budget->save();
-
-            $currentContext = $this->thresholdContext($budget, $subscription);
-            $rules = app(NotificationRuleService::class);
-
-            if (
-                $rules->configuredRuleMatches('azure.budget.threshold_reached', $currentContext)
-                && ($previousContext === null || ! $rules->configuredRuleMatches('azure.budget.threshold_reached', $previousContext))
-            ) {
-                $rules->trigger('azure.budget.threshold_reached', $currentContext);
-            }
 
             $seen[] = $name;
         }
@@ -87,6 +75,10 @@ class AzureBudgetSyncService
                 ->whereNotIn('budget_name', $seen)
                 ->delete();
         }
+
+        // Re-evaluate using the latest current-month Cost Management data.
+        // Budget sync order no longer controls the notification calculation.
+        app(AzureBudgetThresholdService::class)->evaluate($subscription);
 
         return count($seen);
     }
