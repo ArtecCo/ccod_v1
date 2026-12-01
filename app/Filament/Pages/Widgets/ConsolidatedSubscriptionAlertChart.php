@@ -16,9 +16,20 @@ class ConsolidatedSubscriptionAlertChart extends ChartWidget
 
     protected ?string $pollingInterval = '10s';
 
-    protected ?string $maxHeight = '620px';
 
     protected static bool $isLazy = true;
+
+    protected function getMaxHeight(): ?string
+    {
+        $user = auth()->guard('web')->user();
+        abort_unless($user instanceof User, 403);
+
+        $count = app(ConsolidatedAlertAggregationService::class)
+            ->summarize($user, (string) $this->filter)['subscriptions']
+            ->count();
+
+        return max(320, $count * 24) . 'px';
+    }
 
     public function getHeading(): ?string
     {

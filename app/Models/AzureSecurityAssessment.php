@@ -35,6 +35,7 @@ class AzureSecurityAssessment extends Model
         'status_description',
         'first_evaluated_at',
         'status_changed_at',
+        'discovered_at',
         'portal_link',
         'synced_at',
     ];
@@ -45,6 +46,7 @@ class AzureSecurityAssessment extends Model
         'cves' => 'array',
         'first_evaluated_at' => 'datetime',
         'status_changed_at' => 'datetime',
+        'discovered_at' => 'datetime',
         'synced_at' => 'datetime',
     ];
 

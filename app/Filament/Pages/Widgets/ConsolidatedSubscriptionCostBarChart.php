@@ -18,9 +18,12 @@ class ConsolidatedSubscriptionCostBarChart extends ChartWidget
 
     protected ?string $heading = 'Cost Distribution by Subscription';
 
-    protected ?string $maxHeight = '320px';
-
     protected static bool $isLazy = true;
+
+    protected function getMaxHeight(): ?string
+    {
+        return max(320, $this->authorizedCostSubscriptions($this->scopeFilter)->count() * 24) . 'px';
+    }
 
     protected function getData(): array
     {

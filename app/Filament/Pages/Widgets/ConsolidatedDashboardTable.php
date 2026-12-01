@@ -20,6 +20,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Reactive;
 use Livewire\Attributes\Url;
 
@@ -30,6 +31,8 @@ class ConsolidatedDashboardTable extends BaseWidget
 
     #[Reactive]
     public string $activeTab = 'overview';
+
+    public ?int $recommendationAgeBucket = null;
 
     protected static bool $isLazy = true;
 
@@ -43,11 +46,64 @@ class ConsolidatedDashboardTable extends BaseWidget
             'overview' => 'Subscriptions',
             'cost' => 'Monthly Cost History',
             'alerts' => 'Alerts',
-            'security', 'security_high' => 'High Severity Recommendations',
+            'security', 'security_high' => $this->recommendationAgeBucket === null
+                ? 'All Unhealthy Recommendations'
+                : 'Unhealthy Recommendations — ' . $this->recommendationAgeLabel(),
             'security_scores' => 'Subscriptions with Security Score Below 80%',
             'resources' => 'Resources',
             default => 'Dashboard Data',
         };
+    }
+
+    #[On('filter-consolidated-recommendations-by-age')]
+    public function filterRecommendationsByAge(int $bucket): void
+    {
+        if (! in_array($bucket, [0, 1, 2, 3, 4], true)) {
+            return;
+        }
+
+        $this->recommendationAgeBucket = $this->recommendationAgeBucket === $bucket ? null : $bucket;
+        $this->resetTable();
+    }
+
+    private function recommendationAgeLabel(): string
+    {
+        return ['0–7 days', '8–30 days', '31–60 days', '61–90 days', 'Over 90 days'][$this->recommendationAgeBucket] ?? '';
+    }
+
+    private function applyRecommendationAgeFilter(Builder $query): Builder
+    {
+        if ($this->recommendationAgeBucket === null) {
+            return $query;
+        }
+
+        $now = now();
+        $lowerExclusive = match ($this->recommendationAgeBucket) {
+            0 => $now->copy()->subDays(8),
+            1 => $now->copy()->subDays(31),
+            2 => $now->copy()->subDays(61),
+            3 => $now->copy()->subDays(91),
+            default => null,
+        };
+        $upperInclusive = match ($this->recommendationAgeBucket) {
+            1 => $now->copy()->subDays(8),
+            2 => $now->copy()->subDays(31),
+            3 => $now->copy()->subDays(61),
+            4 => $now->copy()->subDays(91),
+            default => null,
+        };
+
+        $query->whereRaw('COALESCE(first_evaluated_at, discovered_at) IS NOT NULL');
+
+        if ($lowerExclusive !== null) {
+            $query->whereRaw('COALESCE(first_evaluated_at, discovered_at) > ?', [$lowerExclusive]);
+        }
+
+        if ($upperInclusive !== null) {
+            $query->whereRaw('COALESCE(first_evaluated_at, discovered_at) <= ?', [$upperInclusive]);
+        }
+
+        return $query;
     }
 
     protected function getTableQuery(): Builder
@@ -92,9 +148,13 @@ class ConsolidatedDashboardTable extends BaseWidget
             'alerts' => AzureAlert::query()->whereIn('subscription_id', $ids)
                 ->whereIn('severity', ['Sev0', 'Sev1'])
                 ->with(['subscription', 'details'])->orderByDesc('fire_time'),
-            'security', 'security_high' => AzureSecurityAssessment::query()->whereIn('subscription_id', $ids)
-                ->where('state', 'Unhealthy')->where('severity', 'High')
-                ->with('subscription')->orderByDesc('synced_at'),
+            'security', 'security_high' => $this->applyRecommendationAgeFilter(
+                AzureSecurityAssessment::query()->whereIn('subscription_id', $ids)
+                    ->where('state', 'Unhealthy')
+                    ->with('subscription')
+                    ->orderByRaw("CASE severity WHEN 'Critical' THEN 1 WHEN 'High' THEN 2 WHEN 'Medium' THEN 3 WHEN 'Low' THEN 4 ELSE 5 END")
+                    ->orderByDesc('synced_at'),
+            ),
             'security_scores' => AzureSecurityScore::query()->whereIn('subscription_id', $ids)
                 ->whereIn('id', function ($query) use ($ids): void {
                     $query->selectRaw('MAX(id)')->from('azure_security_scores')
@@ -109,7 +169,9 @@ class ConsolidatedDashboardTable extends BaseWidget
 
     public function table(Table $table): Table
     {
-        $table = parent::table($table);
+        $table = parent::table($table)
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25);
 
         if ($this->activeTab !== 'alerts') {
             return $table;
@@ -296,10 +358,16 @@ class ConsolidatedDashboardTable extends BaseWidget
             ],
             'security', 'security_high' => [
                 TextColumn::make('recommendation_name')->label('Recommendation')->searchable()->wrap(),
-                TextColumn::make('state')->badge()->color(fn (?string $state): string => $state === 'Unhealthy' ? 'danger' : 'success'),
-                TextColumn::make('severity')->badge(),
+                TextColumn::make('severity')->badge()->color(fn (?string $state): string => match ($state) {
+                    'Critical' => 'danger',
+                    'High' => 'warning',
+                    'Medium' => 'info',
+                    default => 'gray',
+                })->sortable(),
                 TextColumn::make('subscription.display_name')->label('Subscription')->searchable(),
                 TextColumn::make('resource_id')->label('Resource')->searchable()->toggleable(),
+                TextColumn::make('first_evaluated_at')->label('First evaluated')->dateTime()->placeholder('Not provided by Azure'),
+                TextColumn::make('discovered_at')->label('First discovered')->dateTime()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('synced_at')->label('Last synced')->dateTime()->sortable(),
             ],
             'security_scores' => [

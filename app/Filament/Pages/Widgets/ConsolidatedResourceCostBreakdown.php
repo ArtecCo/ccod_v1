@@ -11,6 +11,8 @@ use App\Services\AccessAuthorizationService;
 use Asignua\FilamentXlsxExport\Actions\XlsxExportAction;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
@@ -134,6 +136,53 @@ class ConsolidatedResourceCostBreakdown extends TableWidget
                     ->money('EUR')
                     ->sortable(),
             ])
+            ->groups([
+                Group::make('subscription.display_name')
+                    ->label('Subscription')
+                    ->collapsible(),
+                Group::make('resource_type')
+                    ->label('Resource Type')
+                    ->collapsible(),
+                Group::make('region')
+                    ->label('Location')
+                    ->collapsible(),
+            ])
+            ->defaultGroup(
+                Group::make('subscription.display_name')
+                    ->label('Subscription')
+                    ->collapsible()
+            )
+            ->filters([
+                SelectFilter::make('subscription_id')
+                    ->label('Subscription')
+                    ->options(fn (): array => $this->authorizedCostSubscriptions($this->scopeFilter)
+                        ->sortBy('display_name')
+                        ->mapWithKeys(fn ($subscription): array => [
+                            $subscription->subscription_id => $subscription->display_name,
+                        ])
+                        ->all()),
+                SelectFilter::make('resource_type')
+                    ->label('Resource Type')
+                    ->options(fn (): array => BillingResource::query()
+                        ->whereIn('subscription_id', $this->authorizedCostSubscriptions($this->scopeFilter)->pluck('subscription_id'))
+                        ->whereNotNull('cost_eur')
+                        ->whereNotNull('resource_type')
+                        ->distinct()
+                        ->orderBy('resource_type')
+                        ->pluck('resource_type', 'resource_type')
+                        ->all()),
+                SelectFilter::make('region')
+                    ->label('Location')
+                    ->options(fn (): array => BillingResource::query()
+                        ->whereIn('subscription_id', $this->authorizedCostSubscriptions($this->scopeFilter)->pluck('subscription_id'))
+                        ->whereNotNull('cost_eur')
+                        ->whereNotNull('region')
+                        ->distinct()
+                        ->orderBy('region')
+                        ->pluck('region', 'region')
+                        ->all()),
+            ])
+            ->persistInSession()
             ->defaultSort('cost_eur', 'desc')
             ->toolbarActions([
                 XlsxExportAction::make()
@@ -149,6 +198,8 @@ class ConsolidatedResourceCostBreakdown extends TableWidget
                         $this->resetTable();
                     }),
             ])
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25)
             ->striped(false)
             ->recordActions([]);
     }

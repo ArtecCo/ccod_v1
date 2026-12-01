@@ -258,6 +258,7 @@ KQL,
             'status_description' => $this->firstString([$assessment['statusDescription'] ?? null, $properties['status']['description'] ?? null]),
             'first_evaluated_at' => $this->dateOrNull($assessment['firstEvaluationDate'] ?? null),
             'status_changed_at' => $this->dateOrNull($assessment['statusChangeDate'] ?? null),
+            'discovered_at' => $syncTimestamp,
             'portal_link' => $this->firstString([$assessment['portalLink'] ?? null, $properties['links']['azurePortalUri'] ?? null]),
             'synced_at' => $syncTimestamp,
         ];
@@ -284,6 +285,10 @@ KQL,
 
             return 'created';
         }
+
+        // Preserve the first time this application discovered the assessment.
+        // Azure's firstEvaluationDate remains the preferred age source when present.
+        $attributes['discovered_at'] = $existing->discovered_at ?? $syncTimestamp;
 
         $changed = false;
         foreach ($attributes as $key => $value) {
