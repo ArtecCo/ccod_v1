@@ -83,24 +83,6 @@ class AzureBudgetSyncService
         return count($seen);
     }
 
-    private function thresholdContext(AzureBudget $budget, AzureSubscription $subscription): array
-    {
-        $amount = (float) $budget->amount;
-        $spend = (float) $budget->current_spend;
-
-        return [
-            'budget_id' => (int) $budget->getKey(),
-            'budget_name' => (string) $budget->budget_name,
-            'subscription_id' => (string) $budget->subscription_id,
-            'subscription_name' => (string) $subscription->display_name,
-            'actual_cost' => $spend,
-            'budget_amount' => $amount,
-            'threshold_percent' => $amount > 0 ? round(($spend / $amount) * 100, 2) : 0,
-            'currency' => (string) ($budget->currency ?? ''),
-            'occurred_at' => now()->toIso8601String(),
-        ];
-    }
-
     private function dateOrNull(mixed $value): ?string
     {
         return is_string($value) && $value !== '' ? substr($value, 0, 10) : null;
