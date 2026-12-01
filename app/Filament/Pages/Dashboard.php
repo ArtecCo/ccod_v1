@@ -133,7 +133,7 @@ class Dashboard extends BaseDashboard
                     Livewire::make(ConsolidatedCostHistoryChart::class)->lazy()->columnSpan(1),
                     Livewire::make(ConsolidatedCostHistoryTable::class)->lazy()->columnSpan(1),
                     Livewire::make(ConsolidatedResourceCostPieChart::class)->lazy()->columnSpan(1),
-                    Livewire::make(ConsolidatedSubscriptionCostBarChart::class)->lazy()->columnSpanFull(),
+                    Livewire::make(ConsolidatedSubscriptionCostBarChart::class)->lazy()->columnSpan(1),
                     Livewire::make(ConsolidatedSubscriptionCostTable::class)->lazy()->columnSpanFull(),
                     Livewire::make(ConsolidatedResourceCostBreakdown::class)->lazy()->columnSpanFull(),
                 ])))->columns(2),
