@@ -36,7 +36,7 @@ class MfaSettingsPage extends SettingsPage
         ]);
     }
 
-    protected function getSavedNotification(): Notification
+    public function getSavedNotification(): Notification
     {
         return Notification::make()
             ->success()
