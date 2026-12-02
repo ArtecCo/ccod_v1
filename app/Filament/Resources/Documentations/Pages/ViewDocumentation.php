@@ -73,21 +73,26 @@ class ViewDocumentation extends ViewRecord
                                 return $state;
                             }
 
-                            // Markdown tables can exist inside older content that
-                            // also contains HTML tags. Convert those pages through
-                            // the Markdown renderer instead of treating them as
-                            // fully rendered RichEditor HTML.
+                            // RichEditor stores HTML, while older articles may contain
+                            // Markdown tables mixed into that HTML. Paragraph tags around
+                            // individual Markdown rows prevent CommonMark from recognizing
+                            // the table, so unwrap those paragraph boundaries before parsing.
+                            $markdownSource = preg_replace(
+                                '/<\\/p>\\s*<p(?:\\s+[^>]*)?>/i',
+                                "\\n",
+                                $state,
+                            ) ?? $state;
+
+                            $plainText = strip_tags($markdownSource);
                             $containsMarkdownTable = preg_match(
                                 '/^\\s*\\|?\\s*:?-{3,}:?\\s*(?:\\|\\s*:?-{3,}:?\\s*)+\\|?\\s*$/m',
-                                $state,
+                                $plainText,
                             );
 
                             if ($containsMarkdownTable || ! preg_match('/<\\/?[a-z][^>]*>/i', $state)) {
-                                return Str::markdown(
-                                    $state,
-                                    ['html_input' => 'allow'],
-                                    [new TableExtension()],
-                                );
+                                // Laravel's GithubFlavoredMarkdownConverter already
+                                // includes the GFM table extension.
+                                return Str::markdown($markdownSource, ['html_input' => 'allow']);
                             }
 
                             return $state;
