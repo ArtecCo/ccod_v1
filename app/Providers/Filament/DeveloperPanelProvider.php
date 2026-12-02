@@ -3,6 +3,9 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\DatabaseTablePage;
+use App\Filament\Auth\Login as MfaLogin;
+use App\Filament\Pages\MfaSettingsPage;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use App\Filament\GlobalSearch\NavigationOnlyGlobalSearchProvider;
 use App\Filament\Pages\LogsControl;
 use App\Filament\Pages\MaintenanceMode;
@@ -55,7 +58,8 @@ class DeveloperPanelProvider extends PanelProvider
             ->id('developer')
             ->path('developer')
             ->authGuard('developers')
-            ->login()
+            ->login(MfaLogin::class)
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
             ->topbar(false)
             ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
@@ -95,6 +99,7 @@ class DeveloperPanelProvider extends PanelProvider
                 Styling::class,
                 Reports::class,
                 TabAccess::class,
+                MfaSettingsPage::class,
                 SendNotification::class,
                 PillColors::class,
                 LogsControl::class,
