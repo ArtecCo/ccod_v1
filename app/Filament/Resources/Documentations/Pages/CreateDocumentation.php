@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Filament\\Resources\\Documentations\\Pages;
+namespace App\Filament\Resources\Documentations\Pages;
 
-use App\\Filament\\Resources\\Documentations\\DocumentationResource;
-use Filament\\Resources\\Pages\\CreateRecord;
+use App\Filament\Resources\Documentations\DocumentationResource;
+use Filament\Resources\Pages\CreateRecord;
 
 class CreateDocumentation extends CreateRecord
 {
