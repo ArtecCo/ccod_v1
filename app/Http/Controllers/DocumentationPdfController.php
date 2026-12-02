@@ -27,14 +27,15 @@ class DocumentationPdfController extends Controller
             'documentation' => $documentation,
             'content' => $content,
         ])->setPaper('a4')->setOptions([
-            'defaultFont' => 'DejaVu Sans',
+            'defaultFont' => 'Instrument Sans',
+            'chroot' => public_path(),
             'isHtml5ParserEnabled' => true,
             'isRemoteEnabled' => false,
         ]);
 
         $pdf->render();
 
-        $font = $pdf->getFontMetrics()->getFont('DejaVu Sans', 'normal');
+        $font = $pdf->getFontMetrics()->getFont('Instrument Sans', 'normal');
         $pdf->getCanvas()->page_text(
             250,
             820,
