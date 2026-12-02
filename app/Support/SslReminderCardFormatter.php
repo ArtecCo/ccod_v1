@@ -8,10 +8,10 @@ class SslReminderCardFormatter
     {
         $severity = strtolower((string) ($context['severity'] ?? $context['ssl_reminder_severity'] ?? 'reminder'));
         $presentation = match ($severity) {
-            'attention' => ['label' => '🟡 WARNING', 'style' => 'warning', 'color' => 'Warning'],
-            'warning' => ['label' => '🔴 ATTENTION', 'style' => 'attention', 'color' => 'Attention'],
-            'critical' => ['label' => '🔴 CRITICAL', 'style' => 'attention', 'color' => 'Attention'],
-            default => ['label' => '🟡 REMINDER', 'style' => 'warning', 'color' => 'Warning'],
+            'attention' => ['label' => 'ATTENTION', 'style' => 'warning', 'color' => 'Warning'],
+            'warning' => ['label' => 'WARNING', 'style' => 'attention', 'color' => 'Attention'],
+            'critical' => ['label' => 'CRITICAL', 'style' => 'attention', 'color' => 'Attention'],
+            default => ['label' => 'REMINDER', 'style' => 'warning', 'color' => 'Warning'],
         };
 
         $facts = [];
