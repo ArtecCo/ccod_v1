@@ -4,13 +4,12 @@ namespace App\Filament\Resources\Documentations\Pages;
 
 use App\Filament\Resources\Documentations\DocumentationResource;
 use Filament\Actions\EditAction;
-use Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer;
 use Filament\Infolists\Components\TextEntry;
+use Kisame76\FilamentAdvancedRichEditor\Infolists\Components\AdvancedRichEntry;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Str;
 
 class ViewDocumentation extends ViewRecord
 {
@@ -65,25 +64,9 @@ class ViewDocumentation extends ViewRecord
 
             Section::make('Article')
                 ->schema([
-                    TextEntry::make('content')
+                    AdvancedRichEntry::make('content')
                         ->hiddenLabel()
-                        ->html()
-                        ->formatStateUsing(function (?string $state): ?string {
-                            if (! filled($state)) {
-                                return $state;
-                            }
-
-                            // Older documentation was stored as Markdown. Convert it
-                            // separately; RichEditor HTML must use Filament's renderer.
-                            if (! preg_match('/<\\/?[a-z][^>]*>/i', $state)) {
-                                return Str::markdown($state, ['max_nesting_level' => 100]);
-                            }
-
-                            return AdvancedRichContentRenderer::make($state)
-                                ->fileAttachmentsDisk('public')
-                                ->fileAttachmentsVisibility('public')
-                                ->toHtml();
-                        })
+                        ->anchorHeadings()
                         ->columnSpanFull()
                         ->extraAttributes([
                             'class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto',
