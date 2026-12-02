@@ -190,8 +190,8 @@ class ConsolidatedOverviewStats extends BaseWidget
             ->whereNotNull('actual_costs.currency')
             ->whereNotNull('azure_budgets.currency')
             ->whereNotNull('forecasts.currency')
-            ->whereRaw('UPPER(actual_costs.currency) = UPPER(azure_budgets.currency)')
-            ->whereRaw('UPPER(forecasts.currency) = UPPER(azure_budgets.currency)')
+            ->whereRaw('BINARY UPPER(actual_costs.currency) = BINARY UPPER(azure_budgets.currency)')
+            ->whereRaw('BINARY UPPER(forecasts.currency) = BINARY UPPER(azure_budgets.currency)')
             ->whereRaw('(actual_costs.amount + forecasts.forecast_amount) > azure_budgets.amount')
             ->distinct('azure_budgets.subscription_id')
             ->count('azure_budgets.subscription_id');
