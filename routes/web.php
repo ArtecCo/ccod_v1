@@ -3,9 +3,13 @@
 use App\Http\Controllers\ClientPortalNotificationController;
 use App\Http\Controllers\SubscriptionMetricsController;
 use App\Http\Controllers\ReportExportDownloadController;
+use App\Http\Controllers\DocumentationPdfController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
+
+Route::middleware('auth:web')->get('/documentations/{documentation}/pdf', DocumentationPdfController::class)
+    ->name('documentations.pdf');
 
 Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function (): void {
     Route::get('/data', [ClientPortalNotificationController::class, 'index'])->name('index');
