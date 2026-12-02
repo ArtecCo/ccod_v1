@@ -7,6 +7,8 @@ use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\RenderHook;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
 
 class Login extends BaseLogin
@@ -16,13 +18,24 @@ class Login extends BaseLogin
         return app(ConditionalMultiFactorChallenge::class);
     }
 
-    protected function getPasswordFormComponent(): Component
+    public function content(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
     {
         $panel = Filament::getCurrentPanel()->getId();
 
+        return $schema
+            ->components([
+                RenderHook::make(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE),
+                $this->getFormContentComponent(),
+                new HtmlString('<div class="mt-3 text-center"><a class="fi-link text-sm" href="'.e(route('password-management.forgot.'.$panel)).'">Forgot password?</a></div>'),
+                $this->getMultiFactorChallengeFormContentComponent(),
+                RenderHook::make(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER),
+            ]);
+    }
+
+    protected function getPasswordFormComponent(): Component
+    {
         return TextInput::make('password')
             ->label(__('filament-panels::auth/pages/login.form.password.label'))
-            ->afterContent(new HtmlString('<a class="fi-link" href="'.e(route('password-management.forgot.'.$panel)).'">Forgot password?</a>'))
             ->password()
             ->revealable(Filament::arePasswordsRevealable())
             ->autocomplete('current-password')
