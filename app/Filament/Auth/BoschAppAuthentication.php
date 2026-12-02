@@ -3,9 +3,20 @@
 namespace App\Filament\Auth;
 
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Schemas\Components\Text;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 class BoschAppAuthentication extends AppAuthentication
 {
+    public function getChallengeFormComponents(Authenticatable $user): array
+    {
+        return [
+            Text::make('Enter the 6-digit code from your authenticator app.')
+                ->color('gray'),
+            ...parent::getChallengeFormComponents($user),
+        ];
+    }
+
     public function getActions(): array
     {
         $actions = parent::getActions();

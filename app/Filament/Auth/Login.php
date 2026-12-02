@@ -8,6 +8,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\RenderHook;
+use Filament\Schemas\Components\Text;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
 
@@ -26,7 +27,8 @@ class Login extends BaseLogin
             ->components([
                 RenderHook::make(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE),
                 $this->getFormContentComponent(),
-                new HtmlString('<div class="mt-3 text-center"><a class="fi-link text-sm" href="'.e(route('password-management.forgot.'.$panel)).'">Forgot password?</a></div>'),
+                Text::make(new HtmlString('<div class="mt-3 text-center"><a class="fi-link text-sm" href="'.e(route('password-management.forgot.'.$panel)).'">Forgot password?</a></div>'))
+                    ->visible(fn (): bool => blank($this->userUndertakingMultiFactorAuthentication)),
                 $this->getMultiFactorChallengeFormContentComponent(),
                 RenderHook::make(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER),
             ]);
