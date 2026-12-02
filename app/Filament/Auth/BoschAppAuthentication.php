@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Filament\\Auth;
+namespace App\Filament\Auth;
 
-use Filament\\Auth\\MultiFactor\\App\\AppAuthentication;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 
 class BoschAppAuthentication extends AppAuthentication
 {
@@ -15,8 +15,8 @@ class BoschAppAuthentication extends AppAuthentication
                 continue;
             }
 
-            // Keep Filament's native setup action and modal, but render the
-            // entry point as a prominent primary button instead of a text link.
+            // Preserve Filament's native setup action and modal, but render
+            // its entry point as a prominent primary button.
             $action
                 ->button()
                 ->color('primary')
