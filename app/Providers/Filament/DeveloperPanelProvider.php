@@ -67,7 +67,8 @@ class DeveloperPanelProvider extends PanelProvider
             ->topbar(false)
             ->userMenuItems([
                 MenuItem::make()->label('Account')->icon('heroicon-o-user-circle')->url(fn (): string => DeveloperProfile::getUrl()),
-                MenuItem::make()->label('Change password')->icon('heroicon-o-key')->url(fn (): string => route('password-management.change.developer')),\n            ])
+                MenuItem::make()->label('Change password')->icon('heroicon-o-key')->url(fn (): string => route('password-management.change.developer')),
+            ])
             ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
             ->brandLogo(fn (): ?string => FilamentStyling::logoLight())
