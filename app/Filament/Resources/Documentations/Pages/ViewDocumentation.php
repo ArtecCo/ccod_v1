@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Documentations\Pages;
 
 use App\Filament\Resources\Documentations\DocumentationResource;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Infolists\Components\TextEntry;
 use Kisame76\FilamentAdvancedRichEditor\Infolists\Components\AdvancedRichEntry;
 use Filament\Resources\Pages\ViewRecord;
@@ -23,6 +25,11 @@ class ViewDocumentation extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('exportPdf')
+                ->label('Export PDF')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->url(fn (): string => route('documentations.pdf', $this->record))
+                ->openUrlInNewTab(),
             EditAction::make(),
         ];
     }
