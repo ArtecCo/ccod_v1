@@ -9,11 +9,11 @@ use Illuminate\Support\Facades\DB;
 class SslReminderService
 {
     /**
-     * Dispatch each configured threshold once for a given certificate.
-     * When a certificate is first observed already inside several thresholds,
-     * only the closest (most urgent) threshold is sent.
+     * Dispatch one SSL-expiry event per certificate when at least one
+     * notification rule matches. The selected reminder rule supplies severity
+     * only; it does not decide whether or when the notification is triggered.
      */
-    public function check(SubscriptionWebUrl $webUrl, ?int $previousDaysRemaining): int
+    public function check(SubscriptionWebUrl $webUrl): int
     {
         if (! $webUrl->is_active || ! $webUrl->ssl_expires_at || $webUrl->ssl_days_remaining === null) {
             return 0;
@@ -24,59 +24,75 @@ class SslReminderService
             return 0;
         }
 
-        $rules = SslReminderRule::query()
+        // The nearest configured threshold determines the classification.
+        // E.g. 15 days selects the 15-day Attention class, not both 30 and 15.
+        $classification = SslReminderRule::query()
             ->where('enabled', true)
             ->where('threshold_days', '>=', $daysRemaining)
             ->orderBy('threshold_days')
-            ->get();
+            ->first();
 
-        if ($rules->isEmpty()) {
+        if (! $classification) {
             return 0;
         }
 
-        if ($previousDaysRemaining === null) {
-            // Avoid a burst of historical reminders when a URL is first checked.
-            $rules = $rules->take(1);
-        } else {
-            $rules = $rules->filter(
-                fn (SslReminderRule $rule): bool => $previousDaysRemaining > $rule->threshold_days,
-            );
+        $context = [
+            'web_url_id' => (int) $webUrl->id,
+            'url' => (string) $webUrl->url,
+            'domain' => (string) (parse_url($webUrl->url, PHP_URL_HOST) ?: $webUrl->url),
+            'subscription_id' => (string) $webUrl->subscription_id,
+            'subscription_name' => $webUrl->subscription?->display_name,
+            'certificate_expires_at' => $webUrl->ssl_expires_at->toIso8601String(),
+            'days_until_expiry' => $daysRemaining,
+            'severity' => strtoupper((string) $classification->severity),
+            'occurred_at' => now()->toIso8601String(),
+        ];
+
+        $notificationRules = app(NotificationRuleService::class);
+
+        // Notification-rule conditions alone decide whether this event is sent.
+        // Empty conditions count as a match, just as they do in trigger().
+        if (! $notificationRules->configuredRuleMatches('web_url.ssl.expiring', $context)) {
+            return 0;
         }
 
-        $dispatched = 0;
-        foreach ($rules as $rule) {
-            $inserted = DB::table('ssl_reminder_deliveries')->insertOrIgnore([
-                'ssl_reminder_rule_id' => $rule->id,
-                'subscription_web_url_id' => $webUrl->id,
-                'certificate_expires_at' => $webUrl->ssl_expires_at->toDateTimeString(),
-                'dispatched_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // Use one stable ledger key for all severity classes. This prevents a
+        // later classification change (e.g. Attention to Warning) from
+        // generating another notification for the same certificate.
+        $ledgerRule = SslReminderRule::query()
+            ->where('enabled', true)
+            ->orderBy('id')
+            ->first();
 
-            if ($inserted !== 1) {
-                continue;
-            }
+        if (! $ledgerRule) {
+            return 0;
+        }
 
-            $context = [
-                'web_url_id' => (int) $webUrl->id,
-                'url' => (string) $webUrl->url,
-                'domain' => (string) (parse_url($webUrl->url, PHP_URL_HOST) ?: $webUrl->url),
-                'certificate_expires_at' => $webUrl->ssl_expires_at->toIso8601String(),
-                'days_until_expiry' => $daysRemaining,
-                'severity' => match (strtolower((string) $rule->severity)) {
-                    'reminder' => 'REMINDER',
-                    'attention' => 'ATTENTION',
-                    'warning' => 'WARNING',
-                    'critical' => 'CRITICAL',
-                    default => 'ATTENTION',
-                },
-                'occurred_at' => now()->toIso8601String(),
-            ];
+        $delivery = [
+            'ssl_reminder_rule_id' => $ledgerRule->id,
+            'subscription_web_url_id' => $webUrl->id,
+            'certificate_expires_at' => $webUrl->ssl_expires_at->toDateTimeString(),
+        ];
 
-            // Notification Rules own all destinations and delivery decisions.
-            // Their webhook and in-app delivery paths both dispatch queue jobs.
-            $dispatched += app(NotificationRuleService::class)->trigger('web_url.ssl.expiring', $context);
+        $inserted = DB::table('ssl_reminder_deliveries')->insertOrIgnore([
+            ...$delivery,
+            'dispatched_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        if ($inserted !== 1) {
+            return 0;
+        }
+
+        // The notification rule owns destinations and delivery decisions.
+        // If nothing could be dispatched, release the ledger entry for retry.
+        $dispatched = $notificationRules->trigger('web_url.ssl.expiring', $context);
+
+        if ($dispatched === 0) {
+            DB::table('ssl_reminder_deliveries')
+                ->where($delivery)
+                ->delete();
         }
 
         return $dispatched;
