@@ -229,6 +229,26 @@ class AuditLogger
         return mb_substr($reason, 0, 1000);
     }
 
+    /**
+     * Hide invitation tokens from request descriptions and audit URLs.
+     */
+    private function sanitizeInvitationPath(string $path): string
+    {
+        return preg_replace('#(^|/)invitations/register/[^/]+#i', '$1invitations/register/[REDACTED]', $path) ?? $path;
+    }
+
+    private function sanitizeInvitationUrl(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+
+        $url = preg_replace('#(/invitations/register/)[^/?]+#i', '$1[REDACTED]', $url) ?? $url;
+        $url = preg_replace('/([?&](?:token|invitation_token)=)[^&]*/i', '$1[REDACTED]', $url) ?? $url;
+
+        return $url;
+    }
+
     private function causer(): ?Model
     {
         return auth()->guard('developers')->user()
