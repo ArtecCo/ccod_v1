@@ -6,7 +6,7 @@
     <style>
         @page {
             size: A4;
-            margin: 25mm 18mm 24mm;
+            margin: 22mm 18mm 17mm;
         }
 
         @font-face {
@@ -34,8 +34,8 @@
         }
 
         .document-header {
-            margin-bottom: 18pt;
-            padding-bottom: 12pt;
+            margin-bottom: 8pt;
+            padding-bottom: 8pt;
             border-bottom: 2px solid {{ $accentColor }};
         }
 
@@ -59,10 +59,10 @@
 
         .document-footer {
             position: fixed;
-            bottom: -15mm;
+            bottom: -10mm;
             left: 0;
             right: 0;
-            padding-top: 6pt;
+            padding-top: 4pt;
             border-top: 1px solid #d7dde5;
             color: #64748b;
             font-size: 7.5pt;
