@@ -55,6 +55,7 @@ class RolePermissionService
             'roles.delete' => ['category' => 'Roles & Permissions', 'name' => 'Delete roles'],
             'users.view' => ['category' => 'Users', 'name' => 'View users'],
             'users.create' => ['category' => 'Users', 'name' => 'Create users'],
+            'users.invitations.create' => ['category' => 'Users', 'name' => 'Create invitations'],
             'users.edit' => ['category' => 'Users', 'name' => 'Update/Edit users'],
             'users.delete' => ['category' => 'Users', 'name' => 'Delete users'],
             'business_units.view' => ['category' => 'Business Units', 'name' => 'View business units'],
