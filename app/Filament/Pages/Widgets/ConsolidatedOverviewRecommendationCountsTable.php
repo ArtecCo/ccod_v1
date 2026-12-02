@@ -78,7 +78,7 @@ class ConsolidatedOverviewRecommendationCountsTable extends TableWidget
                 TextColumn::make('high_count')->label('High')->badge()->color(fn ($state): string => (int) $state > 0 ? 'warning' : 'gray'),
                 TextColumn::make('total_count')->label('Total Critical + High')->sortable(),
             ])
-            ->recordUrl(fn (AzureSecurityAssessment $record): string => AzureSubscriptionResource::getUrl('view', ['record' => $record->subscription_id]))
+            ->recordUrl(fn (AzureSubscription $record): string => AzureSubscriptionResource::getUrl('view', ['record' => $record->subscription_id]))
             ->paginated([10, 25, 50])->defaultPaginationPageOption(10)->striped(false);
     }
 }
