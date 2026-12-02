@@ -6,7 +6,7 @@
     <style>
         @page {
             size: A4;
-            margin: 22mm 18mm 22mm;
+            margin: 25mm 18mm 24mm;
         }
 
         @font-face {
@@ -29,20 +29,56 @@
             margin: 0;
             color: #202938;
             font-family: "Instrument Sans", sans-serif;
-            font-size: 10pt;
-            line-height: 1.55;
+            font-size: 9pt;
+            line-height: 1.48;
         }
 
         .document-header {
-            margin-bottom: 22pt;
-            padding-bottom: 13pt;
-            border-bottom: 1px solid #d7dde5;
+            margin-bottom: 18pt;
+            padding-bottom: 12pt;
+            border-bottom: 2px solid {{ $accentColor }};
+        }
+
+        .brand-row {
+            margin-bottom: 15pt;
+            min-height: 34px;
+        }
+
+        .brand-logo {
+            display: block;
+            max-width: 150px;
+            max-height: 38px;
+        }
+
+        .brand-name {
+            color: {{ $accentColor }};
+            font-size: 13pt;
+            font-weight: bold;
+            letter-spacing: .4pt;
+        }
+
+        .document-footer {
+            position: fixed;
+            bottom: -15mm;
+            left: 0;
+            right: 0;
+            padding-top: 6pt;
+            border-top: 1px solid #d7dde5;
+            color: #64748b;
+            font-size: 7.5pt;
+            letter-spacing: .25pt;
+        }
+
+        .document-footer .footer-brand {
+            color: {{ $accentColor }};
+            font-weight: bold;
+            text-transform: uppercase;
         }
 
         .document-title {
-            margin: 0 0 8pt;
+            margin: 0 0 7pt;
             color: #111827;
-            font-size: 22pt;
+            font-size: 20pt;
             line-height: 1.2;
             font-weight: bold;
         }
@@ -66,14 +102,14 @@
             page-break-after: avoid;
         }
 
-        .document-content h1 { font-size: 18pt; }
-        .document-content h2 { font-size: 15pt; }
-        .document-content h3 { font-size: 12pt; }
+        .document-content h1 { font-size: 16pt; }
+        .document-content h2 { font-size: 13pt; }
+        .document-content h3 { font-size: 11pt; }
         .document-content h4,
         .document-content h5,
-        .document-content h6 { font-size: 10.5pt; }
+        .document-content h6 { font-size: 9.5pt; }
 
-        .document-content p { margin: 0 0 9pt; }
+        .document-content p { margin: 0 0 8pt; }
         .document-content ul,
         .document-content ol { margin: 5pt 0 10pt; padding-left: 22pt; }
         .document-content li { margin-bottom: 3pt; }
@@ -142,7 +178,7 @@
             font-size: 8.5pt;
         }
 
-        .document-content a { color: #1d4ed8; text-decoration: underline; }
+        .document-content a { color: {{ $accentColor }}; text-decoration: underline; }
 
         .document-content hr {
             margin: 14pt 0;
@@ -153,6 +189,13 @@
 </head>
 <body>
     <header class="document-header">
+        <div class="brand-row">
+            @if ($logoPath)
+                <img class="brand-logo" src="{{ $logoPath }}" alt="{{ $brandName }}">
+            @else
+                <div class="brand-name">{{ $brandName }}</div>
+            @endif
+        </div>
         <h1 class="document-title">{{ $documentation->title }}</h1>
         <div class="document-meta">
             @if ($documentation->author?->name)
@@ -168,5 +211,10 @@
     <main class="document-content">
         {!! $content !!}
     </main>
+
+    <footer class="document-footer">
+        <span class="footer-brand">{{ $brandName }}</span>
+        <span> · Documentation</span>
+    </footer>
 </body>
 </html>
