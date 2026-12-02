@@ -213,7 +213,7 @@
     </main>
 
     <footer class="document-footer">
-        <span class="footer-brand">{{ $brandName }}</span>
+        <span class="footer-brand">SX/EAL2-MM · {{ $brandName }}</span>
         <span> · Documentation</span>
     </footer>
 </body>
