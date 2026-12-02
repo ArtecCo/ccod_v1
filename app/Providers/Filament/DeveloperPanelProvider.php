@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\DatabaseTablePage;
+use App\Filament\Pages\DeveloperProfile;
 use App\Filament\Auth\Login as MfaLogin;
 use App\Filament\Pages\MfaSettingsPage;
 use App\Filament\Auth\BoschAppAuthentication;
@@ -62,7 +63,8 @@ class DeveloperPanelProvider extends PanelProvider
             ->authGuard('developers')
             ->login(MfaLogin::class)
             ->multiFactorAuthentication([BoschAppAuthentication::make()->brandName('CCOD - Dev Panel')->recoverable()], isRequired: true)
-            ->topbar(false)\n            ->userMenuItems([\n                MenuItem::make()->label('Change password')->icon('heroicon-o-key')->url(fn (): string => route('password-management.change.developer')),\n            ])
+            ->topbar(false)\n            ->userMenuItems([\n                MenuItem::make()->label('Account')->icon('heroicon-o-user-circle')->url(fn (): string => DeveloperProfile::getUrl()),
+                MenuItem::make()->label('Change password')->icon('heroicon-o-key')->url(fn (): string => route('password-management.change.developer')),\n            ])
             ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
             ->brandLogo(fn (): ?string => FilamentStyling::logoLight())
@@ -100,6 +102,7 @@ class DeveloperPanelProvider extends PanelProvider
             ])
             ->pages([
                 Dashboard::class,
+                DeveloperProfile::class,
                 Styling::class,
                 Reports::class,
                 TabAccess::class,
