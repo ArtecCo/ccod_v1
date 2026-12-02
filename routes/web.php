@@ -35,6 +35,24 @@ Route::post('/developer-invitations/register/{token}', [DeveloperInvitationRegis
     ->middleware([SetUpPanel::class . ':developer', 'throttle:5,1'])
     ->name('developer-invitations.register.store');
 
+
+Route::get('/password/forgot/{panel}', [PasswordManagementController::class, 'forgot'])
+    ->whereIn('panel', ['admin', 'developer'])
+    ->middleware([SetUpPanel::class . ':admin', 'throttle:10,1'])
+    ->name('password-management.forgot');
+Route::post('/password/forgot/{panel}', [PasswordManagementController::class, 'reset'])
+    ->whereIn('panel', ['admin', 'developer'])
+    ->middleware([SetUpPanel::class . ':admin', 'throttle:5,1'])
+    ->name('password-management.reset');
+Route::get('/password/change/{panel}', [PasswordManagementController::class, 'change'])
+    ->whereIn('panel', ['admin', 'developer'])
+    ->middleware([SetUpPanel::class . ':admin', 'auth:web,developers', 'throttle:10,1'])
+    ->name('password-management.change');
+Route::post('/password/change/{panel}', [PasswordManagementController::class, 'update'])
+    ->whereIn('panel', ['admin', 'developer'])
+    ->middleware([SetUpPanel::class . ':admin', 'auth:web,developers', 'throttle:5,1'])
+    ->name('password-management.update');
+
 Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
 
 Route::middleware('auth:web')->get('/documentations/{documentation}/pdf', DocumentationPdfController::class)
