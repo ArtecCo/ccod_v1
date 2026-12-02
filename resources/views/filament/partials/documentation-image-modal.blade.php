@@ -1,4 +1,27 @@
 <style>
+/* Put the Content label above the editor and remove the reserved label column. */
+.documentation-rich-editor {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+}
+.documentation-rich-editor .fi-fo-field-wrp,
+.documentation-rich-editor .fi-fo-field-wrp-label-col,
+.documentation-rich-editor .fi-fo-field-wrp-content-col {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+.documentation-rich-editor .fi-fo-field-wrp-label-col {
+    margin-bottom: .5rem !important;
+}
+.documentation-rich-editor .fi-fo-rich-editor,
+.documentation-rich-editor .fi-fo-rich-editor-main,
+.documentation-rich-editor .tiptap {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+</style>
+<style>
 /* Keep inserted documentation images at one consistent display size. */
 .documentation-rich-editor .tiptap img,
 .documentation-article-content img {
