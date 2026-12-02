@@ -32,6 +32,15 @@ $writeLog = static function (string $message) use ($logFile): void {
 };
 
 try {
+    $autoloadFile = $basePath . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+
+    if (! is_file($autoloadFile)) {
+        throw new RuntimeException('Composer autoload file not found at: ' . $autoloadFile . '. Install the project dependencies on this server first.');
+    }
+
+    // Standalone scripts must load Composer before bootstrapping Laravel.
+    require_once $autoloadFile;
+
     if (! is_dir(dirname($lockFile))) {
         mkdir(dirname($lockFile), 0775, true);
     }
