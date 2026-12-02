@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 
@@ -125,9 +124,13 @@ class PasswordManagementController
             'remember_token' => Str::random(60),
         ])->save();
 
-        Auth::guard($guard)->logoutOtherDevices($validated['current_password']);
-        $request->session()->regenerate();
+        // End this session too. AuthenticateSession will reject other sessions
+        // because the stored password hash no longer matches the account.
+        Auth::guard($guard)->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        return back()->with('status', 'Password changed successfully.');
+        return redirect($panel === 'admin' ? url('/login') : url('/developer/login'))
+            ->with('status', 'Password changed successfully. Please sign in again.');
     }
 }
