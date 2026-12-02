@@ -8,17 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserInvitation extends Model
 {
     protected $fillable = [
-        'email',
-        'token_hash',
-        'created_by_user_id',
-        'created_by_name',
-        'created_by_email',
-        'expires_at',
-        'redeemed_at',
-        'redeemed_by_user_id',
-        'revoked_at',
-        'revoked_by_user_id',
-        'expired_at',
+        'email', 'token_hash', 'created_by_user_id', 'created_by_developer_id',
+        'created_by_name', 'created_by_email', 'expires_at', 'redeemed_at',
+        'redeemed_by_user_id', 'revoked_at', 'revoked_by_user_id',
+        'revoked_by_developer_id', 'expired_at',
     ];
 
     protected function casts(): array
@@ -36,9 +29,24 @@ class UserInvitation extends Model
         return $this->belongsTo(User::class, 'created_by_user_id');
     }
 
+    public function developerCreator(): BelongsTo
+    {
+        return $this->belongsTo(Developer::class, 'created_by_developer_id');
+    }
+
     public function redeemedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'redeemed_by_user_id');
+    }
+
+    public function revokedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'revoked_by_user_id');
+    }
+
+    public function revokedByDeveloper(): BelongsTo
+    {
+        return $this->belongsTo(Developer::class, 'revoked_by_developer_id');
     }
 
     public function isPending(): bool
