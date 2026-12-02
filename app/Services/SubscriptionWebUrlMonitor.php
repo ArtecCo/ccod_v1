@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AzureSubscription;
 use App\Models\SubscriptionWebUrl;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -11,6 +12,10 @@ class SubscriptionWebUrlMonitor
 {
     public function check(SubscriptionWebUrl $webUrl): SubscriptionWebUrl
     {
+        if (! $this->isMonitorable($webUrl)) {
+            return $webUrl;
+        }
+
         $previous = [
             'is_live' => $webUrl->is_live,
             'ssl_expires_at' => $webUrl->ssl_expires_at?->copy(),
@@ -33,6 +38,50 @@ class SubscriptionWebUrlMonitor
         $this->dispatchMonitoringEvents($webUrl->refresh(), $previous);
 
         return $webUrl->refresh();
+    }
+
+    /**
+     * Only monitor URLs that are unassigned or belong to an available Azure
+     * subscription. This is a final guard for callers outside scheduled queries.
+     *
+     * @param iterable<SubscriptionWebUrl> $webUrls
+     * @return array<int, SubscriptionWebUrl>
+     */
+    private function monitorableUrls(iterable $webUrls): array
+    {
+        $items = is_array($webUrls) ? array_values($webUrls) : collect($webUrls)->values()->all();
+        $subscriptionIds = collect($items)
+            ->pluck('subscription_id')
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($subscriptionIds->isEmpty()) {
+            return $items;
+        }
+
+        $availableIds = AzureSubscription::query()
+            ->whereIn('subscription_id', $subscriptionIds)
+            ->pluck('subscription_id')
+            ->all();
+        $available = array_fill_keys($availableIds, true);
+
+        return array_values(array_filter(
+            $items,
+            static fn (SubscriptionWebUrl $item): bool => $item->subscription_id === null
+                || isset($available[$item->subscription_id]),
+        ));
+    }
+
+    private function isMonitorable(SubscriptionWebUrl $webUrl): bool
+    {
+        if ($webUrl->subscription_id === null) {
+            return true;
+        }
+
+        return AzureSubscription::query()
+            ->whereKey($webUrl->subscription_id)
+            ->exists();
     }
 
     private function monitoringSnapshot(SubscriptionWebUrl $webUrl): array
@@ -106,7 +155,7 @@ class SubscriptionWebUrlMonitor
      */
     public function checkMany(iterable $webUrls, int $concurrency = 10): void
     {
-        $items = is_array($webUrls) ? array_values($webUrls) : collect($webUrls)->values()->all();
+        $items = $this->monitorableUrls($webUrls);
         $concurrency = max(1, min(25, $concurrency));
 
         if (! function_exists('curl_multi_init') || ! function_exists('curl_init')) {
@@ -225,7 +274,7 @@ class SubscriptionWebUrlMonitor
      */
     public function checkAvailabilityMany(iterable $webUrls, int $concurrency = 10): void
     {
-        $items = is_array($webUrls) ? array_values($webUrls) : collect($webUrls)->values()->all();
+        $items = $this->monitorableUrls($webUrls);
         $concurrency = max(1, min(25, $concurrency));
 
         if (! function_exists('curl_multi_init') || ! function_exists('curl_init')) {
