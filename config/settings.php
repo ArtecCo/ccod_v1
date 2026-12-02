@@ -1,6 +1,7 @@
 <?php
 
 use App\Settings\MaintenanceSettings;
+use App\Settings\MfaSettings;
 use App\Settings\StylingSettings;
 use App\Settings\TabAccessSettings;
 
@@ -9,6 +10,7 @@ return [
         StylingSettings::class,
         MaintenanceSettings::class,
         TabAccessSettings::class,
+        MfaSettings::class,
         MfaSettings::class,
     ],
 
