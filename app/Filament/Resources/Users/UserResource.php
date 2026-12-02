@@ -29,7 +29,14 @@ class UserResource extends Resource
     public static function canView($record): bool { return static::canManage('users.view'); }
     public static function canCreate(): bool { return false; }
     public static function canEdit($record): bool { return static::canManage('users.edit'); }
-    public static function canDelete($record): bool { return static::canManage('users.delete'); }
+    public static function canDelete($record): bool
+    {
+        $user = auth()->guard('web')->user();
+
+        return $user instanceof User
+            && $user->is_active
+            && app(AccessAuthorizationService::class)->hasPermission($user, 'users.delete');
+    }
     public static function form(Schema $schema): Schema { return UserForm::configure($schema); }
     public static function infolist(Schema $schema): Schema { return UserInfolist::configure($schema); }
     public static function table(Table $table): Table { return UsersTable::configure($table); }
