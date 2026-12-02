@@ -145,6 +145,10 @@ class Profile extends Page
     public function getHeaderActions(): array
     {
         return [
+            Action::make('changePassword')
+                ->label('Change password')
+                ->icon('heroicon-o-key')
+                ->url(fn (): string => route('password-management.change.admin')),
             Action::make('viewRequests')
                 ->label('My access requests')
                 ->icon('heroicon-o-clipboard-document-list')
