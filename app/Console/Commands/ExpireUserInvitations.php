@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\DeveloperInvitation;
-use App\\Models\\UserInvitation;
-use App\\Services\\AuditLogger;
-use Illuminate\\Console\\Command;
-use Illuminate\\Database\\Eloquent\\Model;
+use App\Models\DeveloperInvitation;
+use App\Models\UserInvitation;
+use App\Services\AuditLogger;
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 
 class ExpireUserInvitations extends Command
 {
