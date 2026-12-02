@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use DOMDocument;
 use DOMElement;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -23,11 +24,22 @@ class DocumentationPdfController extends Controller
         $content = $this->renderContent($documentation->content);
         $content = $this->resolveLocalImages($content);
 
+        // Dompdf writes generated font metrics (.ufm) and cached font data.
+        // Keep those writable files out of vendor/, which should remain read-only.
+        $fontDirectory = storage_path('app/dompdf/fonts');
+        $tempDirectory = storage_path('app/dompdf/temp');
+
+        File::ensureDirectoryExists($fontDirectory);
+        File::ensureDirectoryExists($tempDirectory);
+
         $pdf = Pdf::loadView('documentations.pdf', [
             'documentation' => $documentation,
             'content' => $content,
         ])->setPaper('a4')->setOptions([
             'defaultFont' => 'Instrument Sans',
+            'fontDir' => $fontDirectory,
+            'fontCache' => $fontDirectory,
+            'tempDir' => $tempDirectory,
             'chroot' => public_path(),
             'isHtml5ParserEnabled' => true,
             'isRemoteEnabled' => false,
