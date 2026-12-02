@@ -59,6 +59,7 @@ class RegisterInvitation extends Component implements HasSchemas
                 TextInput::make('password_confirmation')
                     ->label('Confirm password')
                     ->password()
+                    ->required()
                     ->revealable()
                     ->required()
                     ->dehydrated()
