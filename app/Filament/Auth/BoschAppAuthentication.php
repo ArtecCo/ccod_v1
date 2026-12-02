@@ -14,7 +14,7 @@ class BoschAppAuthentication extends AppAuthentication
         if (isset($components[0])) {
             $components[0]
                 ->aboveContent(
-                    \\Filament\\Schemas\\Components\\Text::make(__('filament-panels::auth/multi-factor/app/provider.login_form.code.label'))
+                    \Filament\Schemas\Components\Text::make(__('filament-panels::auth/multi-factor/app/provider.login_form.code.label'))
                         ->weight('semibold'),
                 )
                 ->label(null)
