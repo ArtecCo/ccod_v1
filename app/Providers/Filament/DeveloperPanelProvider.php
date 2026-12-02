@@ -62,7 +62,7 @@ class DeveloperPanelProvider extends PanelProvider
             ->authGuard('developers')
             ->login(MfaLogin::class)
             ->multiFactorAuthentication([BoschAppAuthentication::make()->brandName('CCOD - Dev Panel')->recoverable()], isRequired: true)
-            ->topbar(false)
+            ->topbar(false)\n            ->userMenuItems([\n                MenuItem::make()->label('Change password')->icon('heroicon-o-key')->url(fn (): string => route('password-management.change.developer')),\n            ])
             ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
             ->brandLogo(fn (): ?string => FilamentStyling::logoLight())
