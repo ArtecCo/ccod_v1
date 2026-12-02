@@ -87,7 +87,7 @@ class AdminPanelProvider extends PanelProvider
 
                 $management = [];
                 if ($user instanceof User) {
-                    if ($authz->hasPermission($user, 'users.invitations.create')) $management[] = NavigationItem::make('Invitations')->icon(Heroicon::OutlinedEnvelope)->url(UserInvitationResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.user-invitations.*'));
+                    if ($authz->hasPermission($user, 'users.invitations.create')) $management[] = NavigationItem::make('User invitations')->icon(Heroicon::OutlinedEnvelope)->url(UserInvitationResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.user-invitations.*'));
                     if ($authz->hasPermission($user, 'users.view')) $management[] = NavigationItem::make('Users')->icon(Heroicon::OutlinedUsers)->url(UserResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.users.*'));
                     if ($authz->hasPermission($user, 'users.edit')) $management[] = NavigationItem::make('User Groups')->icon(Heroicon::OutlinedUserGroup)->url(UserGroupResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.user-groups.*'));
                     if ($authz->hasPermission($user, 'business_units.view')) $management[] = NavigationItem::make('Business Units')->icon(Heroicon::OutlinedUserGroup)->url(TeamResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.teams.*'));
