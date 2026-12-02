@@ -49,10 +49,11 @@ class DocumentationForm
                         ->required()
                         ->columnSpanFull()
                         ->toolbarButtons([
-                            ['bold', 'italic', 'underline', 'strike'],
+                            ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
                             ['h2', 'h3'],
-                            ['bulletList', 'orderedList', 'blockquote'],
-                            ['link', 'codeBlock'],
+                            ['alignStart', 'alignCenter', 'alignEnd'],
+                            ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
+                            ['table', 'attachFiles'],
                             ['undo', 'redo'],
                         ])
                         // Existing pages were stored as Markdown. Convert them for
