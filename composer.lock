@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5b9ce98ef2a7f138593e438b3b07f804",
+    "content-hash": "486c87452a09642c1b1a5eadca7efb81",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -2701,6 +2701,99 @@
                 "source": "https://github.com/kirschbaum-development/eloquent-power-joins/tree/4.3.4"
             },
             "time": "2026-09-25T11:10:42+00:00"
+        },
+        {
+            "name": "kisame76/filament-advanced-rich-editor",
+            "version": "v1.10.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Kisame76/filament-advanced-rich-editor.git",
+                "reference": "1206e3ea315a31e5a73d792ab1e1d816d8787347"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Kisame76/filament-advanced-rich-editor/zipball/1206e3ea315a31e5a73d792ab1e1d816d8787347",
+                "reference": "1206e3ea315a31e5a73d792ab1e1d816d8787347",
+                "shasum": ""
+            },
+            "require": {
+                "ext-intl": "*",
+                "filament/actions": "^5.7",
+                "filament/forms": "^5.7",
+                "filament/schemas": "^5.7",
+                "filament/support": "^5.7",
+                "illuminate/contracts": "^11.0||^12.0||^13.0",
+                "illuminate/database": "^11.0||^12.0||^13.0",
+                "illuminate/support": "^11.0||^12.0||^13.0",
+                "php": "^8.2",
+                "spatie/laravel-package-tools": "^1.16",
+                "symfony/mime": "^7.0||^8.0",
+                "ueberdosis/tiptap-php": "^2.0"
+            },
+            "conflict": {
+                "guzzlehttp/promises": "<2.0.3"
+            },
+            "require-dev": {
+                "filament/filament": "^5.7",
+                "larastan/larastan": "^3.0",
+                "laravel/pint": "^1.0",
+                "league/html-to-markdown": "^5.1",
+                "orchestra/testbench": "^9.0||^10.0||^11.0",
+                "pestphp/pest": "^3.0||^4.0",
+                "pestphp/pest-plugin-laravel": "^3.0||^4.0",
+                "phiki/phiki": "^2.2",
+                "spatie/laravel-medialibrary": "^11.0"
+            },
+            "suggest": {
+                "filament/tables": "Required for AdvancedRichColumn, which renders stored content in a table cell (^5.7).",
+                "league/html-to-markdown": "Required to render stored rich content as Markdown with `AdvancedRichContentRenderer::toMarkdown()` (^5.1).",
+                "phiki/phiki": "Required to colour code blocks when rendering stored content with `AdvancedRichContentRenderer::highlightCode()` (^2.2).",
+                "spatie/laravel-medialibrary": "Required to store editor image attachments in a media library collection (^11.0)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Kisame76\\FilamentAdvancedRichEditor\\FilamentAdvancedRichEditorServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Kisame76\\FilamentAdvancedRichEditor\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Kiyan Doguc",
+                    "email": "k.doguc@kisame-labs.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A drop-in Filament v5 RichEditor with a toolbar you arrange yourself, plus callouts, a media browser, find and replace, an accessibility check, drafts in the browser, a slash menu and Spatie Media Library attachments.",
+            "homepage": "https://github.com/Kisame76/filament-advanced-rich-editor",
+            "keywords": [
+                "editor",
+                "filament",
+                "filament-plugin",
+                "filamentphp",
+                "laravel",
+                "media-library",
+                "mentions",
+                "rich-editor",
+                "tiptap",
+                "toolbar",
+                "wysiwyg"
+            ],
+            "support": {
+                "issues": "https://github.com/Kisame76/filament-advanced-rich-editor/issues",
+                "source": "https://github.com/Kisame76/filament-advanced-rich-editor"
+            },
+            "time": "2026-11-24T18:23:17+00:00"
         },
         {
             "name": "laravel/framework",
