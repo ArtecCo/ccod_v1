@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 /*
  * Standalone Windows Task Scheduler entry point for invitation expiry.
- * This boots Laravel and runs the existing expiry command directly;
- * it does not invoke artisan or schedule:run.
+ * Boots Laravel and invokes the existing expiry command directly.
+ * It does not invoke artisan or schedule:run.
  */
 
-use App\\Console\\Commands\\ExpireUserInvitations;
-use Illuminate\\Contracts\\Console\\Kernel;
-use Symfony\\Component\\Console\\Input\\ArrayInput;
-use Symfony\\Component\\Console\\Output\\BufferedOutput;
+use App\Console\Commands\ExpireUserInvitations;
+use Illuminate\Contracts\Console\Kernel;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 
 $basePath = dirname(__DIR__);
 $logFile = $basePath . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'logs' . DIRECTORY_SEPARATOR . 'invitation-expiry.log';
