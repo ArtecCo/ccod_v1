@@ -9,12 +9,26 @@
             margin: 22mm 18mm 22mm;
         }
 
+        @font-face {
+            font-family: "Instrument Sans";
+            font-style: normal;
+            font-weight: 400 700;
+            src: url("{{ public_path('fonts/instrument_sans/InstrumentSans-VariableFont_wdth,wght.ttf') }}") format("truetype");
+        }
+
+        @font-face {
+            font-family: "Instrument Sans";
+            font-style: italic;
+            font-weight: 400 700;
+            src: url("{{ public_path('fonts/instrument_sans/InstrumentSans-Italic-VariableFont_wdth,wght.ttf') }}") format("truetype");
+        }
+
         * { box-sizing: border-box; }
 
         body {
             margin: 0;
             color: #202938;
-            font-family: "DejaVu Sans", sans-serif;
+            font-family: "Instrument Sans", sans-serif;
             font-size: 10pt;
             line-height: 1.55;
         }
