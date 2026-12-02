@@ -26,6 +26,7 @@ class ListUserInvitations extends ListRecords
                 ->modalWidth('3xl')
                 ->modalSubmitActionLabel('Create invitation')
                 ->createAnother(false)
+                ->successNotification(null)
                 ->mutateDataUsing(function (array $data) use (&$plainToken): array {
                     $plainToken = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
                     $creator = auth()->guard('web')->user();
@@ -53,11 +54,18 @@ class ListUserInvitations extends ListRecords
                     );
 
                     $url = route('invitations.register.show', ['token' => $plainToken]);
+                    $escapedUrl = e($url);
 
                     Notification::make()
                         ->title('Invitation created')
                         ->body(new HtmlString(
-                            '<div class="space-y-2"><p>Copy and share this link with the invited employee. It expires in 24 hours and can only be used once.</p><input readonly onclick="this.select()" value="'.e($url).'" class="w-full rounded-lg border-gray-300 text-sm dark:border-gray-600 dark:bg-gray-900" /></div>'
+                            '<div class="space-y-3">'.
+                                '<p>Share this one-time registration link with <strong>'.e($record->email).'</strong>. It expires in 24 hours.</p>'.
+                                '<div class="flex flex-col gap-2 sm:flex-row">'.
+                                    '<input id="invitation-link-'.e((string) $record->getKey()).'" readonly value="'.$escapedUrl.'" onclick="this.select()" class="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-950 shadow-sm dark:border-white/10 dark:bg-gray-900 dark:text-white" />'.
+                                    '<button type="button" onclick="const input=this.parentElement.querySelector(\'input\'); input.select(); if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(input.value).then(() => { this.textContent = \'Copied!\'; }).catch(() => { document.execCommand(\'copy\'); this.textContent = \'Copied!\'; }); } else { document.execCommand(\'copy\'); this.textContent = \'Copied!\'; }" class="inline-flex items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-500">Copy link</button>'.
+                                '</div>'.
+                            '</div>'
                         ))
                         ->persistent()
                         ->success()
