@@ -38,25 +38,42 @@ class ConsolidatedOverviewRecommendationCountsTable extends TableWidget
             ->filter(fn (AzureSubscription $subscription): bool => $authorization->hasPermission($user, 'security.view', $subscription))
             ->pluck('subscription_id')->all();
 
-        return AzureSecurityAssessment::query()
-            ->select('subscription_id')
-            ->selectRaw('MIN(id) AS id')
-            ->selectRaw("SUM(CASE WHEN LOWER(severity) = 'critical' THEN 1 ELSE 0 END) AS critical_count")
-            ->selectRaw("SUM(CASE WHEN LOWER(severity) = 'high' THEN 1 ELSE 0 END) AS high_count")
-            ->selectRaw('COUNT(*) AS total_count')
+        return AzureSubscription::query()
+            ->select(['subscription_id', 'display_name'])
             ->whereIn('subscription_id', $ids)
-            ->where('state', 'Unhealthy')
-            ->whereIn(DB::raw('LOWER(severity)'), ['critical', 'high'])
-            ->groupBy('subscription_id')
-            ->with('subscription:subscription_id,display_name')
-            ->orderByDesc('total_count');
+            ->selectSub(
+                AzureSecurityAssessment::query()
+                    ->selectRaw('COUNT(*)')
+                    ->whereRaw('BINARY azure_security_assessments.subscription_id = BINARY azure_subscriptions.subscription_id')
+                    ->where('state', 'Unhealthy')
+                    ->whereRaw("LOWER(severity) = 'critical'"),
+                'critical_count',
+            )
+            ->selectSub(
+                AzureSecurityAssessment::query()
+                    ->selectRaw('COUNT(*)')
+                    ->whereRaw('BINARY azure_security_assessments.subscription_id = BINARY azure_subscriptions.subscription_id')
+                    ->where('state', 'Unhealthy')
+                    ->whereRaw("LOWER(severity) = 'high'"),
+                'high_count',
+            )
+            ->selectSub(
+                AzureSecurityAssessment::query()
+                    ->selectRaw('COUNT(*)')
+                    ->whereRaw('BINARY azure_security_assessments.subscription_id = BINARY azure_subscriptions.subscription_id')
+                    ->where('state', 'Unhealthy')
+                    ->whereIn(DB::raw('LOWER(severity)'), ['critical', 'high']),
+                'total_count',
+            )
+            ->orderByDesc('total_count')
+            ->orderBy('display_name');
     }
 
     public function table(Table $table): Table
     {
         return $table
             ->columns([
-                TextColumn::make('subscription.display_name')->label('Subscription')->searchable()->weight('medium'),
+                TextColumn::make('display_name')->label('Subscription')->searchable()->weight('medium'),
                 TextColumn::make('critical_count')->label('Critical')->badge()->color(fn ($state): string => (int) $state > 0 ? 'danger' : 'gray'),
                 TextColumn::make('high_count')->label('High')->badge()->color(fn ($state): string => (int) $state > 0 ? 'warning' : 'gray'),
                 TextColumn::make('total_count')->label('Total Critical + High')->sortable(),
