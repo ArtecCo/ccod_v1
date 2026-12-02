@@ -4,7 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\ClientNotifications;
 use App\Filament\Auth\Login as MfaLogin;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
+use App\Filament\Auth\BoschAppAuthentication;
 use App\Filament\GlobalSearch\NavigationOnlyGlobalSearchProvider;
 use App\Filament\Resources\AccessRequests\AccessRequestResource;
 use App\Filament\Resources\AzureSubscriptions\AzureSubscriptionResource;
@@ -48,7 +48,7 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel->default()->id('admin')->path('')->login(MfaLogin::class)->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)->spa()->topbar(false)->globalSearch(NavigationOnlyGlobalSearchProvider::class)
+        return $panel->default()->id('admin')->path('')->login(MfaLogin::class)->multiFactorAuthentication([BoschAppAuthentication::make()->recoverable()], isRequired: true)->spa()->topbar(false)->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
             ->brandLogo(fn (): ?string => FilamentStyling::logoLight())
             ->darkModeBrandLogo(fn (): ?string => FilamentStyling::logoDark())
