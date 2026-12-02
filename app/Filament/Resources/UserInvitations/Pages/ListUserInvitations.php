@@ -21,6 +21,11 @@ class ListUserInvitations extends ListRecords
         return [
             CreateAction::make()
                 ->label('Create invitation')
+                ->modalHeading('Create user invitation')
+                ->modalDescription('Enter the employee email address. The registration link will be valid for 24 hours and can only be used once.')
+                ->modalWidth('md')
+                ->modalSubmitActionLabel('Create invitation')
+                ->createAnother(false)
                 ->mutateDataUsing(function (array $data) use (&$plainToken): array {
                     $plainToken = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
                     $creator = auth()->guard('web')->user();
