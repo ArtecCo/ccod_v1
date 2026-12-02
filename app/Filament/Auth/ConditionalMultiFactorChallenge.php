@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Filament\\Auth;
+namespace App\Filament\Auth;
 
-use App\\Settings\\MfaSettings;
-use Filament\\Auth\\MultiFactor\\Contracts\\MultiFactorAuthenticationProvider;
-use Filament\\Auth\\MultiFactor\\MultiFactorChallenge;
-use Illuminate\\Contracts\\Auth\\Authenticatable;
+use App\Settings\MfaSettings;
+use Filament\Auth\MultiFactor\Contracts\MultiFactorAuthenticationProvider;
+use Filament\Auth\MultiFactor\MultiFactorChallenge;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 class ConditionalMultiFactorChallenge extends MultiFactorChallenge
 {
