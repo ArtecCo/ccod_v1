@@ -7,9 +7,9 @@ use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class Developer extends Authenticatable implements FilamentUser
+class Developer extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
-    use Notifiable;
+    use Notifiable, HasTotpAuthentication;
 
     protected $table = 'developers';
 
@@ -22,7 +22,7 @@ class Developer extends Authenticatable implements FilamentUser
 
     protected $hidden = [
         'password',
-        'remember_token',
+        'remember_token',\n        'app_authentication_secret',\n        'app_authentication_recovery_codes',
     ];
 
     public function canAccessPanel(Panel $panel): bool
@@ -35,7 +35,7 @@ class Developer extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_active' => 'boolean',
+            'is_active' => 'boolean',\n            'app_authentication_secret' => 'encrypted',\n            'app_authentication_recovery_codes' => 'encrypted:array',
         ];
     }
 }
