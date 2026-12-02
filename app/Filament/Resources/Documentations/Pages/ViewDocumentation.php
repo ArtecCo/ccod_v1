@@ -9,6 +9,7 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class ViewDocumentation extends ViewRecord
 {
@@ -65,7 +66,18 @@ class ViewDocumentation extends ViewRecord
                 ->schema([
                     TextEntry::make('content')
                         ->label('')
-                        ->markdown()
+                        ->html()
+                        ->formatStateUsing(function (?string $state): ?string {
+                            if (! filled($state)) {
+                                return $state;
+                            }
+
+                            // Continue rendering older Markdown pages while new
+                            // RichEditor pages are stored as HTML.
+                            return preg_match('/<\\/?[a-z][^>]*>/i', $state)
+                                ? $state
+                                : Str::markdown($state);
+                        })
                         ->columnSpanFull()
                         ->extraAttributes([
                             'class' => implode(' ', [
