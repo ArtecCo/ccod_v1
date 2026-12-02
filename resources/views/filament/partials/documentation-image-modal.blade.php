@@ -24,7 +24,7 @@
 /* Slightly larger than the site's 13px base without overpowering the layout. */
 .documentation-rich-editor .tiptap,
 .documentation-article-content {
-    font-size: 13.5px !important;
+    font-size: 13.25px !important;
     line-height: 1.65;
 }
 </style>
