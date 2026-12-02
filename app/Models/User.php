@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
+use App\Models\Concerns\HasTotpAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
