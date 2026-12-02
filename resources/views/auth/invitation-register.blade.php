@@ -25,7 +25,7 @@
                                     <x-filament::input id="email" type="email" :value="$invitation->email" readonly disabled />
                                 </x-filament::input.wrapper>
                             </div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                            <p class="fi-fo-field-wrp-hint" style="font-size: 0.75rem !important; line-height: 1rem !important;">
                                 This email address is linked to your invitation and cannot be changed.
                             </p>
                         </div>
@@ -65,7 +65,7 @@
                                     <x-filament::input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required />
                                 </x-filament::input.wrapper>
                             </div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Use at least 12 characters.</p>
+                            <p class="fi-fo-field-wrp-hint" style="font-size: 0.75rem !important; line-height: 1rem !important;">Use at least 12 characters.</p>
                             @error('password')
                                 <p class="fi-fo-field-wrp-error-message">{{ $message }}</p>
                             @enderror
