@@ -26,6 +26,7 @@ use App\Filament\Resources\Teams\TeamResource;
 use App\Filament\Resources\TeamsWebhooks\TeamsWebhookResource;
 use App\Filament\Resources\UserGroups\UserGroupResource;
 use App\Filament\Resources\UserInvitations\UserInvitationResource;
+use App\Filament\Resources\DeveloperInvitations\DeveloperInvitationResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Widgets\DeveloperOverview;
 use App\Filament\Widgets\DeveloperRecentActivity;
@@ -89,6 +90,7 @@ class DeveloperPanelProvider extends PanelProvider
                 TeamResource::class,
                 UserGroupResource::class,
                 UserInvitationResource::class,
+                DeveloperInvitationResource::class,
                 UserResource::class,
                 QueueJobResource::class,
                 FailedJobResource::class,
