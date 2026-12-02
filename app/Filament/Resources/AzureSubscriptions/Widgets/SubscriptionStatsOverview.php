@@ -136,16 +136,7 @@ class SubscriptionStatsOverview extends BaseWidget
                 ->color('gray')
                 ->description($syncAgeDescription)
                 ->descriptionColor($syncAgeColor),
-            Stat::make('Total Security Recommendations', number_format($this->record->securityAssessments()->count()))
-                ->icon('heroicon-o-shield-check')
-                ->color('primary'),
-            Stat::make('Total Resources', number_format($this->record->billingResources()->count()))
-                ->icon('heroicon-o-server-stack')
-                ->color('primary'),
-            Stat::make('Subscription Status', $subscriptionStatus[0])
-                ->icon($this->record->access_status === 'pending_removal' ? 'heroicon-o-exclamation-triangle' : 'heroicon-o-check-circle')
-                ->color($subscriptionStatus[1])
-                ->description($subscriptionStatus[2]),
+            $costStat,
             $securityStat,
             Stat::make('Score Health', $isHealthy ? 'Healthy' : 'Unhealthy')
                 ->icon($isHealthy ? 'heroicon-o-check-circle' : 'heroicon-o-exclamation-circle')
@@ -157,9 +148,18 @@ class SubscriptionStatsOverview extends BaseWidget
                     'data-score-health' => $isHealthy ? 'healthy' : 'unhealthy',
                 ])
                 ->description($score === null ? 'Security score unavailable' : 'Based on the 80% security score threshold'),
-            $costStat,
             Stat::make('Total Alerts', number_format($this->record->alerts()->count()))
                 ->icon('heroicon-o-bell-alert')
+                ->color('primary'),
+            Stat::make('Total Security Recommendations', number_format($this->record->securityAssessments()->count()))
+                ->icon('heroicon-o-shield-check')
+                ->color('primary'),
+            Stat::make('Subscription Status', $subscriptionStatus[0])
+                ->icon($this->record->access_status === 'pending_removal' ? 'heroicon-o-exclamation-triangle' : 'heroicon-o-check-circle')
+                ->color($subscriptionStatus[1])
+                ->description($subscriptionStatus[2]),
+            Stat::make('Total Resources', number_format($this->record->billingResources()->count()))
+                ->icon('heroicon-o-server-stack')
                 ->color('primary'),
             Stat::make('Total URLs', number_format($this->record->webUrls()->count()))
                 ->icon('heroicon-o-globe-alt')
