@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\RenderHook;
 use Filament\Schemas\Components\Text;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 
 class Login extends BaseLogin
@@ -19,7 +20,7 @@ class Login extends BaseLogin
         return app(ConditionalMultiFactorChallenge::class);
     }
 
-    public function getSubheading(): string|\\Illuminate\\Contracts\\Support\\Htmlable|null
+    public function getSubheading(): string|Htmlable|null
     {
         if (filled($this->userUndertakingMultiFactorAuthentication)) {
             return new HtmlString(
