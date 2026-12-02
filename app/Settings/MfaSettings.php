@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Settings;
+namespace App\Settings;
 
-use Spatie\\LaravelSettings\\Settings;
+use Spatie\LaravelSettings\Settings;
 
 class MfaSettings extends Settings
 {
