@@ -19,9 +19,36 @@
 .documentation-rich-editor .tiptap {
     width: 100% !important;
     max-width: 100% !important;
+    font-size: 17px !important;
+    line-height: 1.7 !important;
+}
+
+.documentation-rich-editor .tiptap p,
+.documentation-rich-editor .tiptap li,
+.documentation-rich-editor .tiptap td,
+.documentation-rich-editor .tiptap th {
+    font-size: inherit;
+    line-height: inherit;
 }
 </style>
 <style>
+/* Comfortable reading size for published documentation. */
+.documentation-article-content {
+    font-size: 18px !important;
+    line-height: 1.8 !important;
+}
+.documentation-article-content p,
+.documentation-article-content li,
+.documentation-article-content td,
+.documentation-article-content th {
+    font-size: inherit;
+    line-height: inherit;
+}
+.documentation-article-content h1 { font-size: 2.1em; line-height: 1.2; }
+.documentation-article-content h2 { font-size: 1.7em; line-height: 1.3; }
+.documentation-article-content h3 { font-size: 1.35em; line-height: 1.35; }
+.documentation-article-content h4 { font-size: 1.15em; line-height: 1.4; }
+
 /* Respect the editor's inline image layout (float/centre) and user-defined size. */
 .documentation-rich-editor .tiptap img,
 .documentation-article-content img {
