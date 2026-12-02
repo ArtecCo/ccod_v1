@@ -17,8 +17,10 @@ use App\Filament\Pages\Widgets\ConsolidatedSubscriptionCostBarChart;
 use App\Filament\Pages\Widgets\ConsolidatedSubscriptionAlertChart;
 use App\Filament\Pages\Widgets\ConsolidatedWebUrlStats;
 use App\Filament\Pages\Widgets\ConsolidatedWebUrlsTable;
-use App\Filament\Resources\AzureSubscriptions\Widgets\SubscriptionStatsOverview;
-use App\Filament\Resources\AzureSubscriptions\AzureSubscriptionResource;
+use App\Filament\Pages\Widgets\ConsolidatedOverviewStats;
+use App\Filament\Pages\Widgets\ConsolidatedOverviewLowSecurityTable;
+use App\Filament\Pages\Widgets\ConsolidatedOverviewRecommendationCountsTable;
+use App\Filament\Pages\Widgets\ConsolidatedOverviewBudgetRiskTable;
 use App\Models\AzureSubscription;
 use App\Models\Developer;
 use App\Models\User;
@@ -96,41 +98,24 @@ class Dashboard extends BaseDashboard
 
         return $schema->components([
             Tabs::make('Subscription Navigation')->tabs([
-                $this->makeTab('Overview', null)->schema(fn (): array => [
-                    Section::make('Subscription Details')
-                        ->schema([
-                            Grid::make(3)->schema([
-                                TextEntry::make('display_name')->label('Subscription Name')->weight('bold'),
-                                TextEntry::make('subscription_id')->label('Subscription ID')->copyable()->copyMessage('Subscription ID copied'),
-                                TextEntry::make('overview_business_units')
-                                    ->label('Business Unit')
-                                    ->state(function () {
-                                        $record = $this->record;
-                                        $direct = $record->businessUnits()->pluck('business_units.name');
-                                        $projectUnits = $record->projects()->with('businessUnit:id,name')->get()->pluck('businessUnit.name');
-                                        return $direct->merge($projectUnits)->filter()->unique()->sort()->implode(', ') ?: '—';
-                                    }),
-                                TextEntry::make('overview_tags')
-                                    ->label('Tags')->badge()
-                                    ->state(function () {
-                                        $record = $this->record;
-                                        return $record->projects()->with('subscriptionAssignments')->get()
-                                            ->flatMap(fn ($project) => $project->subscriptionAssignments
-                                                ->where('subscription_id', $record->subscription_id)
-                                                ->flatMap(fn ($assignment) => (array) $assignment->tags))
-                                            ->filter()->map(fn ($tag): string => strtoupper((string) $tag))
-                                            ->unique()->sort()->values()->all();
-                                    })->placeholder('No tags assigned'),
-                                TextEntry::make('overview_user_groups')
-                                    ->label('Assigned User Groups')->badge()->color('info')
-                                    ->state(fn () => $this->record->projects()->with('userGroups:id,name')->get()
-                                        ->flatMap(fn ($project) => $project->userGroups->pluck('name'))
-                                        ->filter()->unique()->sort()->values()->all())
-                                    ->placeholder('No user groups assigned')->columnSpanFull(),
-                            ])->columnSpanFull(),
-                        ])->columnSpanFull(),
-                    Livewire::make(SubscriptionStatsOverview::class, ['record' => $this->record])->lazy()->columnSpanFull(),
-                ])->columns(1),
+                $this->makeTab('Overview', null)->schema(fn (): array => array_values(array_filter([
+                    Livewire::make(ConsolidatedOverviewStats::class)->lazy()->columnSpanFull(),
+                    $this->canViewTab('security.view')
+                        ? Section::make('Security')
+                            ->description('Subscriptions requiring attention and their Critical and High recommendations')
+                            ->schema([
+                                Livewire::make(ConsolidatedOverviewLowSecurityTable::class)->lazy()->columnSpanFull(),
+                                Livewire::make(ConsolidatedOverviewRecommendationCountsTable::class)->lazy()->columnSpanFull(),
+                            ])->columnSpanFull()
+                        : null,
+                    $this->canViewTab('cost.view')
+                        ? Section::make('Budget Risk')
+                            ->description('Subscriptions whose current-month actual cost plus Azure forecast exceeds an active monthly budget')
+                            ->schema([
+                                Livewire::make(ConsolidatedOverviewBudgetRiskTable::class)->lazy()->columnSpanFull(),
+                            ])->columnSpanFull()
+                        : null,
+                ])))->columns(1),
                 $this->makeTab('Cost', 'cost.view')->schema(fn (): array => array_values(array_filter([
                     Livewire::make(ConsolidatedDashboardStats::class, ['activeTab' => 'cost'])->lazy()->columnSpanFull(),
                     Livewire::make(ConsolidatedCostHistoryChart::class)->lazy()->columnSpan(1),
