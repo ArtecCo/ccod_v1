@@ -24,6 +24,16 @@ Route::view('/invitations/complete', 'auth.invitation-complete')
     ->middleware(SetUpPanel::class . ':admin')
     ->name('invitations.register.complete');
 
+
+Route::get('/developer-invitations/register/{token}', [DeveloperInvitationRegistrationController::class, 'show'])
+    ->where('token', '[A-Za-z0-9_-]+')
+    ->middleware(['throttle:10,1'])
+    ->name('developer-invitations.register.show');
+Route::post('/developer-invitations/register/{token}', [DeveloperInvitationRegistrationController::class, 'store'])
+    ->where('token', '[A-Za-z0-9_-]+')
+    ->middleware(['throttle:5,1'])
+    ->name('developer-invitations.register.store');
+
 Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
 
 Route::middleware('auth:web')->get('/documentations/{documentation}/pdf', DocumentationPdfController::class)
