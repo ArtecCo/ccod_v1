@@ -12,12 +12,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements FilamentUser, HasAvatar
+class User extends Authenticatable implements FilamentUser, HasAvatar, HasAppAuthentication, HasAppAuthenticationRecovery
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasTotpAuthentication;
 
     protected $fillable = ['name','email','password','is_active'];
-    protected $hidden = ['password','remember_token'];
+    protected $hidden = ['password','remember_token','app_authentication_secret','app_authentication_recovery_codes'];
 
     protected static function booted(): void
     {
@@ -40,5 +40,5 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function canAccessPanel(Panel $panel): bool { return $panel->getId() === 'admin' && $this->is_active; }
     public static function getGloballySearchableAttributes(): array { return ['name','email']; }
     public static function getGlobalSearchResultDetails($record): array { return ['Email'=>$record->email]; }
-    protected function casts(): array { return ['email_verified_at'=>'datetime','password'=>'hashed','is_active'=>'boolean']; }
+    protected function casts(): array { return ['email_verified_at'=>'datetime','password'=>'hashed','is_active'=>'boolean','app_authentication_secret'=>'encrypted','app_authentication_recovery_codes'=>'encrypted:array']; }
 }
