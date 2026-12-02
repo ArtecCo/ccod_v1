@@ -13,6 +13,7 @@ use App\Filament\Resources\TeamsWebhooks\TeamsWebhookResource;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Teams\TeamResource;
 use App\Filament\Resources\UserGroups\UserGroupResource;
+use App\Filament\Resources\UserInvitations\UserInvitationResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AzureSubscription;
 use App\Models\Developer;
@@ -84,7 +85,8 @@ class AdminPanelProvider extends PanelProvider
 
                 $management = [];
                 if ($user instanceof User) {
-                    if ($authz->hasPermission($user, 'users.invitations.create')) $management[] = NavigationItem::make('Invitations')->icon(Heroicon::OutlinedEnvelope)->url(UserInvitationResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.user-invitations.*'));\n                    if ($authz->hasPermission($user, 'users.view')) $management[] = NavigationItem::make('Users')->icon(Heroicon::OutlinedUsers)->url(UserResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.users.*'));
+                    if ($authz->hasPermission($user, 'users.invitations.create')) $management[] = NavigationItem::make('Invitations')->icon(Heroicon::OutlinedEnvelope)->url(UserInvitationResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.user-invitations.*'));
+                    if ($authz->hasPermission($user, 'users.view')) $management[] = NavigationItem::make('Users')->icon(Heroicon::OutlinedUsers)->url(UserResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.users.*'));
                     if ($authz->hasPermission($user, 'users.edit')) $management[] = NavigationItem::make('User Groups')->icon(Heroicon::OutlinedUserGroup)->url(UserGroupResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.user-groups.*'));
                     if ($authz->hasPermission($user, 'business_units.view')) $management[] = NavigationItem::make('Business Units')->icon(Heroicon::OutlinedUserGroup)->url(TeamResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.teams.*'));
                     if ($authz->hasPermission($user, 'projects.view')) $management[] = NavigationItem::make('Projects')->icon(Heroicon::OutlinedRectangleStack)->url(ProjectResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.projects.*'));
