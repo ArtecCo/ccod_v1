@@ -7,7 +7,7 @@
                     {{ $errors->first() }}
                 </div>
             @endif
-            <form method="POST" action="{{ route('password-management.reset', ['panel' => $panel]) }}" class="space-y-4">
+            <form method="POST" action="{{ route('password-management.reset.'.$panel) }}" class="space-y-4">
                 @csrf
                 <div><label for="email" class="fi-fo-field-wrp-label">Registered email address</label><input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" class="fi-input w-full" /></div>
                 <div><label for="code" class="fi-fo-field-wrp-label">Authenticator code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" class="fi-input w-full" /></div>
