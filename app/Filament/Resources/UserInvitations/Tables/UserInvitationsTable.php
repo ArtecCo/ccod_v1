@@ -39,7 +39,7 @@ class UserInvitationsTable
                     ->extraAttributes(fn (UserInvitation $record): array => [
                         'data-copy-text' => session()->get('user_invitation_links.'.$record->getKey()),
                     ])
-                    ->alpineClickHandler("window.navigator.clipboard.writeText(\$el.dataset.copyText).then(() => window.dispatchEvent(new CustomEvent('notify', { detail: { message: 'Invitation link copied' } })))"),
+                    ->alpineClickHandler("(async () => { const value = \$el.dataset.copyText; if (!value) return; try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(value); } else { const field = document.createElement('textarea'); field.value = value; field.setAttribute('readonly', ''); field.style.position = 'fixed'; field.style.opacity = '0'; document.body.appendChild(field); field.select(); const copied = document.execCommand('copy'); field.remove(); if (!copied) throw new Error('Copy failed'); } \$el.innerText = 'Copied'; setTimeout(() => { \$el.innerText = 'Copy link'; }, 1800); } catch (error) { window.prompt('Copy this invitation link:', value); } })()"),
                 Action::make('revoke')
                     ->label('Revoke')
                     ->icon('heroicon-o-no-symbol')
