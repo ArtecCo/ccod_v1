@@ -43,13 +43,14 @@ class AzureSubscriptionSyncService
             }
         }
 
-        if ($stats['failed'] === 0) {
+        if ($stats['failed'] === 0 && $discoveredIds !== []) {
             $cleanup = app(AzureSubscriptionCleanupService::class)->reconcile(array_values(array_unique($discoveredIds)));
             $stats['pending_removal'] = $cleanup['pending_removal'];
             $stats['restored'] = $cleanup['restored'];
             $stats['archived'] = $cleanup['archived'];
         } else {
-            // A partially processed list is not a reliable absence snapshot.
+            // A failed, incomplete, or unexpectedly empty discovery is not a
+            // reliable absence snapshot. Never quarantine every saved record.
             $stats['cleanup_skipped'] = true;
         }
 
@@ -105,8 +106,6 @@ class AzureSubscriptionSyncService
             'tenant_id' => $this->stringOrNull($data['tenantId'] ?? null),
             'authorization_source' => $this->stringOrNull($data['authorizationSource'] ?? null),
             'last_synced' => now(),
-            'access_status' => 'available',
-            'pending_removal_at' => null,
         ];
 
         $record = AzureSubscription::withoutGlobalScope('subscription_lifecycle')
@@ -126,12 +125,9 @@ class AzureSubscriptionSyncService
             }
         }
 
-        $wasUnavailable = $record->access_status !== 'available';
+        // Do not reactivate here. Reconciliation below restores only after
+        // the complete discovery snapshot has been processed successfully.
         $record->forceFill($attributes)->saveQuietly();
-
-        if ($wasUnavailable) {
-            app(AzureSubscriptionCleanupService::class)->recordRestoration($record);
-        }
 
         return $changed ? 'updated' : 'unchanged';
     }
