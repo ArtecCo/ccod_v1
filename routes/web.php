@@ -5,6 +5,7 @@ use App\Http\Controllers\SubscriptionMetricsController;
 use App\Http\Controllers\ReportExportDownloadController;
 use App\Http\Controllers\DocumentationPdfController;
 use App\Http\Controllers\UserInvitationRegistrationController;
+use Filament\Http\Middleware\SetUpPanel;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'show'])
