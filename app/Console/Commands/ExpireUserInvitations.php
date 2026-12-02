@@ -1,28 +1,43 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\\Console\\Commands;
 
-use App\Models\UserInvitation;
-use App\Services\AuditLogger;
-use Illuminate\Console\Command;
+use App\\Models\\DeveloperInvitation;
+use App\\Models\\UserInvitation;
+use App\\Services\\AuditLogger;
+use Illuminate\\Console\\Command;
+use Illuminate\\Database\\Eloquent\\Model;
 
 class ExpireUserInvitations extends Command
 {
     protected $signature = 'invitations:expire';
 
-    protected $description = 'Mark expired user invitations and write audit events.';
+    protected $description = 'Mark expired user and developer invitations and write audit events.';
 
     public function handle(AuditLogger $auditLogger): int
     {
-        UserInvitation::query()
+        $this->expireInvitations(UserInvitation::class, $auditLogger, 'A user invitation expired without being redeemed.');
+        $this->expireInvitations(DeveloperInvitation::class, $auditLogger, 'A developer invitation expired without being redeemed.');
+
+        $this->info('Expired user and developer invitations processed.');
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * @param class-string<Model> $model
+     */
+    private function expireInvitations(string $model, AuditLogger $auditLogger, string $description): void
+    {
+        $model::query()
             ->whereNull('redeemed_at')
             ->whereNull('revoked_at')
             ->whereNull('expired_at')
             ->where('expires_at', '<=', now())
             ->orderBy('id')
-            ->chunkById(100, function ($invitations) use ($auditLogger): void {
+            ->chunkById(100, function ($invitations) use ($model, $auditLogger, $description): void {
                 foreach ($invitations as $invitation) {
-                    $updated = UserInvitation::query()
+                    $updated = $model::query()
                         ->whereKey($invitation->getKey())
                         ->whereNull('redeemed_at')
                         ->whereNull('revoked_at')
@@ -35,18 +50,17 @@ class ExpireUserInvitations extends Command
 
                         $auditLogger->log(
                             event: 'Invitation Expired',
-                            description: 'A user invitation expired without being redeemed.',
+                            description: $description,
                             subject: $invitation,
-                            properties: ['invited_email' => $invitation->email],
+                            properties: [
+                                'invited_email' => $invitation->email,
+                                'invitation_type' => $model === DeveloperInvitation::class ? 'developer' : 'user',
+                            ],
                             logName: 'Access',
                             tags: ['invitation', 'expired'],
                         );
                     }
                 }
             });
-
-        $this->info('Expired invitations processed.');
-
-        return self::SUCCESS;
     }
 }
