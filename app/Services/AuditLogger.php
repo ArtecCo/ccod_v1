@@ -26,7 +26,7 @@ class AuditLogger
         $category ??= match ($event) {
             'Login' => LogSettings::LOGIN,
             'Logout' => LogSettings::LOGOUT,
-            'Login Failed' => LogSettings::FAILED_AUTHENTICATION,
+            'Login Failed' => LogSettings::FAILED_AUTHENTICATION,\n            'Invitation Created', 'Invitation Redeemed', 'Invitation Revoked', 'Invitation Expired' => LogSettings::INVITATIONS,
             'Created' => LogSettings::CREATED,
             'Updated' => LogSettings::UPDATED,
             'Deleted' => LogSettings::DELETED,
