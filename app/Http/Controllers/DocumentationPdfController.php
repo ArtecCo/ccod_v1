@@ -57,10 +57,18 @@ class DocumentationPdfController extends Controller
 
         $pdf->render();
 
-        $font = $pdf->getFontMetrics()->getFont('Instrument Sans', 'normal');
-        $pdf->getCanvas()->page_text(
-            450,
-            820,
+        $fontMetrics = $pdf->getFontMetrics();
+        $font = $fontMetrics->getFont('Instrument Sans', 'normal');
+        $canvas = $pdf->getCanvas();
+        $pageCount = $canvas->get_page_count();
+        $pageLabel = "Page {$pageCount} of {$pageCount}";
+        $pageLabelWidth = $fontMetrics->getTextWidth($pageLabel, $font, 8);
+        $rightMargin = 18 * 72 / 25.4;
+        $pageNumberX = $canvas->get_width() - $rightMargin - $pageLabelWidth;
+
+        $canvas->page_text(
+            $pageNumberX,
+            808,
             'Page {PAGE_NUM} of {PAGE_COUNT}',
             $font,
             8,
