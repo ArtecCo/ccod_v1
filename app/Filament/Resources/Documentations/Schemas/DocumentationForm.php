@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Filament\\Resources\\Documentations\\Schemas;
+namespace App\Filament\Resources\Documentations\Schemas;
 
-use Filament\\Forms\\Components\\RichEditor;
-use Filament\\Forms\\Components\\TextInput;
-use Filament\\Schemas\\Components\\Grid;
-use Filament\\Schemas\\Components\\Section;
-use Filament\\Schemas\\Schema;
-use Illuminate\\Support\\Str;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class DocumentationForm
 {
@@ -62,7 +62,7 @@ class DocumentationForm
                                 return $state;
                             }
 
-                            return preg_match('/<\\/?[a-z][^>]*>/i', $state)
+                            return preg_match('/<\/?[a-z][^>]*>/i', $state)
                                 ? $state
                                 : Str::markdown($state);
                         }),
