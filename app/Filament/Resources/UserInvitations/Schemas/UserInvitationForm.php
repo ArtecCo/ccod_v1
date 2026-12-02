@@ -7,7 +7,6 @@ use App\Models\UserInvitation;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Validation\Rule;
 
 class UserInvitationForm
 {
@@ -22,9 +21,9 @@ class UserInvitationForm
                         ->email()
                         ->required()
                         ->maxLength(255)
-                        ->lowercase()
-                        ->rule(function (): \Closure {
-                            return function (string $attribute, mixed $value, \Closure $fail): void {
+                        ->dehydrateStateUsing(fn (?string $state): string => mb_strtolower(trim((string) $state)))
+                        ->rules([
+                            function (string $attribute, mixed $value, \Closure $fail): void {
                                 $email = mb_strtolower(trim((string) $value));
 
                                 if (User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
@@ -43,8 +42,8 @@ class UserInvitationForm
                                 if ($pending) {
                                     $fail('A valid invitation already exists for this email address.');
                                 }
-                            };
-                        }),
+                            },
+                        ]),
                 ]),
         ]);
     }
