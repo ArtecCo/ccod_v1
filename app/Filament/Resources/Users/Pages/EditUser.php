@@ -6,6 +6,10 @@ use App\Filament\Resources\Users\UserResource;
 use App\Models\UserGroup;
 use App\Services\MandatoryNotificationService;
 use App\Services\NotificationRuleService;
+use App\Models\User;
+use App\Services\AuditLogger;
+use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
 class EditUser extends EditRecord
@@ -65,6 +69,80 @@ class EditUser extends EditRecord
 
             }
         }
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            DeleteAction::make()
+                ->visible(fn (): bool => UserResource::canDelete($this->record)
+                    && (int) auth()->guard('web')->id() !== (int) $this->record->getKey())
+                ->requiresConfirmation()
+                ->modalHeading('Delete user')
+                ->modalDescription('This permanently deletes the user account and removes its group assignments. This action cannot be undone.')
+                ->modalSubmitActionLabel('Delete user')
+                ->successNotification(null)
+                ->action(function (): void {
+                    $record = $this->record;
+
+                    if (! UserResource::canDelete($record)
+                        || (int) auth()->guard('web')->id() === (int) $record->getKey()) {
+                        abort(403);
+                    }
+
+                    if ($record->is_active && $record->userGroups()
+                        ->whereHas('role', fn ($query) => $query->where('slug', 'super_admin'))
+                        ->exists()) {
+                        $activeSuperAdminCount = User::query()
+                            ->where('is_active', true)
+                            ->whereHas('userGroups.role', fn ($query) => $query->where('slug', 'super_admin'))
+                            ->count();
+
+                        if ($activeSuperAdminCount <= 1) {
+                            Notification::make()
+                                ->warning()
+                                ->title('Cannot delete the last active Super Admin')
+                                ->body('Assign another active user to the Super Admin role before deleting this account.')
+                                ->send();
+
+                            return;
+                        }
+                    }
+
+                    $userId = (int) $record->getKey();
+                    $userName = (string) $record->name;
+                    $userEmail = (string) $record->email;
+
+                    if (! $record->delete()) {
+                        Notification::make()
+                            ->danger()
+                            ->title('User could not be deleted')
+                            ->send();
+
+                        return;
+                    }
+
+                    app(AuditLogger::class)->log(
+                        event: 'Deleted',
+                        description: 'Deleted user account',
+                        subject: $record,
+                        properties: [
+                            'user_id' => $userId,
+                            'user_name' => $userName,
+                            'user_email' => $userEmail,
+                        ],
+                        tags: ['user', 'deleted'],
+                    );
+
+                    Notification::make()
+                        ->success()
+                        ->title('User deleted')
+                        ->body($userName.' ('.$userEmail.') was permanently deleted.')
+                        ->send();
+
+                    $this->redirect(UserResource::getUrl('index'));
+                }),
+        ];
     }
 
     protected function getRedirectUrl(): string
