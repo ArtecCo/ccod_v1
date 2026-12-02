@@ -36,6 +36,16 @@ class MfaSettingsPage extends SettingsPage
         ]);
     }
 
+    protected function getSavedNotification(): Notification
+    {
+        return Notification::make()
+            ->success()
+            ->title('MFA Settings Saved')
+            ->body(app(MfaSettings::class)->login_challenge_enabled
+                ? 'Authenticator codes will be requested at new logins.'
+                : 'Authenticator codes will not be requested at new logins. Enrolment remains mandatory.');
+    }
+
     protected function afterSave(): void
     {
         app(AuditLogger::class)->log(
@@ -47,13 +57,5 @@ class MfaSettingsPage extends SettingsPage
             logName: 'Security',
             tags: ['security', 'mfa', 'settings'],
         );
-
-        Notification::make()
-            ->title('MFA login setting saved')
-            ->body(app(MfaSettings::class)->login_challenge_enabled
-                ? 'Authenticator codes will be requested at new logins.'
-                : 'Authenticator codes will not be requested at new logins. Enrolment remains mandatory.')
-            ->success()
-            ->send();
     }
 }
