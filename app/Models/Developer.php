@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTotpAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -22,7 +25,9 @@ class Developer extends Authenticatable implements FilamentUser, HasAppAuthentic
 
     protected $hidden = [
         'password',
-        'remember_token',\n        'app_authentication_secret',\n        'app_authentication_recovery_codes',
+        'remember_token',
+        'app_authentication_secret',
+        'app_authentication_recovery_codes',
     ];
 
     public function canAccessPanel(Panel $panel): bool
@@ -35,7 +40,9 @@ class Developer extends Authenticatable implements FilamentUser, HasAppAuthentic
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_active' => 'boolean',\n            'app_authentication_secret' => 'encrypted',\n            'app_authentication_recovery_codes' => 'encrypted:array',
+            'is_active' => 'boolean',
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
         ];
     }
 }
