@@ -88,7 +88,8 @@ class PasswordManagementController
             'remember_token' => Str::random(60),
         ])->save();
 
-        RateLimiter::clear($key);
+        RateLimiter::clear($emailKey);
+        RateLimiter::clear($ipKey);
 
         return redirect($panel === 'admin' ? url('/login') : url('/developer/login'))
             ->with('status', 'Password changed successfully. Please sign in with your new password.');
