@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Documentations\Schemas;
 
-use Filament\Forms\Components\RichEditor;
+use Kisame76\FilamentAdvancedRichEditor\Forms\Components\AdvancedRichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -44,7 +44,7 @@ class DocumentationForm
             Section::make('Documentation content')
                 ->description('Write and format the page using the rich-text toolbar.')
                 ->schema([
-                    RichEditor::make('content')
+                    AdvancedRichEditor::make('content')
                         ->label('Content')
                         ->inlineLabel(false)
                         ->required()
