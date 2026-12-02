@@ -59,7 +59,7 @@ class DeveloperPanelProvider extends PanelProvider
             ->path('developer')
             ->authGuard('developers')
             ->login(MfaLogin::class)
-            ->multiFactorAuthentication([BoschAppAuthentication::make()->recoverable()], isRequired: true)
+            ->multiFactorAuthentication([BoschAppAuthentication::make()->brandName('CCOD Developer')->recoverable()], isRequired: true)
             ->topbar(false)
             ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
