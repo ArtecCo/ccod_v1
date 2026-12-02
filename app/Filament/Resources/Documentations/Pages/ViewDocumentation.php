@@ -68,25 +68,22 @@ class ViewDocumentation extends ViewRecord
                     TextEntry::make('content')
                         ->hiddenLabel()
                         ->html()
-                        // Filament's fi-prose class provides the official rich-content
-                        // typography and table styling used by the RichEditor.
-                        ->prose()
                         ->formatStateUsing(function (?string $state): ?string {
                             if (! filled($state)) {
                                 return $state;
                             }
 
-                            // Keep older Markdown documentation readable.
-                            // New RichEditor content is already HTML.
+                            // Older documentation was stored as Markdown. Convert it
+                            // separately; RichEditor HTML must use Filament's renderer.
                             if (! preg_match('/<\\/?[a-z][^>]*>/i', $state)) {
-                                return Str::markdown($state);
+                                return Str::markdown($state, ['max_nesting_level' => 100]);
                             }
 
-                            return $state;
+                            return RichContentRenderer::make($state)->toHtml();
                         })
                         ->columnSpanFull()
                         ->extraAttributes([
-                            'class' => 'w-full overflow-x-auto',
+                            'class' => 'fi-prose w-full max-w-none overflow-x-auto',
                         ]),
                 ])
                 ->columnSpanFull(),
