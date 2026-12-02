@@ -9,9 +9,8 @@
     object-fit: contain !important;
     margin: 1rem auto !important;
 }
-.documentation-article-content img {
-    cursor: zoom-in;
-}
+.documentation-article-content img { cursor: zoom-in; }
+
 .documentation-image-lightbox {
     position: fixed;
     inset: 0;
@@ -19,32 +18,72 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem;
-    background: rgba(0, 0, 0, .88);
+    padding: 4.5rem 1rem 1rem;
+    background: rgba(0, 0, 0, .92);
+    overflow: hidden;
 }
 .documentation-image-lightbox[hidden] { display: none; }
+.documentation-image-lightbox-stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: grab;
+}
+.documentation-image-lightbox-stage:active { cursor: grabbing; }
 .documentation-image-lightbox img {
     display: block;
     max-width: 92vw;
-    max-height: 90vh;
+    max-height: 84vh;
     width: auto;
     height: auto;
     object-fit: contain;
+    transform-origin: center center;
+    user-select: none;
+    -webkit-user-drag: none;
     box-shadow: 0 12px 48px rgba(0, 0, 0, .45);
 }
-.documentation-image-lightbox button {
+.documentation-image-lightbox-toolbar {
     position: absolute;
     top: 1rem;
-    right: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .4rem;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: .65rem;
+    background: rgba(25,25,25,.92);
+}
+.documentation-image-lightbox button {
     border: 0;
-    border-radius: 999px;
-    width: 2.75rem;
-    height: 2.75rem;
+    border-radius: .4rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 .65rem;
     color: #fff;
-    background: rgba(255,255,255,.16);
-    font-size: 1.8rem;
-    line-height: 1;
+    background: rgba(255,255,255,.14);
+    font-size: 1rem;
     cursor: pointer;
+}
+.documentation-image-lightbox button:hover { background: rgba(255,255,255,.26); }
+.documentation-image-lightbox .documentation-image-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.5rem;
+}
+.documentation-image-zoom-level {
+    min-width: 3.5rem;
+    color: #fff;
+    text-align: center;
+    font: 500 .85rem/1 sans-serif;
 }
 @media (max-width: 640px) {
     .documentation-rich-editor .tiptap img,
@@ -52,7 +91,10 @@
         width: min(320px, 100%) !important;
         height: 200px !important;
     }
-    .documentation-image-lightbox { padding: .75rem; }
+    .documentation-image-lightbox { padding: 4rem .5rem .5rem; }
+    .documentation-image-lightbox img { max-width: 96vw; max-height: 88vh; }
+    .documentation-image-lightbox-toolbar { top: .65rem; left: .5rem; transform: none; }
+    .documentation-image-lightbox .documentation-image-close { top: .65rem; right: .5rem; }
 }
 </style>
 <script>
@@ -61,12 +103,36 @@
     window.documentationImageLightboxInitialized = true;
 
     let overlay;
+    let zoom = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
 
+    const image = () => overlay?.querySelector('.documentation-image-lightbox-image');
+    const updateImage = () => {
+        const target = image();
+        if (!target) return;
+        target.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoom})`;
+        overlay.querySelector('.documentation-image-zoom-level').textContent = `${Math.round(zoom * 100)}%`;
+    };
+    const setZoom = (nextZoom) => {
+        zoom = Math.min(5, Math.max(1, nextZoom));
+        if (zoom === 1) {
+            offsetX = 0;
+            offsetY = 0;
+        }
+        updateImage();
+    };
     const close = () => {
         if (!overlay) return;
         overlay.hidden = true;
-        overlay.querySelector('img').removeAttribute('src');
+        image()?.removeAttribute('src');
         document.body.style.overflow = '';
+        zoom = 1;
+        offsetX = 0;
+        offsetY = 0;
     };
 
     const open = (src, alt) => {
@@ -76,34 +142,106 @@
             overlay.hidden = true;
             overlay.setAttribute('role', 'dialog');
             overlay.setAttribute('aria-modal', 'true');
-            overlay.setAttribute('aria-label', 'Enlarged documentation image');
+            overlay.setAttribute('aria-label', 'Documentation image viewer');
 
-            const image = document.createElement('img');
-            image.alt = '';
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.setAttribute('aria-label', 'Close image');
-            button.innerHTML = '&times;';
-            button.addEventListener('click', close);
+            const stage = document.createElement('div');
+            stage.className = 'documentation-image-lightbox-stage';
+
+            const enlargedImage = document.createElement('img');
+            enlargedImage.className = 'documentation-image-lightbox-image';
+            enlargedImage.draggable = false;
+
+            const toolbar = document.createElement('div');
+            toolbar.className = 'documentation-image-lightbox-toolbar';
+
+            const zoomOut = document.createElement('button');
+            zoomOut.type = 'button';
+            zoomOut.textContent = '−';
+            zoomOut.setAttribute('aria-label', 'Zoom out');
+            zoomOut.addEventListener('click', () => setZoom(zoom - .25));
+
+            const level = document.createElement('span');
+            level.className = 'documentation-image-zoom-level';
+            level.textContent = '100%';
+
+            const zoomIn = document.createElement('button');
+            zoomIn.type = 'button';
+            zoomIn.textContent = '+';
+            zoomIn.setAttribute('aria-label', 'Zoom in');
+            zoomIn.addEventListener('click', () => setZoom(zoom + .25));
+
+            const reset = document.createElement('button');
+            reset.type = 'button';
+            reset.textContent = 'Reset';
+            reset.addEventListener('click', () => {
+                zoom = 1;
+                offsetX = 0;
+                offsetY = 0;
+                updateImage();
+            });
+
+            const closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.className = 'documentation-image-close';
+            closeButton.textContent = '×';
+            closeButton.setAttribute('aria-label', 'Close image viewer');
+            closeButton.addEventListener('click', close);
+
+            toolbar.append(zoomOut, level, zoomIn, reset);
+            stage.appendChild(enlargedImage);
+            overlay.append(stage, toolbar, closeButton);
+
             overlay.addEventListener('click', event => {
                 if (event.target === overlay) close();
             });
-            overlay.append(image, button);
+
+            stage.addEventListener('wheel', event => {
+                event.preventDefault();
+                setZoom(zoom + (event.deltaY < 0 ? .2 : -.2));
+            }, { passive: false });
+
+            stage.addEventListener('dblclick', () => {
+                setZoom(zoom === 1 ? 2 : 1);
+            });
+
+            stage.addEventListener('pointerdown', event => {
+                if (zoom <= 1) return;
+                dragging = true;
+                dragStartX = event.clientX - offsetX;
+                dragStartY = event.clientY - offsetY;
+                stage.setPointerCapture(event.pointerId);
+            });
+            stage.addEventListener('pointermove', event => {
+                if (!dragging) return;
+                offsetX = event.clientX - dragStartX;
+                offsetY = event.clientY - dragStartY;
+                updateImage();
+            });
+            const stopDragging = () => { dragging = false; };
+            stage.addEventListener('pointerup', stopDragging);
+            stage.addEventListener('pointercancel', stopDragging);
+
             document.body.appendChild(overlay);
         }
 
-        const image = overlay.querySelector('img');
-        image.src = src;
-        image.alt = alt || '';
+        zoom = 1;
+        offsetX = 0;
+        offsetY = 0;
+        const target = image();
+        target.src = src;
+        target.alt = alt || '';
         overlay.hidden = false;
         document.body.style.overflow = 'hidden';
+        updateImage();
     };
 
     document.addEventListener('click', event => {
-        const image = event.target.closest('.documentation-article-content img');
-        if (!image) return;
+        const target = event.target instanceof Element
+            ? event.target.closest('.documentation-article-content img')
+            : null;
+        if (!target) return;
         event.preventDefault();
-        open(image.currentSrc || image.src, image.alt);
+        open(target.currentSrc || target.src, target.alt);
     });
 
     document.addEventListener('keydown', event => {
