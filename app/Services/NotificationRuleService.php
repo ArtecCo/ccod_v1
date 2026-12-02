@@ -113,10 +113,6 @@ class NotificationRuleService
             ->get();
 
         foreach ($rules as $rule) {
-            if (($rule->conditions ?? []) === []) {
-                continue;
-            }
-
             if ($this->matchesConditions(
                 $rule->conditions,
                 $rule->condition_mode ?? 'all',
