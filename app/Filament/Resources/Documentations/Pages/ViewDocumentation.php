@@ -65,18 +65,27 @@ class ViewDocumentation extends ViewRecord
             Section::make('Article')
                 ->schema([
                     TextEntry::make('content')
-                        ->label('')
+                        ->hiddenLabel()
                         ->html()
                         ->formatStateUsing(function (?string $state): ?string {
                             if (! filled($state)) {
                                 return $state;
                             }
 
-                            // Continue rendering older Markdown pages while new
-                            // RichEditor pages are stored as HTML.
-                            return preg_match('/<\\/?[a-z][^>]*>/i', $state)
-                                ? $state
-                                : Str::markdown($state);
+                            // Markdown tables can exist inside older content that
+                            // also contains HTML tags. Convert those pages through
+                            // the Markdown renderer instead of treating them as
+                            // fully rendered RichEditor HTML.
+                            $containsMarkdownTable = preg_match(
+                                '/^\\s*\\|?\\s*:?-{3,}:?\\s*\\|\\s*:?-{3,}:?\\s*\\|?\\s*$/m',
+                                $state,
+                            );
+
+                            if ($containsMarkdownTable || ! preg_match('/<\\/?[a-z][^>]*>/i', $state)) {
+                                return Str::markdown($state);
+                            }
+
+                            return $state;
                         })
                         ->columnSpanFull()
                         ->extraAttributes([
