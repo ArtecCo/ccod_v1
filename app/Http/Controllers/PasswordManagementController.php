@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Developer;
 use App\Models\User;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use PragmaRX\Google2FAQRCode\Google2FA;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
