@@ -20,6 +20,13 @@
     width: 100% !important;
     max-width: 100% !important;
 }
+
+/* Slightly larger than the site's 13px base without overpowering the layout. */
+.documentation-rich-editor .tiptap,
+.documentation-article-content {
+    font-size: 13.5px !important;
+    line-height: 1.65;
+}
 </style>
 <style>
 /* Respect the editor's inline image layout (float/centre) and user-defined size. */
