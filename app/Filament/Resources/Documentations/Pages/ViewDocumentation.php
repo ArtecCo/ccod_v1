@@ -86,7 +86,7 @@ class ViewDocumentation extends ViewRecord
                         })
                         ->columnSpanFull()
                         ->extraAttributes([
-                            'class' => 'fi-prose w-full max-w-none overflow-x-auto',
+                            'class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto',
                         ]),
                 ])
                 ->columnSpanFull(),
