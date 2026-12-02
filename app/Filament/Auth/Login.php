@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Filament\\Auth;
+namespace App\Filament\Auth;
 
-use Filament\\Auth\\MultiFactor\\MultiFactorChallenge;
-use Filament\\Auth\\Pages\\Login as BaseLogin;
+use Filament\Auth\MultiFactor\MultiFactorChallenge;
+use Filament\Auth\Pages\Login as BaseLogin;
 
 class Login extends BaseLogin
 {
