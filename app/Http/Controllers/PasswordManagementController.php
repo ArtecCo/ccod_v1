@@ -41,15 +41,17 @@ class PasswordManagementController
             'password' => ['required', 'confirmed', Password::min(12)],
         ]);
 
+        $key = 'password-reset:'.$panel.':'.mb_strtolower($validated['email']).':'.$request->ip();
+        abort_if(RateLimiter::tooManyAttempts($key, 5), 429);
+        RateLimiter::hit($key, 300);
         $account = $this->account($panel, $validated['email']);
         $valid = $account
             && $account->is_active
             && filled($account->getAppAuthenticationSecret())
-            && app(AppAuthentication::class)->verifyCode(
-                $validated['code'],
-                $account->getAppAuthenticationSecret(),
-                shouldPreventCodeReuse: true,
-            );
+            && app(Google2FA::class)->verifyKey($account->getAppAuthenticationSecret(), $validated['code'], 8);
+        if ($valid) {
+            RateLimiter::clear($key);
+        }
 
         if (! $valid) {
             return back()->withErrors([
@@ -94,11 +96,7 @@ class PasswordManagementController
 
         $valid = Hash::check($validated['current_password'], $account->getAuthPassword())
             && filled($account->getAppAuthenticationSecret())
-            && app(AppAuthentication::class)->verifyCode(
-                $validated['code'],
-                $account->getAppAuthenticationSecret(),
-                shouldPreventCodeReuse: true,
-            );
+            && app(Google2FA::class)->verifyKey($account->getAppAuthenticationSecret(), $validated['code'], 8);
 
         if (! $valid) {
             return back()->withErrors([
