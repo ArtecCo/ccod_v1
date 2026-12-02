@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 
@@ -59,11 +60,19 @@ class PasswordManagementController
             'password' => ['required', 'confirmed', Password::min(12)],
         ]);
 
-        $key = 'password-reset:'.$panel.':'.mb_strtolower($validated['email']).':'.$request->ip();
-        abort_if(RateLimiter::tooManyAttempts($key, 5), 429);
-        RateLimiter::hit($key, 300);
+        $normalizedEmail = mb_strtolower(trim($validated['email']));
+        $emailKey = 'password-reset:'.$panel.':email:'.hash('sha256', $normalizedEmail);
+        $ipKey = 'password-reset:'.$panel.':ip:'.hash('sha256', (string) $request->ip());
 
-        $account = $this->account($panel, $validated['email']);
+        abort_if(
+            RateLimiter::tooManyAttempts($emailKey, 5) || RateLimiter::tooManyAttempts($ipKey, 15),
+            429,
+        );
+
+        RateLimiter::hit($emailKey, 300);
+        RateLimiter::hit($ipKey, 300);
+
+        $account = $this->account($panel, $normalizedEmail);
         $valid = $account
             && $account->is_active
             && $this->verifyTotp($account, $validated['code']);
