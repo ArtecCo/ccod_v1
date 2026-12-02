@@ -3,9 +3,12 @@
 namespace App\Filament\Resources\UserInvitations\Pages;
 
 use App\Filament\Resources\UserInvitations\UserInvitationResource;
+use App\Models\Developer;
+use App\Models\User;
 use App\Models\UserInvitation;
 use App\Services\AuditLogger;
 use Filament\Actions\CreateAction;
+use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 
@@ -28,11 +31,13 @@ class ListUserInvitations extends ListRecords
                 ->successNotification(null)
                 ->mutateDataUsing(function (array $data) use (&$plainToken): array {
                     $plainToken = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-                    $creator = auth()->guard('web')->user();
+                    $guard = Filament::getCurrentPanel()?->getAuthGuard() ?? 'web';
+                    $creator = auth()->guard($guard)->user();
 
                     $data['email'] = mb_strtolower(trim((string) $data['email']));
                     $data['token_hash'] = hash('sha256', $plainToken);
-                    $data['created_by_user_id'] = $creator?->getAuthIdentifier();
+                    $data['created_by_user_id'] = $creator instanceof User ? $creator->getAuthIdentifier() : null;
+                    $data['created_by_developer_id'] = $creator instanceof Developer ? $creator->getAuthIdentifier() : null;
                     $data['created_by_name'] = $creator?->name;
                     $data['created_by_email'] = $creator?->email;
                     $data['expires_at'] = now()->addHours(24);
@@ -46,6 +51,7 @@ class ListUserInvitations extends ListRecords
                         subject: $record,
                         properties: [
                             'invited_email' => $record->email,
+                            'created_by_type' => $record->created_by_developer_id ? 'developer' : 'user',
                             'expires_at' => $record->expires_at?->toIso8601String(),
                         ],
                         logName: 'Access',
@@ -53,8 +59,6 @@ class ListUserInvitations extends ListRecords
                     );
 
                     $url = route('invitations.register.show', ['token' => $plainToken]);
-
-                    // Keep the raw URL only in the creator's current session; the database stores only its hash.
                     session()->put('user_invitation_links.'.$record->getKey(), $url);
 
                     Notification::make()
