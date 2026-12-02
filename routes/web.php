@@ -36,22 +36,30 @@ Route::post('/developer-invitations/register/{token}', [DeveloperInvitationRegis
     ->name('developer-invitations.register.store');
 
 
-Route::get('/password/forgot/{panel}', [PasswordManagementController::class, 'forgot'])
-    ->whereIn('panel', ['admin', 'developer'])
-    ->middleware([SetUpPanel::class . ':admin', 'throttle:10,1'])
-    ->name('password-management.forgot');
-Route::post('/password/forgot/{panel}', [PasswordManagementController::class, 'reset'])
-    ->whereIn('panel', ['admin', 'developer'])
-    ->middleware([SetUpPanel::class . ':admin', 'throttle:5,1'])
-    ->name('password-management.reset');
-Route::get('/password/change/{panel}', [PasswordManagementController::class, 'change'])
-    ->whereIn('panel', ['admin', 'developer'])
-    ->middleware([SetUpPanel::class . ':admin', 'auth:web,developers', 'throttle:10,1'])
-    ->name('password-management.change');
-Route::post('/password/change/{panel}', [PasswordManagementController::class, 'update'])
-    ->whereIn('panel', ['admin', 'developer'])
-    ->middleware([SetUpPanel::class . ':admin', 'auth:web,developers', 'throttle:5,1'])
-    ->name('password-management.update');
+foreach ([
+    'admin' => 'web',
+    'developer' => 'developers',
+] as $passwordPanel => $passwordGuard) {
+    Route::get('/password/forgot/'.$passwordPanel, [PasswordManagementController::class, 'forgot'])
+        ->middleware([SetUpPanel::class . ':' . $passwordPanel, 'throttle:10,1'])
+        ->defaults('panel', $passwordPanel)
+        ->name('password-management.forgot.'.$passwordPanel);
+
+    Route::post('/password/forgot/'.$passwordPanel, [PasswordManagementController::class, 'reset'])
+        ->middleware([SetUpPanel::class . ':' . $passwordPanel, 'throttle:5,1'])
+        ->defaults('panel', $passwordPanel)
+        ->name('password-management.reset.'.$passwordPanel);
+
+    Route::get('/password/change/'.$passwordPanel, [PasswordManagementController::class, 'change'])
+        ->middleware([SetUpPanel::class . ':' . $passwordPanel, 'auth:'.$passwordGuard, 'throttle:10,1'])
+        ->defaults('panel', $passwordPanel)
+        ->name('password-management.change.'.$passwordPanel);
+
+    Route::post('/password/change/'.$passwordPanel, [PasswordManagementController::class, 'update'])
+        ->middleware([SetUpPanel::class . ':' . $passwordPanel, 'auth:'.$passwordGuard, 'throttle:5,1'])
+        ->defaults('panel', $passwordPanel)
+        ->name('password-management.update.'.$passwordPanel);
+}
 
 Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
 
