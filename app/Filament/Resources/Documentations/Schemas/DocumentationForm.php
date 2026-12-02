@@ -1,33 +1,72 @@
 <?php
 
-namespace App\Filament\Resources\Documentations\Schemas;
+namespace App\\Filament\\Resources\\Documentations\\Schemas;
 
-use Filament\Forms\Components\MarkdownEditor;
-use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Schema;
+use Filament\\Forms\\Components\\RichEditor;
+use Filament\\Forms\\Components\\TextInput;
+use Filament\\Schemas\\Components\\Grid;
+use Filament\\Schemas\\Components\\Section;
+use Filament\\Schemas\\Schema;
+use Illuminate\\Support\\Str;
 
 class DocumentationForm
 {
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('title')
-                ->required()
-                ->maxLength(255)
-                ->live(onBlur: true)
-                ->afterStateUpdated(function ($state, callable $set): void {
-                    if (filled($state)) {
-                        $set('slug', str($state)->slug()->toString());
-                    }
-                }),
+            Section::make('Document details')
+                ->description('Set the title and URL-friendly identifier for this documentation page.')
+                ->schema([
+                    Grid::make(2)
+                        ->schema([
+                            TextInput::make('title')
+                                ->label('Document title')
+                                ->placeholder('e.g. Azure subscription onboarding')
+                                ->required()
+                                ->maxLength(255)
+                                ->live(onBlur: true)
+                                ->afterStateUpdated(function ($state, callable $set): void {
+                                    if (filled($state)) {
+                                        $set('slug', Str::slug($state));
+                                    }
+                                }),
 
-            TextInput::make('slug')
-                ->required()
-                ->unique(ignoreRecord: true)
-                ->maxLength(255),
+                            TextInput::make('slug')
+                                ->label('Page URL')
+                                ->helperText('Used in the documentation URL.')
+                                ->required()
+                                ->unique(ignoreRecord: true)
+                                ->maxLength(255),
+                        ]),
+                ])
+                ->columnSpanFull(),
 
-            MarkdownEditor::make('content')
-                ->required()
+            Section::make('Documentation content')
+                ->description('Write and format the page using the rich-text toolbar.')
+                ->schema([
+                    RichEditor::make('content')
+                        ->label('Content')
+                        ->required()
+                        ->columnSpanFull()
+                        ->toolbarButtons([
+                            ['bold', 'italic', 'underline', 'strike'],
+                            ['h2', 'h3'],
+                            ['bulletList', 'orderedList', 'blockquote'],
+                            ['link', 'codeBlock'],
+                            ['undo', 'redo'],
+                        ])
+                        // Existing pages were stored as Markdown. Convert them for
+                        // editing without changing the database until the page is saved.
+                        ->formatStateUsing(function (?string $state): ?string {
+                            if (! filled($state)) {
+                                return $state;
+                            }
+
+                            return preg_match('/<\\/?[a-z][^>]*>/i', $state)
+                                ? $state
+                                : Str::markdown($state);
+                        }),
+                ])
                 ->columnSpanFull(),
         ]);
     }
