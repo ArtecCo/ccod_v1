@@ -6,11 +6,9 @@ use App\Models\User;
 use App\Models\UserInvitation;
 use App\Services\AuditLogger;
 use App\Services\NotificationRuleService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class UserInvitationRegistrationController
 {
@@ -29,7 +27,7 @@ class UserInvitationRegistrationController
         }
 
         if ($invitation->redeemed_at !== null || $invitation->revoked_at !== null || $invitation->expired_at !== null) {
-            return view('auth.invitation-unavailable');
+            return response()->view('auth.invitation-unavailable', [], 200)->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer')->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
         }
 
         return response()->view('auth.invitation-register', [
@@ -96,9 +94,7 @@ class UserInvitationRegistrationController
         }
 
         if ($result['status'] === 'email_exists') {
-            throw ValidationException::withMessages([
-                'email' => 'An account already exists for this invited email address. Please contact your CCOD administrator.',
-            ]);
+            return response()->view('auth.invitation-unavailable', [], 200)->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer')->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
         }
 
         if ($result['status'] !== 'created') {
