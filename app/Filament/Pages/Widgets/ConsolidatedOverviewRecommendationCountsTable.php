@@ -40,6 +40,7 @@ class ConsolidatedOverviewRecommendationCountsTable extends TableWidget
 
         return AzureSecurityAssessment::query()
             ->select('subscription_id')
+            ->selectRaw('MIN(id) AS id')
             ->selectRaw("SUM(CASE WHEN LOWER(severity) = 'critical' THEN 1 ELSE 0 END) AS critical_count")
             ->selectRaw("SUM(CASE WHEN LOWER(severity) = 'high' THEN 1 ELSE 0 END) AS high_count")
             ->selectRaw('COUNT(*) AS total_count')
