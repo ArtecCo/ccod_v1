@@ -79,7 +79,10 @@ class ViewDocumentation extends ViewRecord
                                 return Str::markdown($state, ['max_nesting_level' => 100]);
                             }
 
-                            return RichContentRenderer::make($state)->toHtml();
+                            return RichContentRenderer::make($state)
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsVisibility('public')
+                                ->toHtml();
                         })
                         ->columnSpanFull()
                         ->extraAttributes([
