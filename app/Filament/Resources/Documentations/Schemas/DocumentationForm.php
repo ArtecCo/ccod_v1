@@ -47,6 +47,10 @@ class DocumentationForm
                     RichEditor::make('content')
                         ->label('Content')
                         ->required()
+                        ->fileAttachmentsDisk('public')
+                        ->fileAttachmentsDirectory('documentation-images')
+                        ->fileAttachmentsVisibility('public')
+                        ->preventFileAttachmentPathTampering()
                         ->columnSpanFull()
                         // Let the editor grow with its content so the page scrolls
                         // naturally instead of trapping typing inside a fixed area.
