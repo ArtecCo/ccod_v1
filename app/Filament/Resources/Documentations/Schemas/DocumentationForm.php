@@ -50,7 +50,6 @@ class DocumentationForm
                         ->fileAttachmentsDisk('public')
                         ->fileAttachmentsDirectory('documentation-images')
                         ->fileAttachmentsVisibility('public')
-                        ->resizableImages()
                         ->extraAttributes(['class' => 'documentation-rich-editor'])
                         ->preventFileAttachmentPathTampering()
                         ->columnSpanFull()
