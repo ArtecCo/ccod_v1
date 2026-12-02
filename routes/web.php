@@ -4,9 +4,19 @@ use App\Http\Controllers\ClientPortalNotificationController;
 use App\Http\Controllers\SubscriptionMetricsController;
 use App\Http\Controllers\ReportExportDownloadController;
 use App\Http\Controllers\DocumentationPdfController;
+use App\Http\Controllers\UserInvitationRegistrationController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'show'])\n    ->where('token', '[A-Za-z0-9_-]+')\n    ->middleware('throttle:10,1')\n    ->name('invitations.register.show');\nRoute::post('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'store'])\n    ->where('token', '[A-Za-z0-9_-]+')\n    ->middleware('throttle:5,1')\n    ->name('invitations.register.store');\n\nRoute::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
+Route::get('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'show'])
+    ->where('token', '[A-Za-z0-9_-]+')
+    ->middleware('throttle:10,1')
+    ->name('invitations.register.show');
+Route::post('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'store'])
+    ->where('token', '[A-Za-z0-9_-]+')
+    ->middleware('throttle:5,1')
+    ->name('invitations.register.store');
+
+Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
 
 Route::middleware('auth:web')->get('/documentations/{documentation}/pdf', DocumentationPdfController::class)
     ->name('documentations.pdf');
