@@ -77,12 +77,16 @@ class ViewDocumentation extends ViewRecord
                             // the Markdown renderer instead of treating them as
                             // fully rendered RichEditor HTML.
                             $containsMarkdownTable = preg_match(
-                                '/^\\s*\\|?\\s*:?-{3,}:?\\s*\\|\\s*:?-{3,}:?\\s*\\|?\\s*$/m',
+                                '/^\\s*\\|?\\s*:?-{3,}:?\\s*(?:\\|\\s*:?-{3,}:?\\s*)+\\|?\\s*$/m',
                                 $state,
                             );
 
                             if ($containsMarkdownTable || ! preg_match('/<\\/?[a-z][^>]*>/i', $state)) {
-                                return Str::markdown($state);
+                                return Str::markdown(
+                                    $state,
+                                    ['html_input' => 'allow'],
+                                    [new TableExtension()],
+                                );
                             }
 
                             return $state;
