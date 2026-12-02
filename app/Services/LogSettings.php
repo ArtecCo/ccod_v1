@@ -22,7 +22,7 @@ class LogSettings
     public const UPDATE_FAILED = 'update_failed';
     public const PACKAGES_UPDATED = 'packages_updated';
     public const PACKAGES_UPDATE_FAILED = 'packages_update_failed';
-    public const MAINTENANCE_MODE = 'maintenance_mode';
+    public const MAINTENANCE_MODE = 'maintenance_mode';\n    public const INVITATIONS = 'invitations';
 
     public const GROUPS = [
         'Authentication' => [
