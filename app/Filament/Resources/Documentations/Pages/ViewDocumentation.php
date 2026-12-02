@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Documentations\Pages;
 
 use App\Filament\Resources\Documentations\DocumentationResource;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\RichEditor\RichContentRenderer;
+use Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
@@ -79,7 +79,7 @@ class ViewDocumentation extends ViewRecord
                                 return Str::markdown($state, ['max_nesting_level' => 100]);
                             }
 
-                            return RichContentRenderer::make($state)
+                            return AdvancedRichContentRenderer::make($state)
                                 ->fileAttachmentsDisk('public')
                                 ->fileAttachmentsVisibility('public')
                                 ->toHtml();
