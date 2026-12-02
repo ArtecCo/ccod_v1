@@ -11,11 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class UserInvitationRegistrationController
 {
-    public function show(string $token): View
+    public function show(string $token)
     {
         $invitation = $this->findInvitation($token);
 
@@ -26,7 +25,7 @@ class UserInvitationRegistrationController
         if ($invitation->expires_at->isPast()) {
             $this->markExpired($invitation);
 
-            return view('auth.invitation-unavailable');
+            return response()->view('auth.invitation-unavailable', [], 200)->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer')->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
         }
 
         if ($invitation->redeemed_at !== null || $invitation->revoked_at !== null || $invitation->expired_at !== null) {
@@ -36,10 +35,12 @@ class UserInvitationRegistrationController
         return response()->view('auth.invitation-register', [
             'invitation' => $invitation,
             'token' => $token,
-        ]);
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Referrer-Policy', 'no-referrer')
+            ->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
-    public function store(Request $request, string $token): View
+    public function store(Request $request, string $token)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
