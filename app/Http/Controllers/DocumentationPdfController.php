@@ -50,7 +50,7 @@ class DocumentationPdfController extends Controller
             'fontDir' => $fontDirectory,
             'fontCache' => $fontDirectory,
             'tempDir' => $tempDirectory,
-            'chroot' => public_path(),
+            'chroot' => [public_path(), storage_path('app/public')],
             'isHtml5ParserEnabled' => true,
             'isRemoteEnabled' => false,
         ]);
@@ -59,7 +59,7 @@ class DocumentationPdfController extends Controller
 
         $font = $pdf->getFontMetrics()->getFont('Instrument Sans', 'normal');
         $pdf->getCanvas()->page_text(
-            250,
+            450,
             820,
             'Page {PAGE_NUM} of {PAGE_COUNT}',
             $font,
