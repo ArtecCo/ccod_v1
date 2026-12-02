@@ -17,16 +17,40 @@ class AzureSubscriptionSyncService
 
     public function sync(): array
     {
+        // discoverSubscriptions throws on HTTP, pagination, or malformed response
+        // failures. Reconciliation must never run unless the full list was fetched.
         $items = $this->discoverSubscriptions();
-        $stats = ['discovered' => count($items), 'created' => 0, 'updated' => 0, 'unchanged' => 0, 'failed' => 0];
+        $stats = [
+            'discovered' => count($items),
+            'created' => 0,
+            'updated' => 0,
+            'unchanged' => 0,
+            'failed' => 0,
+            'pending_removal' => 0,
+            'restored' => 0,
+            'archived' => 0,
+            'cleanup_skipped' => false,
+        ];
+        $discoveredIds = [];
 
         foreach ($items as $item) {
             try {
                 $stats[$this->syncOne($item)]++;
+                $discoveredIds[] = $item['subscriptionId'];
             } catch (\Throwable $e) {
                 $stats['failed']++;
                 report($e);
             }
+        }
+
+        if ($stats['failed'] === 0) {
+            $cleanup = app(AzureSubscriptionCleanupService::class)->reconcile(array_values(array_unique($discoveredIds)));
+            $stats['pending_removal'] = $cleanup['pending_removal'];
+            $stats['restored'] = $cleanup['restored'];
+            $stats['archived'] = $cleanup['archived'];
+        } else {
+            // A partially processed list is not a reliable absence snapshot.
+            $stats['cleanup_skipped'] = true;
         }
 
         return $stats;
@@ -81,9 +105,13 @@ class AzureSubscriptionSyncService
             'tenant_id' => $this->stringOrNull($data['tenantId'] ?? null),
             'authorization_source' => $this->stringOrNull($data['authorizationSource'] ?? null),
             'last_synced' => now(),
+            'access_status' => 'available',
+            'pending_removal_at' => null,
         ];
 
-        $record = AzureSubscription::query()->where('subscription_id', $id)->first();
+        $record = AzureSubscription::withoutGlobalScope('subscription_lifecycle')
+            ->where('subscription_id', $id)
+            ->first();
 
         if ($record === null) {
             AzureSubscription::query()->create(['subscription_id' => $id, ...$attributes]);
@@ -98,7 +126,13 @@ class AzureSubscriptionSyncService
             }
         }
 
+        $wasUnavailable = $record->access_status !== 'available';
         $record->forceFill($attributes)->saveQuietly();
+
+        if ($wasUnavailable) {
+            app(AzureSubscriptionCleanupService::class)->recordRestoration($record);
+        }
+
         return $changed ? 'updated' : 'unchanged';
     }
 

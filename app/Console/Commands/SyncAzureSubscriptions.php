@@ -24,8 +24,12 @@ class SyncAzureSubscriptions extends Command
             return self::FAILURE;
         }
 
-        foreach (['discovered', 'created', 'updated', 'unchanged', 'failed'] as $key) {
-            $this->line(ucfirst($key) . ': ' . $stats[$key]);
+        foreach (['discovered', 'created', 'updated', 'unchanged', 'failed', 'pending_removal', 'restored', 'archived'] as $key) {
+            $this->line(ucfirst(str_replace('_', ' ', $key)) . ': ' . $stats[$key]);
+        }
+
+        if ($stats['cleanup_skipped']) {
+            $this->warn('Cleanup skipped because subscription discovery processing was incomplete.');
         }
 
         if ($stats['failed'] > 0) {

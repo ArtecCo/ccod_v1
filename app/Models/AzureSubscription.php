@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\NotificationEvent;
 use App\Services\MandatoryNotificationService;
 use App\Services\NotificationRuleService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -20,11 +21,17 @@ class AzureSubscription extends Model
     public $incrementing = false;
     protected $keyType = 'string';
     public $timestamps = false;
-    protected $fillable = ['subscription_id','display_name','state','tenant_id','authorization_source','application_id','key_vault_reference','health_status','security_score','mtd_spend_eur','last_synced'];
-    protected $casts = ['security_score'=>'decimal:2','mtd_spend_eur'=>'decimal:2','last_synced'=>'datetime'];
+    protected $fillable = ['subscription_id','display_name','state','tenant_id','authorization_source','application_id','key_vault_reference','health_status','security_score','mtd_spend_eur','last_synced','access_status','pending_removal_at'];
+    protected $casts = ['security_score'=>'decimal:2','mtd_spend_eur'=>'decimal:2','last_synced'=>'datetime','pending_removal_at'=>'datetime'];
 
     protected static function booted(): void
     {
+        // Keep subscriptions in recovery/archive states out of normal application
+        // queries. Azure discovery explicitly bypasses this scope to restore them.
+        static::addGlobalScope('subscription_lifecycle', function (Builder $query): void {
+            $query->where('access_status', 'available');
+        });
+
         static::created(function (self $subscription): void {
             $subscription->dispatchLifecycleNotification(NotificationEvent::AzureSubscriptionConnected);
         });
