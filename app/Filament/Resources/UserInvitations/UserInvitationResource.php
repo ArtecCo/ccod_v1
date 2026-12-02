@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\UserInvitations;
 
-use App\Filament\Resources\UserInvitations\Pages\CreateUserInvitation;
-use App\Filament\Resources\UserInvitations\Pages\ListUserInvitations;
 use App\Models\User;
 use App\Models\UserInvitation;
 use App\Services\AccessAuthorizationService;
@@ -57,8 +55,7 @@ class UserInvitationResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListUserInvitations::route('/'),
-            'create' => CreateUserInvitation::route('/create'),
+            'index' => Pages\ListUserInvitations::route('/'),
         ];
     }
 }
