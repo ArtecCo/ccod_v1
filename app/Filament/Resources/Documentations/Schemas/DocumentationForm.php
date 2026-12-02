@@ -50,6 +50,8 @@ class DocumentationForm
                         ->fileAttachmentsDisk('public')
                         ->fileAttachmentsDirectory('documentation-images')
                         ->fileAttachmentsVisibility('public')
+                        ->resizableImages()
+                        ->extraAttributes(['class' => 'documentation-rich-editor'])
                         ->preventFileAttachmentPathTampering()
                         ->columnSpanFull()
                         // Let the editor grow with its content so the page scrolls
