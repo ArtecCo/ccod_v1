@@ -22,17 +22,24 @@
 }
 </style>
 <style>
-/* Keep inserted documentation images at one consistent display size. */
+/* Respect the editor's inline image layout (float/centre) and user-defined size. */
 .documentation-rich-editor .tiptap img,
 .documentation-article-content img {
-    display: block;
-    width: 320px !important;
-    height: 220px !important;
-    max-width: 100% !important;
-    object-fit: contain !important;
-    margin: 1rem auto !important;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+.documentation-rich-editor .tiptap figure,
+.documentation-article-content figure {
+    max-width: 100%;
 }
 .documentation-article-content img { cursor: zoom-in; }
+.documentation-article-content figcaption {
+    margin-top: .4rem;
+    color: var(--fi-color-gray-500, #6b7280);
+    font-size: .875rem;
+    text-align: center;
+}
 
 .documentation-image-lightbox {
     position: fixed;
@@ -109,11 +116,6 @@
     font: 500 .85rem/1 sans-serif;
 }
 @media (max-width: 640px) {
-    .documentation-rich-editor .tiptap img,
-    .documentation-article-content img {
-        width: min(320px, 100%) !important;
-        height: 200px !important;
-    }
     .documentation-image-lightbox { padding: 4rem .5rem .5rem; }
     .documentation-image-lightbox img { max-width: 96vw; max-height: 88vh; }
     .documentation-image-lightbox-toolbar { top: .65rem; left: .5rem; transform: none; }
