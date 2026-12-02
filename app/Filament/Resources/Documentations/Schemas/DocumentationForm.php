@@ -53,6 +53,7 @@ class DocumentationForm
                         ->fileAttachmentsVisibility('public')
                         ->extraAttributes(['class' => 'documentation-rich-editor'])
                         ->preventFileAttachmentPathTampering()
+                        ->imageFloat()
                         ->columnSpanFull()
                         // Let the editor grow with its content so the page scrolls
                         // naturally instead of trapping typing inside a fixed area.
