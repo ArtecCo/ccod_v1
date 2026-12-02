@@ -6,7 +6,7 @@ use App\Http\Controllers\ReportExportDownloadController;
 use App\Http\Controllers\DocumentationPdfController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
+Route::get('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'show'])\n    ->where('token', '[A-Za-z0-9_-]+')\n    ->middleware('throttle:10,1')\n    ->name('invitations.register.show');\nRoute::post('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'store'])\n    ->where('token', '[A-Za-z0-9_-]+')\n    ->middleware('throttle:5,1')\n    ->name('invitations.register.store');\n\nRoute::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
 
 Route::middleware('auth:web')->get('/documentations/{documentation}/pdf', DocumentationPdfController::class)
     ->name('documentations.pdf');
