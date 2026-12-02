@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Documentation;
 use App\Models\User;
 use App\Services\AccessAuthorizationService;
+use App\Support\FilamentStyling;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DOMDocument;
 use DOMElement;
@@ -24,6 +25,12 @@ class DocumentationPdfController extends Controller
         $content = $this->renderContent($documentation->content);
         $content = $this->resolveLocalImages($content);
 
+        $styling = FilamentStyling::settings();
+        $brandName = FilamentStyling::brandName();
+        $primaryPalette = FilamentStyling::colors()['primary'] ?? [];
+        $accentColor = $primaryPalette[600] ?? $primaryPalette['600'] ?? '#d97706';
+        $logoPath = $this->resolveBrandLogo($styling?->logo_light);
+
         // Dompdf writes generated font metrics (.ufm) and cached font data.
         // Keep those writable files out of vendor/, which should remain read-only.
         $fontDirectory = storage_path('app/dompdf/fonts');
@@ -35,6 +42,9 @@ class DocumentationPdfController extends Controller
         $pdf = Pdf::loadView('documentations.pdf', [
             'documentation' => $documentation,
             'content' => $content,
+            'brandName' => $brandName,
+            'logoPath' => $logoPath,
+            'accentColor' => $accentColor,
         ])->setPaper('a4')->setOptions([
             'defaultFont' => 'Instrument Sans',
             'fontDir' => $fontDirectory,
@@ -62,6 +72,32 @@ class DocumentationPdfController extends Controller
             'Content-Disposition' => 'attachment; filename="' . Str::slug($documentation->title ?: 'documentation') . '.pdf"',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    private function resolveBrandLogo(?string $logo): ?string
+    {
+        if (blank($logo)) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($logo)) {
+            return null;
+        }
+
+        $root = realpath(config('filesystems.disks.public.root', storage_path('app/public')));
+        $path = realpath($disk->path($logo));
+
+        if ($root === false || $path === false || ! str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+
+        $mimeType = function_exists('mime_content_type') ? mime_content_type($path) : false;
+
+        return in_array($mimeType, ['image/png', 'image/jpeg', 'image/gif', 'image/bmp'], true)
+            ? $path
+            : null;
     }
 
     private function renderContent(?string $content): string
