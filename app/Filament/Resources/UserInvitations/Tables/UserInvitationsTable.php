@@ -30,6 +30,16 @@ class UserInvitationsTable
                 TextColumn::make('redeemedBy.name')->label('Registered user')->placeholder('—'),
             ])
             ->actions([
+                Action::make('copy_link')
+                    ->label('Copy link')
+                    ->icon('heroicon-o-clipboard')
+                    ->color('gray')
+                    ->visible(fn (UserInvitation $record): bool => $record->isPending()
+                        && session()->has('user_invitation_links.'.$record->getKey()))
+                    ->extraAttributes(fn (UserInvitation $record): array => [
+                        'data-copy-text' => session()->get('user_invitation_links.'.$record->getKey()),
+                    ])
+                    ->alpineClickHandler("window.navigator.clipboard.writeText(\$el.dataset.copyText).then(() => window.dispatchEvent(new CustomEvent('notify', { detail: { message: 'Invitation link copied' } })))"),
                 Action::make('revoke')
                     ->label('Revoke')
                     ->icon('heroicon-o-no-symbol')
@@ -52,6 +62,8 @@ class UserInvitationsTable
                             logName: 'Access',
                             tags: ['invitation', 'revoked'],
                         );
+
+                        session()->forget('user_invitation_links.'.$record->getKey());
 
                         Notification::make()->title('Invitation revoked')->success()->send();
                     }),
