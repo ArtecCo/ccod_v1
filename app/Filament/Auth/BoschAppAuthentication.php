@@ -13,7 +13,7 @@ class BoschAppAuthentication extends AppAuthentication
 
         if (isset($components[0])) {
             $components[0]
-                ->label(__('filament-panels::auth/multi-factor/app/provider.login_form.code.label'))
+                ->label('Code')
                 ->columnSpanFull();
         }
 

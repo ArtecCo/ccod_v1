@@ -19,6 +19,18 @@ class Login extends BaseLogin
         return app(ConditionalMultiFactorChallenge::class);
     }
 
+    public function getSubheading(): string|\\Illuminate\\Contracts\\Support\\Htmlable|null
+    {
+        if (filled($this->userUndertakingMultiFactorAuthentication)) {
+            return new HtmlString(
+                e(__('filament-panels::auth/pages/login.multi_factor.subheading')) .
+                ' Enter the 6-digit code from the authenticator app.'
+            );
+        }
+
+        return parent::getSubheading();
+    }
+
     public function content(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
     {
         $panel = Filament::getCurrentPanel()->getId();
