@@ -30,7 +30,14 @@ $app->bootstrapWith([
 try {
     /** @var SubscriptionWebUrlMonitor $monitor */
     $monitor = $app->make(SubscriptionWebUrlMonitor::class);
-    $query = SubscriptionWebUrl::query()->where('is_active', true);
+    $query = SubscriptionWebUrl::query()
+        ->where('is_active', true)
+        ->where(function ($subscriptionQuery): void {
+            // Keep deliberately unassigned URLs, but never ping URLs belonging
+            // to subscriptions hidden by the lifecycle scope (pending/archive).
+            $subscriptionQuery->whereNull('subscription_id')
+                ->orWhereHas('subscription');
+        });
     $total = (clone $query)->count();
 
     if ($total === 0) {
