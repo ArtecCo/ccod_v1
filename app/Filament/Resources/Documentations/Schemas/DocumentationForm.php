@@ -46,6 +46,7 @@ class DocumentationForm
                 ->schema([
                     RichEditor::make('content')
                         ->label('Content')
+                        ->inlineLabel(false)
                         ->required()
                         ->fileAttachmentsDisk('public')
                         ->fileAttachmentsDirectory('documentation-images')
