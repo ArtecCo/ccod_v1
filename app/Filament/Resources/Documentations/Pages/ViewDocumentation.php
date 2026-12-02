@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
+use League\CommonMark\Extension\Table\TableExtension;
 
 class ViewDocumentation extends ViewRecord
 {
