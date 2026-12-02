@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\UserInvitations;
 
+use App\Models\Developer;
 use App\Models\User;
 use App\Models\UserInvitation;
 use App\Services\AccessAuthorizationService;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -15,16 +17,21 @@ class UserInvitationResource extends Resource
 {
     protected static ?string $model = UserInvitation::class;
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
-    protected static ?string $navigationLabel = 'Invitations';
+    protected static ?string $navigationLabel = 'User invitations';
     protected static string|\UnitEnum|null $navigationGroup = 'Administration';
     protected static ?string $slug = 'user-invitations';
 
     public static function canViewAny(): bool
     {
-        $user = auth()->guard('web')->user();
+        $guard = Filament::getCurrentPanel()?->getAuthGuard() ?? 'web';
+        $actor = auth()->guard($guard)->user();
 
-        return $user instanceof User
-            && app(AccessAuthorizationService::class)->hasPermission($user, 'users.invitations.create');
+        if ($actor instanceof Developer) {
+            return $actor->is_active;
+        }
+
+        return $actor instanceof User
+            && app(AccessAuthorizationService::class)->hasPermission($actor, 'users.invitations.create');
     }
 
     public static function canCreate(): bool
