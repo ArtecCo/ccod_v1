@@ -90,28 +90,9 @@ class SubscriptionWebUrlMonitor
                 ]);
             }
 
-            $previousDays = $previous['ssl_days_remaining'];
-            $currentDays = $webUrl->ssl_days_remaining;
-            if ($currentDays !== null && $currentDays >= 0 && $currentDays <= 15
-                && ($previousDays === null || $previousDays > 15)) {
-                $rules->trigger('web_url.ssl.expiring', [
-                    ...$base,
-                    'certificate_expires_at' => $currentExpiry?->toIso8601String(),
-                    'days_until_expiry' => $currentDays,
-                ]);
-            }
-
-            // Configurable SSL reminders use their own threshold rules and
-            // per-certificate delivery ledger, independently of the legacy 15-day event.
-            app(\App\Services\SslReminderService::class)->check(
-                $webUrl,
-                $previousDays === null
-                    || $previousExpiry === null
-                    || $currentExpiry === null
-                    || ! $currentExpiry->equalTo($previousExpiry)
-                    ? null
-                    : (int) $previousDays,
-            );
+            // SSL expiry notifications have one dispatch path. Classification is
+            // resolved by SslReminderService and only supplies the event severity.
+            app(\App\Services\SslReminderService::class)->check($webUrl);
         } catch (Throwable $exception) {
             report($exception);
         }
