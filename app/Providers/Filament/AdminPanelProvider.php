@@ -124,6 +124,7 @@ class AdminPanelProvider extends PanelProvider
                 FilamentView::registerRenderHook('panels::body.end', fn (): string => view('filament.partials.notification-poller')->render());
                 FilamentView::registerRenderHook('panels::body.end', fn (): string => view('filament.partials.cloud-loader')->render());
                 FilamentView::registerRenderHook('panels::body.end', fn (): string => view('filament.partials.sidebar-collapse-all')->render());
+                FilamentView::registerRenderHook('panels::body.end', fn (): string => view('filament.partials.documentation-image-modal')->render());
             });
     }
 }
