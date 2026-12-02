@@ -1,16 +1,16 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Documentation;
-use App\\Models\\User;
-use App\\Services\\AccessAuthorizationService;
-use Barryvdh\\DomPDF\\Facade\\Pdf;
+use App\Models\Documentation;
+use App\Models\User;
+use App\Services\AccessAuthorizationService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DOMDocument;
 use DOMElement;
-use Illuminate\\Http\\Response;
-use Illuminate\\Support\\Facades\\Storage;
-use Illuminate\\Support\\Str;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DocumentationPdfController extends Controller
 {
@@ -57,11 +57,11 @@ class DocumentationPdfController extends Controller
             return '';
         }
 
-        if (! preg_match('/<\\/?[a-z][^>]*>/i', $content)) {
+        if (! preg_match('/<\/?[a-z][^>]*>/i', $content)) {
             return Str::markdown($content, ['max_nesting_level' => 100]);
         }
 
-        return \\Kisame76\\FilamentAdvancedRichEditor\\RichEditor\\AdvancedRichContentRenderer::make($content)
+        return \Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer::make($content)
             ->fileAttachmentsDisk('public')
             ->fileAttachmentsVisibility('public')
             ->toHtml();
@@ -115,7 +115,7 @@ class DocumentationPdfController extends Controller
 
                 $relativePath = rawurldecode(substr($sourcePath, strlen($diskPath)));
 
-                if ($relativePath === '' || str_contains($relativePath, '\\\\') || str_contains($relativePath, "\\0")) {
+                if ($relativePath === '' || str_contains($relativePath, '\\') || str_contains($relativePath, "\0")) {
                     $image->removeAttribute('src');
                     continue;
                 }
