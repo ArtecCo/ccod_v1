@@ -27,13 +27,13 @@ class UserResource extends Resource
 
     public static function canViewAny(): bool { return static::canManage('users.view'); }
     public static function canView($record): bool { return static::canManage('users.view'); }
-    public static function canCreate(): bool { return static::canManage('users.create'); }
+    public static function canCreate(): bool { return false; }
     public static function canEdit($record): bool { return static::canManage('users.edit'); }
     public static function canDelete($record): bool { return static::canManage('users.delete'); }
     public static function form(Schema $schema): Schema { return UserForm::configure($schema); }
     public static function infolist(Schema $schema): Schema { return UserInfolist::configure($schema); }
     public static function table(Table $table): Table { return UsersTable::configure($table); }
-    public static function getPages(): array { return ['index' => ListUsers::route('/'), 'create' => CreateUser::route('/create'), 'view' => ViewUser::route('/{record}'), 'edit' => EditUser::route('/{record}/edit')]; }
+    public static function getPages(): array { return ['index' => ListUsers::route('/'), 'view' => ViewUser::route('/{record}'), 'edit' => EditUser::route('/{record}/edit')]; }
 
     private static function canManage(string $permission): bool
     {
