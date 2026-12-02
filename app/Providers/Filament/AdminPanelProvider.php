@@ -48,7 +48,7 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel->default()->id('admin')->path('')->login(MfaLogin::class)->multiFactorAuthentication([BoschAppAuthentication::make()->recoverable()], isRequired: true)->spa()->topbar(false)->globalSearch(NavigationOnlyGlobalSearchProvider::class)
+        return $panel->default()->id('admin')->path('')->login(MfaLogin::class)->multiFactorAuthentication([BoschAppAuthentication::make()->brandName('CCOD Admin')->recoverable()], isRequired: true)->spa()->topbar(false)->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
             ->brandLogo(fn (): ?string => FilamentStyling::logoLight())
             ->darkModeBrandLogo(fn (): ?string => FilamentStyling::logoDark())
