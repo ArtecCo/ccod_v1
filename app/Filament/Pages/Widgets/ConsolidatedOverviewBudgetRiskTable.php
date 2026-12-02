@@ -42,12 +42,12 @@ class ConsolidatedOverviewBudgetRiskTable extends TableWidget
             ->select('azure_budgets.*')
             ->selectRaw('(actual_costs.amount + forecasts.forecast_amount) AS projected_month_end_cost')
             ->join('azure_subscription_costs as actual_costs', function ($join) use ($monthStart): void {
-                $join->on('actual_costs.subscription_id', '=', 'azure_budgets.subscription_id')
+                $join->whereRaw('BINARY actual_costs.subscription_id = BINARY azure_budgets.subscription_id')
                     ->where('actual_costs.granularity', '=', 'monthly')
                     ->whereDate('actual_costs.period_start', '=', $monthStart);
             })
             ->join('azure_cost_forecasts as forecasts', function ($join) use ($monthStart): void {
-                $join->on('forecasts.subscription_id', '=', 'azure_budgets.subscription_id')
+                $join->whereRaw('BINARY forecasts.subscription_id = BINARY azure_budgets.subscription_id')
                     ->whereDate('forecasts.fetched_at', '>=', $monthStart);
             })
             ->whereIn('azure_budgets.subscription_id', $ids)
