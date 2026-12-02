@@ -15,7 +15,13 @@ class CheckSubscriptionWebUrls extends Command
 
     public function handle(SubscriptionWebUrlMonitor $monitor): int
     {
-        $query = SubscriptionWebUrl::query()->where('is_active', true);
+        $query = SubscriptionWebUrl::query()
+            ->where('is_active', true)
+            ->where(function ($subscriptionQuery): void {
+                // Preserve unassigned URLs; exclude URLs for pending/archived subscriptions.
+                $subscriptionQuery->whereNull('subscription_id')
+                    ->orWhereHas('subscription');
+            });
 
         if ($this->argument('subscription') !== null) {
             $subscriptionId = $this->argument('subscription');
