@@ -1,3 +1,9 @@
+@push('scripts')
+    <script>
+        document.title = @js('Create your Developer account - ' . trim(strip_tags(filament()->getBrandName())));
+    </script>
+@endpush
+
 <x-filament-panels::layout.simple>
     <div class="fi-simple-page">
         <div class="fi-simple-page-content">
