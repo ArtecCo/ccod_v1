@@ -15,11 +15,13 @@ class DeveloperProfile extends Page
     protected static ?string $navigationLabel = 'Account';
     protected static ?string $title = 'Account';
     protected static ?string $slug = 'account';
+    protected static string|\\UnitEnum|null $navigationGroup = 'Administration';
+    protected static ?int $navigationSort = 1;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-circle';
 
     public static function shouldRegisterNavigation(): bool
     {
-        return false;
+        return true;
     }
 
     public function getDeveloper(): Developer
