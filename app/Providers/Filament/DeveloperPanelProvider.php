@@ -5,7 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\DatabaseTablePage;
 use App\Filament\Auth\Login as MfaLogin;
 use App\Filament\Pages\MfaSettingsPage;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
+use App\Filament\Auth\BoschAppAuthentication;
 use App\Filament\GlobalSearch\NavigationOnlyGlobalSearchProvider;
 use App\Filament\Pages\LogsControl;
 use App\Filament\Pages\MaintenanceMode;
@@ -59,7 +59,7 @@ class DeveloperPanelProvider extends PanelProvider
             ->path('developer')
             ->authGuard('developers')
             ->login(MfaLogin::class)
-            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
+            ->multiFactorAuthentication([BoschAppAuthentication::make()->recoverable()], isRequired: true)
             ->topbar(false)
             ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
