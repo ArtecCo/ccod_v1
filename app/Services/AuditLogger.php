@@ -52,7 +52,7 @@ class AuditLogger
                 'success' => $success,
                 'failure_reason' => $failureReason,
                 'request_id' => $currentRequest?->header('X-Request-ID') ?: $currentRequest?->attributes->get('request_id'),
-                'url' => $currentRequest?->fullUrl(),
+                'url' => $this->sanitizeInvitationUrl($currentRequest?->fullUrl()),
                 'route' => $currentRequest?->route()?->getName(),
                 'method' => $currentRequest?->method(),
                 'ip' => $currentRequest?->ip(),
@@ -108,7 +108,7 @@ class AuditLogger
                 $livewire['actions'] !== [] ? ' — '.implode(', ', $livewire['actions']) : '',
                 $status ?? 'unknown',
             )
-            : sprintf('%s %s (%s)', $request->method(), $request->path(), $status ?? 'unknown');
+            : sprintf('%s %s (%s)', $request->method(), $this->sanitizeInvitationPath($request->path()), $status ?? 'unknown');
 
         $this->log(
             event: $request->isMethod('GET') ? 'Page Request' : 'Request',
