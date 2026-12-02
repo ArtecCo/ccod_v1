@@ -8,7 +8,6 @@ use App\Services\AuditLogger;
 use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Support\HtmlString;
 
 class ListUserInvitations extends ListRecords
 {
@@ -54,20 +53,13 @@ class ListUserInvitations extends ListRecords
                     );
 
                     $url = route('invitations.register.show', ['token' => $plainToken]);
-                    $escapedUrl = e($url);
+
+                    // Keep the raw URL only in the creator's current session; the database stores only its hash.
+                    session()->put('user_invitation_links.'.$record->getKey(), $url);
 
                     Notification::make()
                         ->title('Invitation created')
-                        ->body(new HtmlString(
-                            '<div class="space-y-3">'.
-                                '<p>Share this one-time registration link with <strong>'.e($record->email).'</strong>. It expires in 24 hours.</p>'.
-                                '<div class="flex flex-col gap-2 sm:flex-row">'.
-                                    '<input id="invitation-link-'.e((string) $record->getKey()).'" readonly value="'.$escapedUrl.'" onclick="this.select()" class="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-950 shadow-sm dark:border-white/10 dark:bg-gray-900 dark:text-white" />'.
-                                    '<button type="button" onclick="const input=this.parentElement.querySelector(\'input\'); input.select(); if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(input.value).then(() => { this.textContent = \'Copied!\'; }).catch(() => { document.execCommand(\'copy\'); this.textContent = \'Copied!\'; }); } else { document.execCommand(\'copy\'); this.textContent = \'Copied!\'; }" class="inline-flex items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-500">Copy link</button>'.
-                                '</div>'.
-                            '</div>'
-                        ))
-                        ->persistent()
+                        ->body('The invitation for '.$record->email.' is ready. Use Copy link in the invitation row to share it.')
                         ->success()
                         ->send();
                 }),
