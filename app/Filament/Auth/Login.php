@@ -22,7 +22,7 @@ class Login extends BaseLogin
 
         return TextInput::make('password')
             ->label(__('filament-panels::auth/pages/login.form.password.label'))
-            ->hint(new HtmlString('<a class="fi-link" href="'.e(route('password-management.forgot', ['panel' => $panel])).'">Forgot password?</a>'))
+            ->hint(new HtmlString('<a class="fi-link" href="'.e(route('password-management.forgot.'.$panel)).'">Forgot password?</a>'))
             ->password()
             ->revealable(Filament::arePasswordsRevealable())
             ->autocomplete('current-password')
