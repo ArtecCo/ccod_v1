@@ -124,12 +124,28 @@ class SubscriptionStatsOverview extends BaseWidget
 
         [$syncAgeDescription, $syncAgeColor] = DataAge::for($lastSynced, $moduleSync?->status, $partialAt);
 
+        $subscriptionStatus = match ($this->record->access_status) {
+            'pending_removal' => ['Marked for removal', 'warning', 'Subscription was not found during Azure discovery'],
+            'archived' => ['Archived', 'gray', 'Subscription is outside the active inventory'],
+            default => ['Active', 'success', 'Subscription is available in the active inventory'],
+        };
+
         return [
             Stat::make('Last Sync', $lastSyncedLabel)
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
                 ->description($syncAgeDescription)
                 ->descriptionColor($syncAgeColor),
+            Stat::make('Total Security Recommendations', number_format($this->record->securityAssessments()->count()))
+                ->icon('heroicon-o-shield-check')
+                ->color('primary'),
+            Stat::make('Total Resources', number_format($this->record->billingResources()->count()))
+                ->icon('heroicon-o-server-stack')
+                ->color('primary'),
+            Stat::make('Subscription Status', $subscriptionStatus[0])
+                ->icon($this->record->access_status === 'pending_removal' ? 'heroicon-o-exclamation-triangle' : 'heroicon-o-check-circle')
+                ->color($subscriptionStatus[1])
+                ->description($subscriptionStatus[2]),
             $securityStat,
             Stat::make('Score Health', $isHealthy ? 'Healthy' : 'Unhealthy')
                 ->icon($isHealthy ? 'heroicon-o-check-circle' : 'heroicon-o-exclamation-circle')
