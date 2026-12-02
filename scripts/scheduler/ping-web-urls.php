@@ -34,7 +34,14 @@ try {
     /** @var SubscriptionWebUrlMonitor $monitor */
     $monitor = $app->make(SubscriptionWebUrlMonitor::class);
     $syncTracker = $app->make(\App\Services\SubscriptionModuleSyncTracker::class);
-    $query = SubscriptionWebUrl::query()->where('is_active', true);
+    $query = SubscriptionWebUrl::query()
+        ->where('is_active', true)
+        ->where(function ($subscriptionQuery): void {
+            // Keep deliberately unassigned URLs, but never ping URLs belonging
+            // to subscriptions hidden by the lifecycle scope (pending/archive).
+            $subscriptionQuery->whereNull('subscription_id')
+                ->orWhereHas('subscription');
+        });
     $trackedSubscriptionIds = (clone $query)->whereNotNull('subscription_id')->distinct()->pluck('subscription_id')->all();
     if ($trackedSubscriptionIds !== []) {
         $syncTracker->begin('web_urls', $trackedSubscriptionIds);
