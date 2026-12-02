@@ -17,6 +17,13 @@ Route::post('/invitations/register/{token}', [UserInvitationRegistrationControll
     ->middleware([SetUpPanel::class . ':admin', 'throttle:5,1'])
     ->name('invitations.register.store');
 
+Route::view('/invitations/unavailable', 'auth.invitation-unavailable')
+    ->middleware(SetUpPanel::class . ':admin')
+    ->name('invitations.register.unavailable');
+Route::view('/invitations/complete', 'auth.invitation-complete')
+    ->middleware(SetUpPanel::class . ':admin')
+    ->name('invitations.register.complete');
+
 Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
 
 Route::middleware('auth:web')->get('/documentations/{documentation}/pdf', DocumentationPdfController::class)
