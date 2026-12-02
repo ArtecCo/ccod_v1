@@ -90,12 +90,26 @@ class EditUser extends EditRecord
                         abort(403);
                     }
 
-                    if ($record->is_active && $record->userGroups()
-                        ->whereHas('role', fn ($query) => $query->where('slug', 'super_admin'))
-                        ->exists()) {
+                    $hasActiveSuperAdminRole = $record->is_active && $record->userGroups()
+                        ->whereHas('role', fn ($query) => $query->where('slug', 'super_admin')->where('is_active', true))
+                        ->where(fn ($query) => $query->whereNull('user_group_user.starts_at')
+                            ->orWhere('user_group_user.starts_at', '<=', now()))
+                        ->where(fn ($query) => $query->whereNull('user_group_user.expires_at')
+                            ->orWhere('user_group_user.expires_at', '>', now()))
+                        ->exists();
+
+                    if ($hasActiveSuperAdminRole) {
                         $activeSuperAdminCount = User::query()
                             ->where('is_active', true)
-                            ->whereHas('userGroups.role', fn ($query) => $query->where('slug', 'super_admin'))
+                            ->whereHas('userGroups', function ($groups): void {
+                                $groups->whereHas('role', fn ($query) => $query
+                                    ->where('slug', 'super_admin')
+                                    ->where('is_active', true))
+                                    ->where(fn ($query) => $query->whereNull('user_group_user.starts_at')
+                                        ->orWhere('user_group_user.starts_at', '<=', now()))
+                                    ->where(fn ($query) => $query->whereNull('user_group_user.expires_at')
+                                        ->orWhere('user_group_user.expires_at', '>', now()));
+                            })
                             ->count();
 
                         if ($activeSuperAdminCount <= 1) {
