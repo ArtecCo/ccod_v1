@@ -37,6 +37,23 @@ return new class extends Migration
                 'created_at' => now(),
             ],
         );
+
+        // Super Admin receives every managed permission by default.
+        // Persist the invitation permission on the role as well, so it is
+        // visible as enabled in the Roles & Permissions interface.
+        $permissionId = DB::table('permissions')
+            ->where('slug', 'users.invitations.create')
+            ->value('id');
+
+        DB::table('roles')
+            ->where('slug', 'super_admin')
+            ->pluck('id')
+            ->each(function ($roleId) use ($permissionId): void {
+                DB::table('permission_role')->insertOrIgnore([
+                    'role_id' => $roleId,
+                    'permission_id' => $permissionId,
+                ]);
+            });
     }
 
     public function down(): void
