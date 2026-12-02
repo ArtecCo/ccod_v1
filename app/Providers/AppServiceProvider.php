@@ -204,12 +204,35 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            // Routine URL-check telemetry is not a meaningful model audit event.
-            // Availability and SSL state changes remain auditable.
+            // Eloquent writes performed by Artisan commands and queue workers are
+            // background processing, not user-initiated model actions. Explicit
+            // audit events (authentication, maintenance, notifications, etc.) are
+            // logged separately through AuditLogger and remain unaffected.
+            if (app()->runningInConsole()) {
+                return;
+            }
+
+            // Routine URL-monitor telemetry is not a meaningful model audit event.
+            // Include updated_at because Eloquent touches it on every poll. Changes
+            // to URL configuration or other user-managed fields remain auditable.
             if (
                 $model instanceof SubscriptionWebUrl
                 && str_contains($eventName, '.updated:')
-                && array_diff(array_keys($model->getChanges()), ['last_checked_at', 'response_time_ms']) === []
+                && array_diff(array_keys($model->getChanges()), [
+                    'is_live',
+                    'http_status',
+                    'response_time_ms',
+                    'last_checked_at',
+                    'last_check_error',
+                    'ssl_status',
+                    'ssl_provider',
+                    'ssl_subject',
+                    'ssl_issuer',
+                    'ssl_valid_from',
+                    'ssl_expires_at',
+                    'ssl_days_remaining',
+                    'updated_at',
+                ]) === []
             ) {
                 return;
             }
