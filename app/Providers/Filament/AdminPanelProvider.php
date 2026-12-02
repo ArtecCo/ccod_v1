@@ -3,6 +3,8 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\ClientNotifications;
+use App\Filament\Auth\Login as MfaLogin;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use App\Filament\GlobalSearch\NavigationOnlyGlobalSearchProvider;
 use App\Filament\Resources\AccessRequests\AccessRequestResource;
 use App\Filament\Resources\AzureSubscriptions\AzureSubscriptionResource;
