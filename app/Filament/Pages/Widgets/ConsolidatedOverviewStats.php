@@ -32,7 +32,7 @@ class ConsolidatedOverviewStats extends BaseWidget
         abort_unless($user instanceof User, 403);
 
         $authorization = app(AccessAuthorizationService::class);
-        $subscriptions = $authorization->accessibleSubscriptionQuery($user)->get();
+        $subscriptions = $authorization->accessibleSubscriptionQuery($user)->with('businessUnits:id,name')->get();
         $idsFor = fn (string $permission): array => $subscriptions
             ->filter(fn (AzureSubscription $subscription): bool => $authorization->hasPermission($user, $permission, $subscription))
             ->pluck('subscription_id')->values()->all();
@@ -49,10 +49,11 @@ class ConsolidatedOverviewStats extends BaseWidget
         $latestScores = AzureSecurityScore::query()
             ->whereIn('subscription_id', $securityIds)
             ->whereIn('id', function ($query) use ($securityIds): void {
-                $query->selectRaw('MAX(id)')
-                    ->from('azure_security_scores')
-                    ->whereIn('subscription_id', $securityIds)
-                    ->groupBy('subscription_id');
+                $query->selectRaw('MAX(scores.id)')
+                    ->from('azure_security_scores as scores')
+                    ->whereIn('scores.subscription_id', $securityIds)
+                    ->whereRaw('scores.captured_at = (SELECT MAX(latest.captured_at) FROM azure_security_scores AS latest WHERE latest.subscription_id = scores.subscription_id)')
+                    ->groupBy('scores.subscription_id');
             })
             ->get(['subscription_id', 'percentage_score']);
         $averageScore = $latestScores->isNotEmpty()
@@ -90,8 +91,18 @@ class ConsolidatedOverviewStats extends BaseWidget
             ->where(fn (Builder $query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
             ->get(['subscription_id', 'amount', 'currency']);
 
-        $actualCurrencies = $actualRows->pluck('currency')->filter()->map(fn ($value) => strtoupper((string) $value))->unique()->values();
-        $budgetCurrencies = $budgetRows->pluck('currency')->filter()->map(fn ($value) => strtoupper((string) $value))->unique()->values();
+        $actualBySubscription = $actualRows->keyBy('subscription_id');
+        $eligibleBudgetRows = $budgetRows->filter(function (AzureBudget $budget) use ($actualBySubscription): bool {
+            $actual = $actualBySubscription->get($budget->subscription_id);
+            return $actual !== null
+                && filled($actual->currency)
+                && filled($budget->currency)
+                && strtoupper((string) $actual->currency) === strtoupper((string) $budget->currency);
+        })->values();
+        $eligibleActualIds = $eligibleBudgetRows->pluck('subscription_id')->unique()->values();
+        $eligibleActualRows = $actualRows->whereIn('subscription_id', $eligibleActualIds);
+        $actualCurrencies = $eligibleActualRows->pluck('currency')->filter()->map(fn ($value) => strtoupper((string) $value))->unique()->values();
+        $budgetCurrencies = $eligibleBudgetRows->pluck('currency')->filter()->map(fn ($value) => strtoupper((string) $value))->unique()->values();
         $formatByCurrency = function ($rows, string $amountField): string {
             return $rows->filter(fn ($row) => filled($row->currency))
                 ->groupBy(fn ($row) => strtoupper((string) $row->currency))
@@ -103,20 +114,27 @@ class ConsolidatedOverviewStats extends BaseWidget
 
         $utilization = '—';
         $utilizationDescription = 'Comparable monthly budget and actual data unavailable';
-        if ($actualCurrencies->count() === 1 && $budgetCurrencies->count() === 1
-            && $actualCurrencies->first() === $budgetCurrencies->first()) {
-            $currency = $actualCurrencies->first();
-            $actual = (float) $actualRows->filter(fn ($row) => strtoupper((string) $row->currency) === $currency)->sum(fn ($row) => (float) $row->amount);
-            $budget = (float) $budgetRows->filter(fn ($row) => strtoupper((string) $row->currency) === $currency)->sum(fn ($row) => (float) $row->amount);
-            if ($budget > 0) {
-                $utilization = number_format(($actual / $budget) * 100, 1) . '%';
-                $utilizationDescription = $currency . ' · weighted across applicable budgets';
+        if ($eligibleBudgetRows->isNotEmpty()) {
+            $utilizationByCurrency = $eligibleBudgetRows
+                ->groupBy(fn (AzureBudget $budget): string => strtoupper((string) $budget->currency))
+                ->map(function ($currencyBudgets, string $currency) use ($eligibleActualRows): ?string {
+                    $subscriptionIds = $currencyBudgets->pluck('subscription_id')->unique();
+                    $actual = (float) $eligibleActualRows
+                        ->whereIn('subscription_id', $subscriptionIds)
+                        ->filter(fn ($row) => strtoupper((string) $row->currency) === $currency)
+                        ->sum(fn ($row) => (float) $row->amount);
+                    $budget = (float) $currencyBudgets->sum(fn (AzureBudget $row) => (float) $row->amount);
+                    return $budget > 0 ? $currency . ' ' . number_format(($actual / $budget) * 100, 1) . '%' : null;
+                })->filter()->values();
+            if ($utilizationByCurrency->isNotEmpty()) {
+                $utilization = $utilizationByCurrency->implode(' · ');
+                $utilizationDescription = 'Weighted by currency across subscriptions with matching actuals and budgets';
             }
-        } elseif ($actualCurrencies->count() > 1 || $budgetCurrencies->count() > 1) {
-            $utilizationDescription = 'Mixed currencies — not combined';
+        } elseif ($budgetRows->isNotEmpty() && $actualRows->isNotEmpty()) {
+            $utilizationDescription = 'No matching budget and actual currencies';
         }
 
-        $budgetRiskCount = $this->budgetRiskSubscriptionCount($costIds, $monthStart);
+        $budgetRiskCount = $costIds === [] ? null : $this->budgetRiskSubscriptionCount($costIds, $monthStart);
 
         return [
             Stat::make('Total Business Units', number_format($businessUnitIds->count()))
@@ -128,23 +146,23 @@ class ConsolidatedOverviewStats extends BaseWidget
             Stat::make('Average Security Score', $averageScore === null ? '—' : number_format($averageScore, 2) . '%')
                 ->description('Latest score per subscription with security access')
                 ->icon('heroicon-o-shield-check')->color($averageScore !== null && $averageScore < 80 ? 'danger' : 'success'),
-            Stat::make('Subscriptions Below 80%', number_format($below80))
-                ->description('Based on each subscription’s latest score')->icon('heroicon-o-exclamation-triangle')
-                ->color($below80 > 0 ? 'danger' : 'success'),
-            Stat::make('Critical & High Recommendations', number_format($critical + $high))
-                ->description('Critical: ' . number_format($critical) . ' · High: ' . number_format($high))
-                ->icon('heroicon-o-shield-exclamation')->color(($critical + $high) > 0 ? 'danger' : 'success'),
-            Stat::make('Total URLs', number_format($totalUrls))
-                ->description('Registered URLs with URL access')->icon('heroicon-o-globe-alt')->color('primary'),
-            Stat::make('URLs Down', number_format($downUrls))
-                ->description('Active URLs currently reporting down')->icon('heroicon-o-x-circle')->color($downUrls > 0 ? 'danger' : 'success'),
+            Stat::make('Subscriptions Below 80%', $securityIds === [] ? '—' : number_format($below80))
+                ->description($securityIds === [] ? 'No security access' : 'Based on each subscription’s latest score')->icon('heroicon-o-exclamation-triangle')
+                ->color($securityIds === [] ? 'gray' : ($below80 > 0 ? 'danger' : 'success')),
+            Stat::make('Critical & High Recommendations', $securityIds === [] ? '—' : number_format($critical + $high))
+                ->description($securityIds === [] ? 'No security access' : 'Critical: ' . number_format($critical) . ' · High: ' . number_format($high))
+                ->icon('heroicon-o-shield-exclamation')->color($securityIds === [] ? 'gray' : (($critical + $high) > 0 ? 'danger' : 'success')),
+            Stat::make('Total URLs', $urlIds === [] ? '—' : number_format($totalUrls))
+                ->description($urlIds === [] ? 'No URL access' : 'Registered URLs with URL access')->icon('heroicon-o-globe-alt')->color('primary'),
+            Stat::make('URLs Down', $urlIds === [] ? '—' : number_format($downUrls))
+                ->description($urlIds === [] ? 'No URL access' : 'Active URLs currently reporting down')->icon('heroicon-o-x-circle')->color($urlIds === [] ? 'gray' : ($downUrls > 0 ? 'danger' : 'success')),
             Stat::make('MTD Cost', $mtdCost)
                 ->description('Current month actual cost · grouped by currency')->icon('heroicon-o-banknotes')->color('primary'),
             Stat::make('Budget Utilization', $utilization)
                 ->description($utilizationDescription)->icon('heroicon-o-wallet')->color('primary'),
-            Stat::make('Likely to Cross Budget', number_format($budgetRiskCount))
-                ->description('Projected month-end cost exceeds an active monthly budget')
-                ->icon('heroicon-o-chart-bar-square')->color($budgetRiskCount > 0 ? 'danger' : 'success'),
+            Stat::make('Likely to Cross Budget', $budgetRiskCount === null ? '—' : number_format($budgetRiskCount))
+                ->description($budgetRiskCount === null ? 'No cost access' : 'Projected month-end cost exceeds an active monthly budget')
+                ->icon('heroicon-o-chart-bar-square')->color($budgetRiskCount === null ? 'gray' : ($budgetRiskCount > 0 ? 'danger' : 'success')),
         ];
     }
 
