@@ -4,16 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Developer;
 use App\Models\User;
-use Illuminate\Cache\Lock;
-use Illuminate\Cache\Repository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
-use PragmaRX\Google2FAQRCode\Google2FA;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 
 class PasswordManagementController
 {
@@ -26,7 +23,7 @@ class PasswordManagementController
         };
     }
 
-    private function verifyTotp(User|Developer $account, string $code, string $panel): bool
+    private function verifyTotp(User|Developer $account, string $code): bool
     {
         $secret = $account->getAppAuthenticationSecret();
 
@@ -34,44 +31,13 @@ class PasswordManagementController
             return false;
         }
 
-        $key = 'password-management.totp.'.hash('sha256', $panel.':'.$account->getAuthIdentifier());
-        $cache = Cache::store();
-        $google2fa = app(Google2FA::class);
-
-        $verify = function (?Lock $lock = null) use ($cache, $key, $google2fa, $secret, $code): bool {
-            $lastAccepted = $cache->get($key);
-            if (is_string($lastAccepted) && ctype_digit($lastAccepted)) {
-                $lastAccepted = (int) $lastAccepted;
-            }
-            if (($lastAccepted !== null) && ! is_int($lastAccepted)) {
-                return false;
-            }
-
-            $lastAccepted ??= $google2fa->getTimestamp() - 9;
-            $timestamp = $google2fa->verifyKeyNewer($secret, $code, $lastAccepted, 8);
-
-            if ($timestamp === false || (($lock !== null) && ! $lock->isOwnedByCurrentProcess())) {
-                return false;
-            }
-
-            $current = $cache->get($key);
-            if (is_string($current) && ctype_digit($current)) {
-                $current = (int) $current;
-            }
-            if (($current !== null) && (! is_int($current) || $timestamp <= $current)) {
-                return false;
-            }
-
-            $cache->forever($key, $timestamp);
-
-            return true;
-        };
-
-        if (method_exists($cache, 'lock')) {
-            return $cache->lock($key.'.lock', 10)->block(3, fn (): bool => $verify());
-        }
-
-        return $verify();
+        // Use Filament's own verifier so password-management attempts share
+        // the same code-window and replay-protection cache as login MFA.
+        return app(AppAuthentication::class)->verifyCode(
+            $code,
+            $secret,
+            shouldPreventCodeReuse: true,
+        );
     }
 
     public function forgot(string $panel)
@@ -101,7 +67,7 @@ class PasswordManagementController
         $account = $this->account($panel, $validated['email']);
         $valid = $account
             && $account->is_active
-            && $this->verifyTotp($account, $validated['code'], $panel);
+            && $this->verifyTotp($account, $validated['code']);
 
         if (! $valid) {
             return back()->withErrors([
@@ -146,7 +112,7 @@ class PasswordManagementController
         ]);
 
         $valid = Hash::check($validated['current_password'], $account->getAuthPassword())
-            && $this->verifyTotp($account, $validated['code'], $panel);
+            && $this->verifyTotp($account, $validated['code']);
 
         if (! $valid) {
             return back()->withErrors([
