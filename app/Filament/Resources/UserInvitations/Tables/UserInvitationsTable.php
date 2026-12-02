@@ -2,8 +2,11 @@
 
 namespace App\Filament\Resources\UserInvitations\Tables;
 
+use App\Models\Developer;
+use App\Models\User;
 use App\Models\UserInvitation;
 use App\Services\AuditLogger;
+use Filament\Facades\Filament;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -49,22 +52,28 @@ class UserInvitationsTable
                     ->modalDescription('The registration link will stop working immediately.')
                     ->visible(fn (UserInvitation $record): bool => $record->isPending())
                     ->action(function (UserInvitation $record): void {
+                        $guard = Filament::getCurrentPanel()?->getAuthGuard() ?? 'web';
+                        $actor = auth()->guard($guard)->user();
+
                         $record->forceFill([
                             'revoked_at' => now(),
-                            'revoked_by_user_id' => auth()->guard('web')->id(),
+                            'revoked_by_user_id' => $actor instanceof User ? $actor->getAuthIdentifier() : null,
+                            'revoked_by_developer_id' => $actor instanceof Developer ? $actor->getAuthIdentifier() : null,
                         ])->save();
 
                         app(AuditLogger::class)->log(
                             event: 'Invitation Revoked',
                             description: 'A user invitation was revoked.',
                             subject: $record,
-                            properties: ['invited_email' => $record->email],
+                            properties: [
+                                'invited_email' => $record->email,
+                                'revoked_by_type' => $actor instanceof Developer ? 'developer' : 'user',
+                            ],
                             logName: 'Access',
                             tags: ['invitation', 'revoked'],
                         );
 
                         session()->forget('user_invitation_links.'.$record->getKey());
-
                         Notification::make()->title('Invitation revoked')->success()->send();
                     }),
             ])
