@@ -9,6 +9,7 @@ return [
         StylingSettings::class,
         MaintenanceSettings::class,
         TabAccessSettings::class,
+        MfaSettings::class,
     ],
 
     'setting_class_path' => app_path('Settings'),
