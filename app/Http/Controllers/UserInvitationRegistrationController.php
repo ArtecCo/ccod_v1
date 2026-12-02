@@ -20,7 +20,7 @@ class UserInvitationRegistrationController
         $invitation = $this->findInvitation($token);
 
         if ($invitation === null) {
-            return view('auth.invitation-unavailable');
+            return response()->view('auth.invitation-unavailable', [], 200)->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer')->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
         }
 
         if ($invitation->expires_at->isPast()) {
@@ -33,13 +33,13 @@ class UserInvitationRegistrationController
             return view('auth.invitation-unavailable');
         }
 
-        return view('auth.invitation-register', [
+        return response()->view('auth.invitation-register', [
             'invitation' => $invitation,
             'token' => $token,
         ]);
     }
 
-    public function store(Request $request, string $token): View|RedirectResponse
+    public function store(Request $request, string $token): View
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -132,7 +132,7 @@ class UserInvitationRegistrationController
             report($exception);
         }
 
-        return view('auth.invitation-complete', ['user' => $user]);
+        return response()->view('auth.invitation-complete', ['user' => $user])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer')->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
     private function findInvitation(string $token): ?UserInvitation
