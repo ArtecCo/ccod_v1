@@ -48,6 +48,10 @@ class DocumentationForm
                         ->label('Content')
                         ->required()
                         ->columnSpanFull()
+                        // Let the editor grow with its content so the page scrolls
+                        // naturally instead of trapping typing inside a fixed area.
+                        ->minHeight('24rem')
+                        ->stickyToolbar()
                         ->toolbarButtons([
                             ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
                             ['h2', 'h3'],
