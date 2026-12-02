@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\DatabaseTablePage;
+use App\Filament\GlobalSearch\NavigationOnlyGlobalSearchProvider;
 use App\Filament\Pages\LogsControl;
 use App\Filament\Pages\MaintenanceMode;
 use App\Filament\Pages\PillColors;
@@ -56,6 +57,7 @@ class DeveloperPanelProvider extends PanelProvider
             ->authGuard('developers')
             ->login()
             ->topbar(false)
+            ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
             ->brandLogo(fn (): ?string => FilamentStyling::logoLight())
             ->darkModeBrandLogo(fn (): ?string => FilamentStyling::logoDark())
@@ -246,6 +248,11 @@ html { font-size: 13px !important; }
     }
 }
                         </style>')
+                );
+
+                FilamentView::registerRenderHook(
+                    'panels::body.end',
+                    fn (): string => view('filament.partials.navigation-search-behavior')->render(),
                 );
 
                 FilamentView::registerRenderHook(
