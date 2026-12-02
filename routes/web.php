@@ -9,11 +9,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'show'])
     ->where('token', '[A-Za-z0-9_-]+')
-    ->middleware('throttle:10,1')
+    ->middleware([SetUpPanel::class . ':admin', 'throttle:10,1'])
     ->name('invitations.register.show');
 Route::post('/invitations/register/{token}', [UserInvitationRegistrationController::class, 'store'])
     ->where('token', '[A-Za-z0-9_-]+')
-    ->middleware('throttle:5,1')
+    ->middleware([SetUpPanel::class . ':admin', 'throttle:5,1'])
     ->name('invitations.register.store');
 
 Route::middleware('auth:developers')->get('/developer/reports/{report}/download/{file}', [ReportExportDownloadController::class, 'download'])->name('developer.reports.download');
