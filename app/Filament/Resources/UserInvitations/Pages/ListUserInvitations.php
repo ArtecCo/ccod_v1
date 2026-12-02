@@ -23,7 +23,7 @@ class ListUserInvitations extends ListRecords
                 ->label('Create invitation')
                 ->modalHeading('Create user invitation')
                 ->modalDescription('Enter the employee email address. The registration link will be valid for 24 hours and can only be used once.')
-                ->modalWidth('md')
+                ->modalWidth('3xl')
                 ->modalSubmitActionLabel('Create invitation')
                 ->createAnother(false)
                 ->mutateDataUsing(function (array $data) use (&$plainToken): array {
