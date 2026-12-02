@@ -39,6 +39,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\MenuItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -63,7 +64,9 @@ class DeveloperPanelProvider extends PanelProvider
             ->authGuard('developers')
             ->login(MfaLogin::class)
             ->multiFactorAuthentication([BoschAppAuthentication::make()->brandName('CCOD - Dev Panel')->recoverable()], isRequired: true)
-            ->topbar(false)\n            ->userMenuItems([\n                MenuItem::make()->label('Account')->icon('heroicon-o-user-circle')->url(fn (): string => DeveloperProfile::getUrl()),
+            ->topbar(false)
+            ->userMenuItems([
+                MenuItem::make()->label('Account')->icon('heroicon-o-user-circle')->url(fn (): string => DeveloperProfile::getUrl()),
                 MenuItem::make()->label('Change password')->icon('heroicon-o-key')->url(fn (): string => route('password-management.change.developer')),\n            ])
             ->globalSearch(NavigationOnlyGlobalSearchProvider::class)
             ->brandName(fn (): string => FilamentStyling::brandName())
