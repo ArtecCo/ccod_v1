@@ -45,6 +45,9 @@ class LogSettings
         'Notifications' => [
             self::NOTIFICATIONS => 'Client portal notifications',
         ],
+        'Invitations' => [
+            self::INVITATIONS => 'User invitations',
+        ],
         'Maintenance' => [
             self::UPDATES_AVAILABLE => 'Updates available',
             self::UPDATE_SUCCEEDED => 'Application update succeeded',
@@ -73,6 +76,7 @@ class LogSettings
         self::PACKAGES_UPDATED,
         self::PACKAGES_UPDATE_FAILED,
         self::MAINTENANCE_MODE,
+        self::INVITATIONS,
     ];
 
     public function enabled(string $key): bool
