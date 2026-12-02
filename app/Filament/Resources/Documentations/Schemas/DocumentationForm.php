@@ -54,6 +54,10 @@ class DocumentationForm
                         ->extraAttributes(['class' => 'documentation-rich-editor'])
                         ->preventFileAttachmentPathTampering()
                         ->imageFloat()
+                        ->fontSize()
+                        ->fontSizeOptions(min: 12, max: 36, step: 2, default: 17)
+                        ->previewStylesheets([asset('css/documentation-preview.css')])
+                        ->previewWrapperClass('ccod-documentation-preview')
                         ->columnSpanFull()
                         // Let the editor grow with its content so the page scrolls
                         // naturally instead of trapping typing inside a fixed area.
@@ -61,7 +65,7 @@ class DocumentationForm
                         ->stickyToolbar()
                         ->toolbarButtons([
                             ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
-                            ['h2', 'h3'],
+                            ['h2', 'h3', 'fontSize'],
                             ['alignStart', 'alignCenter', 'alignEnd'],
                             ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
                             ['table', 'attachFiles'],
