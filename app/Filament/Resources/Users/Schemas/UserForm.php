@@ -19,8 +19,8 @@ class UserForm
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
-                    TextInput::make('name')->label('Full name')->placeholder('Enter the user name')->required()->maxLength(255),
-                    TextInput::make('email')->email()->required()->unique(ignoreRecord: true)->placeholder('name@example.com'),
+                    TextInput::make('name')->label('Full name')->disabled()->dehydrated(false),
+                    TextInput::make('email')->email()->disabled()->dehydrated(false),
                     Toggle::make('is_active')->label('Active account')->default(true)->inline(false)->helperText('Inactive users cannot sign in to the admin panel.'),
                     Select::make('userGroups')
                         ->relationship('userGroups', 'name')
