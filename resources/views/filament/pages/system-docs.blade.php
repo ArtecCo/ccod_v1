@@ -12,19 +12,18 @@
                             color="{{ $selectedModule?->id === $module->id ? 'primary' : 'gray' }}"
                             :outlined="$selectedModule?->id !== $module->id"
                             icon="heroicon-o-cube"
-                            :badge="$module->published_articles_count"
                             badge-color="gray"
                             class="w-full justify-start"
                             wire:click="selectModule({{ $module->id }})"
                         >
                             {{ $module->name }}
+                            <x-slot name="badge">{{ $module->published_articles_count }}</x-slot>
                         </x-filament::button>
                     @empty
-                        <x-filament::empty-state
-                            icon="heroicon-o-book-open"
-                            heading="No modules published"
-                            description="Published documentation modules will appear here."
-                        />
+                        <x-filament::empty-state icon="heroicon-o-book-open">
+                            <x-slot name="heading">No modules published</x-slot>
+                            <x-slot name="description">Published documentation modules will appear here.</x-slot>
+                        </x-filament::empty-state>
                     @endforelse
                 </div>
             </x-filament::section>
@@ -76,7 +75,7 @@
                     @if ($articles->isNotEmpty())
                         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                             @foreach ($articles as $article)
-                                <x-filament::section compact>
+                                <x-filament::section>
                                     <div class="flex items-center justify-between gap-3">
                                         <div class="min-w-0">
                                             <div class="font-medium text-gray-950 dark:text-white">
@@ -100,11 +99,10 @@
                             @endforeach
                         </div>
                     @else
-                        <x-filament::empty-state
-                            icon="heroicon-o-document-text"
-                            heading="No articles in this module"
-                            description="Published articles will appear here when they are available."
-                        />
+                        <x-filament::empty-state icon="heroicon-o-document-text">
+                            <x-slot name="heading">No articles in this module</x-slot>
+                            <x-slot name="description">Published articles will appear here when they are available.</x-slot>
+                        </x-filament::empty-state>
                     @endif
                 </x-filament::section>
             @endif
