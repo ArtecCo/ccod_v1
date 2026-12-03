@@ -47,24 +47,26 @@
         </div>
 
         @if ($articles->isNotEmpty())
-            <div class="divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+            <div class="flex flex-col gap-3">
                 @foreach ($articles as $article)
-                    <div class="flex flex-wrap items-center justify-between gap-3 py-4">
-                        <div class="flex min-w-0 items-start gap-3">
-                            <x-filament::icon icon="heroicon-o-document-text" class="mt-1 h-5 w-5 shrink-0 text-gray-400" />
-                            <div class="min-w-0">
-                                <div class="font-medium text-gray-950 dark:text-white">
-                                    {{ $article->title }}
-                                </div>
-                                <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                    Updated {{ $article->updated_at?->format('d M Y') }}
+                    <x-filament::section>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex min-w-0 items-start gap-3">
+                                <x-filament::icon icon="heroicon-o-document-text" class="mt-1 h-5 w-5 shrink-0 text-gray-400" />
+                                <div class="min-w-0">
+                                    <div class="font-medium text-gray-950 dark:text-white">
+                                        {{ $article->title }}
+                                    </div>
+                                    <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                        Updated {{ $article->updated_at?->format('d M Y') }}
+                                    </div>
                                 </div>
                             </div>
+                            <x-filament::button color="gray" size="sm" outlined icon="heroicon-o-arrow-right" wire:click="selectArticle({{ $article->id }})">
+                                Read article
+                            </x-filament::button>
                         </div>
-                        <x-filament::button color="gray" size="sm" outlined icon="heroicon-o-arrow-right" wire:click="selectArticle({{ $article->id }})">
-                            Read article
-                        </x-filament::button>
-                    </div>
+                    </x-filament::section>
                 @endforeach
             </div>
         @else
