@@ -82,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
                 Action::make('legal')
                     ->label('Legal')
                     ->icon(Heroicon::OutlinedScale)
-                    ->url(fn (): string => \\App\\Filament\\Pages\\Legal\\Legal::getUrl(panel: 'admin'))
+                    ->url(fn (): string => \App\Filament\Pages\Legal\Legal::getUrl(panel: 'admin'))
                     ->visible(fn (): bool => $panel->getId() === 'admin' && auth()->guard('web')->check())
                     ->sort(95),
             ]);
