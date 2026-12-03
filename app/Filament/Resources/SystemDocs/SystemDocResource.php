@@ -45,6 +45,10 @@ class SystemDocResource extends Resource
                 TextInput::make('slug')->required()->unique(ignoreRecord: true)->maxLength(255),
                 TextInput::make('sort_order')->numeric()->integer()->default(0)->required(),
                 Toggle::make('is_published')->label('Published')->default(false),
+                Toggle::make('is_restricted')
+                    ->label('Restricted documentation')
+                    ->helperText('Only developers, Super Admins, and users whose role has the restricted documentation permission can view this article.')
+                    ->default(false),
             ])->columns(2),
             Section::make('Article content')->schema([
                 AdvancedRichEditor::make('content')->label('Content')->required()
@@ -78,11 +82,13 @@ class SystemDocResource extends Resource
             TextColumn::make('title')->searchable()->sortable(),
             TextColumn::make('module.name')->label('Module')->sortable(),
             IconColumn::make('is_published')->boolean()->label('Published'),
+            IconColumn::make('is_restricted')->boolean()->label('Restricted'),
             TextColumn::make('author.name')->label('Author'),
             TextColumn::make('updated_at')->dateTime()->sortable(),
         ])->filters([
             SelectFilter::make('module')->relationship('module', 'name'),
             TernaryFilter::make('is_published')->label('Publication status'),
+            TernaryFilter::make('is_restricted')->label('Restricted documentation'),
         ])->reorderable('sort_order');
     }
 
