@@ -3,6 +3,8 @@
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <x-filament::button
                 color="gray"
+                size="sm"
+                outlined
                 icon="heroicon-o-arrow-left"
                 wire:click="backToArticles"
             >
@@ -21,15 +23,23 @@
             </x-filament::button>
         </div>
 
-        <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
-            <x-filament::icon icon="heroicon-o-folder" class="h-4 w-4" />
-            <span>{{ $selectedModule->name }}</span>
-            <span aria-hidden="true">·</span>
+        <div class="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900">
+            <div class="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-gray-600 dark:text-gray-300">
+                <x-filament::icon icon="heroicon-o-folder" class="h-4 w-4 text-gray-400" />
+                <span class="font-medium">{{ $selectedModule->name }}</span>
+            </div>
+
             @if ($selectedArticle->author?->name)
-                <span>Updated by {{ $selectedArticle->author->name }}</span>
-                <span aria-hidden="true">·</span>
+                <div class="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-gray-600 dark:text-gray-300">
+                    <x-filament::icon icon="heroicon-o-user" class="h-4 w-4 text-gray-400" />
+                    <span>Updated by {{ $selectedArticle->author->name }}</span>
+                </div>
             @endif
-            <span>{{ $selectedArticle->updated_at?->format('d M Y') }}</span>
+
+            <div class="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-gray-600 dark:text-gray-300">
+                <x-filament::icon icon="heroicon-o-calendar" class="h-4 w-4 text-gray-400" />
+                <span>{{ $selectedArticle->updated_at?->format('d M Y') }}</span>
+            </div>
         </div>
 
         <x-filament::section>
