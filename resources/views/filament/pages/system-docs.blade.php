@@ -47,14 +47,22 @@
                 <div class="flex flex-wrap items-center gap-3">
                     <x-filament::icon icon="heroicon-o-folder-open" class="h-5 w-5 text-gray-500 dark:text-gray-400" />
                     <span>{{ $selectedModule->name }}</span>
-                    <x-filament::badge color="gray">
-                        {{ $articles->count() }} {{ \Illuminate\Support\Str::plural('article', $articles->count()) }}
-                    </x-filament::badge>
                 </div>
             </x-slot>
             <x-slot name="description">
                 {{ filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.' }}
             </x-slot>
+
+            <div class="mt-4 max-w-xl">
+                <x-filament::input.wrapper>
+                    <x-filament::input
+                        type="search"
+                        wire:model.live.debounce.300ms="search"
+                        placeholder="Search articles..."
+                        aria-label="Search articles"
+                    />
+                </x-filament::input.wrapper>
+            </div>
         </x-filament::section>
 
         @if ($articles->isNotEmpty())
@@ -90,8 +98,12 @@
             </div>
         @else
             <x-filament::empty-state icon="heroicon-o-document-text">
-                <x-slot name="heading">No articles in this module</x-slot>
-                <x-slot name="description">Published articles will appear here when available.</x-slot>
+                <x-slot name="heading">
+                    {{ filled($search) ? 'No matching articles' : 'No articles in this module' }}
+                </x-slot>
+                <x-slot name="description">
+                    {{ filled($search) ? 'Try a different search term.' : 'Published articles will appear here when available.' }}
+                </x-slot>
             </x-filament::empty-state>
         @endif
     @else
