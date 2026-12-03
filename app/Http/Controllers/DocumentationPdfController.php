@@ -1,18 +1,18 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Documentation;
-use App\\Models\\SystemDoc;
-use App\\Models\\User;
-use App\\Services\\AccessAuthorizationService;
-use App\\Support\\FilamentStyling;
-use Illuminate\\Support\\Facades\\Storage;
-use Illuminate\\Support\\Str;
-use Illuminate\\Support\\HtmlString;
-use Kisame76\\FilamentAdvancedRichEditor\\Pdf\\RichEditorPdf;
-use Kisame76\\FilamentAdvancedRichEditor\\RichEditor\\AdvancedRichContentRenderer;
-use Symfony\\Component\\HttpFoundation\\Response;
+use App\Models\Documentation;
+use App\Models\SystemDoc;
+use App\Models\User;
+use App\Services\AccessAuthorizationService;
+use App\Support\FilamentStyling;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Support\HtmlString;
+use Kisame76\FilamentAdvancedRichEditor\Pdf\RichEditorPdf;
+use Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer;
+use Symfony\Component\HttpFoundation\Response;
 
 class DocumentationPdfController extends Controller
 {
@@ -44,7 +44,7 @@ class DocumentationPdfController extends Controller
 
         if (blank($storedContent)) {
             $renderer = AdvancedRichContentRenderer::make(null);
-        } elseif (! preg_match('/<\\/?[a-z][^>]*>/i', (string) $storedContent)) {
+        } elseif (! preg_match('/<\/?[a-z][^>]*>/i', (string) $storedContent)) {
             $renderer = AdvancedRichContentRenderer::make(
                 Str::markdown((string) $storedContent, ['max_nesting_level' => 100]),
             );
@@ -76,8 +76,9 @@ class DocumentationPdfController extends Controller
         );
 
         $fontPath = public_path('fonts/instrument_sans/InstrumentSans-VariableFont_wdth,wght.ttf');
-        $fontCss = is_file($fontPath)
-            ? '@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; src: url("' . $fontPath . '") format("truetype"); }'
+        $fontContents = is_file($fontPath) ? file_get_contents($fontPath) : false;
+        $fontCss = is_string($fontContents)
+            ? '@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; src: url("data:font/ttf;base64,' . base64_encode($fontContents) . '") format("truetype"); }'
             : '';
 
         $stylesheet = $fontCss . '
