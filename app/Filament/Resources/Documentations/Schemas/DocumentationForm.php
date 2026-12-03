@@ -63,14 +63,9 @@ class DocumentationForm
                         // naturally instead of trapping typing inside a fixed area.
                         ->minHeight('24rem')
                         ->stickyToolbar()
-                        ->toolbarButtons([
-                            ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
-                            ['h2', 'h3', 'fontSize'],
-                            ['alignStart', 'alignCenter', 'alignEnd'],
-                            ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
-                            ['table', 'attachFiles'],
-                            ['undo', 'redo'],
-                        ])
+                        ->preset('full')
+                        ->callouts()
+                        ->taskList()
                         // Existing pages were stored as Markdown. Convert them for
                         // editing without changing the database until the page is saved.
                         ->formatStateUsing(function (?string $state): ?string {
