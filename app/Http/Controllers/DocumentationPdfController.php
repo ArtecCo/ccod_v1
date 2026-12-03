@@ -209,6 +209,9 @@ class DocumentationPdfController extends Controller
                 bottom: -10mm;
                 left: 0;
                 right: 0;
+            }
+            .ccod-pdf-footer {
+                margin: 0;
                 padding-top: 4pt;
                 border-top: 1px solid #d7dde5;
                 color: #64748b;
