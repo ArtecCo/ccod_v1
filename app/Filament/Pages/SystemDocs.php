@@ -81,14 +81,19 @@ class SystemDocs extends Page
             : null;
 
         return $schema->components([
-            TextEntry::make('title')
-                ->label('')
-                ->state(fn (): string => $article?->title ?? '')
-                ->size('3xl')
-                ->weight('bold')
-                ->extraAttributes([
-                    'class' => 'tracking-tight',
+            Section::make()
+                ->schema([
+                    TextEntry::make('title')
+                        ->label('')
+                        ->state(fn (): string => $article?->title ?? '')
+                        ->size('3xl')
+                        ->weight('bold')
+                        ->extraAttributes([
+                            'class' => 'tracking-tight',
+                        ])
+                        ->hidden(fn (): bool => $article === null),
                 ])
+                ->columnSpanFull()
                 ->hidden(fn (): bool => $article === null),
 
             Section::make('Article')
