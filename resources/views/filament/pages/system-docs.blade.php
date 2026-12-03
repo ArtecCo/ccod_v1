@@ -9,17 +9,20 @@
             </x-filament::button>
         </div>
 
-        <x-filament::section>
-            <x-slot name="heading">{{ $selectedArticle->title }}</x-slot>
-            <x-slot name="description">
+        <div class="mb-4">
+            <h2 class="text-lg font-semibold text-gray-950 dark:text-white">
+                {{ $selectedArticle->title }}
+            </h2>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 {{ $selectedModule->name }}
                 @if ($selectedArticle->author?->name)
                     · Updated by {{ $selectedArticle->author->name }}
                 @endif
                 · {{ $selectedArticle->updated_at?->format('d M Y') }}
-            </x-slot>
-            {{ $this->content }}
-        </x-filament::section>
+            </p>
+        </div>
+
+        {{ $this->content }}
     @elseif ($selectedModule)
         <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div class="flex items-start gap-3">
