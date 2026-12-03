@@ -4,6 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Models\SystemDoc;
 use App\Models\SystemDocModule;
+use App\Models\User;
+use App\Services\AccessAuthorizationService;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Pages\Page;
@@ -35,6 +37,26 @@ class SystemDocs extends Page
     public string $search = '';
     public bool $returnToAllDocs = false;
 
+    private function canViewRestrictedDocs(): bool
+    {
+        if (auth()->guard('developers')->user()?->is_active === true) {
+            return true;
+        }
+
+        $user = auth()->guard('web')->user();
+
+        return $user instanceof User
+            && $user->is_active
+            && app(AccessAuthorizationService::class)->hasPermission($user, 'documentation.restricted.view');
+    }
+
+    private function visibleArticlesQuery()
+    {
+        return SystemDoc::query()
+            ->where('is_published', true)
+            ->when(! $this->canViewRestrictedDocs(), fn ($query) => $query->where('is_restricted', false));
+    }
+
     public function mount(): void
     {
         if ($this->moduleSlug === 'all') {
@@ -44,7 +66,10 @@ class SystemDocs extends Page
         }
 
         $modules = SystemDocModule::query()
-            ->whereHas('articles', fn ($query) => $query->where('is_published', true));
+            ->whereHas('articles', function ($query): void {
+                $query->where('is_published', true)
+                    ->when(! $this->canViewRestrictedDocs(), fn ($articles) => $articles->where('is_restricted', false));
+            });
 
         $module = $this->moduleSlug
             ? (clone $modules)->where('slug', $this->moduleSlug)->first()
@@ -58,10 +83,9 @@ class SystemDocs extends Page
         $this->moduleSlug = $module->slug;
 
         if (filled($this->articleSlug)) {
-            $article = SystemDoc::query()
+            $article = $this->visibleArticlesQuery()
                 ->where('module_id', $module->id)
                 ->where('slug', $this->articleSlug)
-                ->where('is_published', true)
                 ->first();
 
             abort_unless($article, 404);
@@ -81,7 +105,10 @@ class SystemDocs extends Page
         ];
 
         $modules = SystemDocModule::query()
-            ->whereHas('articles', fn ($query) => $query->where('is_published', true))
+            ->whereHas('articles', function ($query): void {
+                $query->where('is_published', true)
+                    ->when(! $this->canViewRestrictedDocs(), fn ($articles) => $articles->where('is_restricted', false));
+            })
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()
@@ -96,10 +123,9 @@ class SystemDocs extends Page
     public function content(Schema $schema): Schema
     {
         $article = $this->selectedArticleId
-            ? SystemDoc::query()
+            ? $this->visibleArticlesQuery()
                 ->whereKey($this->selectedArticleId)
                 ->where('module_id', $this->selectedModuleId)
-                ->where('is_published', true)
                 ->first()
             : null;
 
@@ -120,9 +146,8 @@ class SystemDocs extends Page
     {
         $this->returnToAllDocs = $this->moduleSlug === 'all';
 
-        $article = SystemDoc::query()
+        $article = $this->visibleArticlesQuery()
             ->whereKey($articleId)
-            ->where('is_published', true)
             ->when($this->selectedModuleId !== null, fn ($query) => $query->where('module_id', $this->selectedModuleId))
             ->firstOrFail();
 
@@ -158,9 +183,8 @@ class SystemDocs extends Page
         $isAllDocs = $this->moduleSlug === 'all' && $this->selectedArticleId === null;
 
         $articlesQuery = $isAllDocs
-            ? SystemDoc::query()
+            ? $this->visibleArticlesQuery()
                 ->with(['module', 'author'])
-                ->where('is_published', true)
                 ->orderBy(SystemDocModule::query()
                     ->select('sort_order')
                     ->whereColumn('system_doc_modules.id', 'system_docs.module_id'))
@@ -170,7 +194,10 @@ class SystemDocs extends Page
                 ->orderBy('sort_order')
                 ->orderBy('title')
             : ($selectedModule
-                ? $selectedModule->articles()->with('author')->where('is_published', true)
+                ? $selectedModule->articles()
+                    ->with('author')
+                    ->where('is_published', true)
+                    ->when(! $this->canViewRestrictedDocs(), fn ($query) => $query->where('is_restricted', false))
                 : SystemDoc::query()->whereRaw('1 = 0'));
 
         $articles = $articlesQuery
@@ -178,10 +205,9 @@ class SystemDocs extends Page
             ->paginate(10);
 
         $selectedArticle = $this->selectedArticleId
-            ? SystemDoc::query()
+            ? $this->visibleArticlesQuery()
                 ->with(['module', 'author'])
                 ->whereKey($this->selectedArticleId)
-                ->where('is_published', true)
                 ->first()
             : null;
 
