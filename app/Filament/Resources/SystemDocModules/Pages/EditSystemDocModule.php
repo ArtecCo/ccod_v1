@@ -14,4 +14,9 @@ class EditSystemDocModule extends EditRecord
     {
         return [DeleteAction::make()->visible(fn (): bool => ! $this->record->articles()->exists())];
     }
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
+    }
 }
