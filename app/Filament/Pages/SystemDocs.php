@@ -23,6 +23,7 @@ class SystemDocs extends Page
 
     public ?int $selectedModuleId = null;
     public ?int $selectedArticleId = null;
+    public string $search = '';
 
     public function mount(): void
     {
@@ -57,13 +58,11 @@ class SystemDocs extends Page
     {
         return SystemDocModule::query()
             ->whereHas('articles', fn ($query) => $query->where('is_published', true))
-            ->withCount(['articles as published_articles_count' => fn ($query) => $query->where('is_published', true)])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()
             ->map(fn (SystemDocModule $module): NavigationItem => NavigationItem::make($module->name)
                 ->icon(Heroicon::OutlinedFolder)
-                ->badge((string) $module->published_articles_count)
                 ->url(static::getUrl(['module' => $module->id], panel: 'admin'))
                 ->isActiveWhen(fn (): bool => $this->selectedModuleId === $module->id))
             ->all();
@@ -117,6 +116,7 @@ class SystemDocs extends Page
         $articles = $selectedModule
             ? $selectedModule->articles()
                 ->where('is_published', true)
+                ->when(filled($this->search), fn ($query) => $query->where('title', 'like', '%' . trim($this->search) . '%'))
                 ->orderBy('sort_order')
                 ->orderBy('title')
                 ->get()
