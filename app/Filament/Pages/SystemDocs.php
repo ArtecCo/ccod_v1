@@ -7,6 +7,7 @@ use App\Models\SystemDocModule;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Pages\Page;
+use Livewire\Attributes\Url;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -21,6 +22,12 @@ class SystemDocs extends Page
 
     protected string $view = 'filament.pages.system-docs';
 
+    #[Url(as: 'module')]
+    public ?string $moduleSlug = null;
+
+    #[Url(as: 'article')]
+    public ?string $articleSlug = null;
+
     public ?int $selectedModuleId = null;
     public ?int $selectedArticleId = null;
     public string $search = '';
@@ -30,26 +37,27 @@ class SystemDocs extends Page
         $modules = SystemDocModule::query()
             ->whereHas('articles', fn ($query) => $query->where('is_published', true));
 
-        $module = null;
-        $requestedModuleId = request()->integer('module');
-
-        if ($requestedModuleId) {
-            $module = (clone $modules)->whereKey($requestedModuleId)->first();
-        }
+        $module = $this->moduleSlug
+            ? (clone $modules)->where('slug', $this->moduleSlug)->first()
+            : null;
 
         $module ??= (clone $modules)->orderBy('sort_order')->orderBy('name')->first();
-        $this->selectedModuleId = $module?->id;
 
-        $requestedArticleId = request()->integer('article');
+        abort_unless($module, 404);
 
-        if ($requestedArticleId && $module) {
+        $this->selectedModuleId = $module->id;
+        $this->moduleSlug = $module->slug;
+
+        if (filled($this->articleSlug)) {
             $article = SystemDoc::query()
-                ->whereKey($requestedArticleId)
                 ->where('module_id', $module->id)
+                ->where('slug', $this->articleSlug)
                 ->where('is_published', true)
                 ->first();
 
-            $this->selectedArticleId = $article?->id;
+            abort_unless($article, 404);
+
+            $this->selectedArticleId = $article->id;
         }
     }
 
@@ -63,7 +71,7 @@ class SystemDocs extends Page
             ->get()
             ->map(fn (SystemDocModule $module): NavigationItem => NavigationItem::make($module->name)
                 ->icon(Heroicon::OutlinedFolder)
-                ->url(static::getUrl(['module' => $module->id], panel: 'admin'))
+                ->url(static::getUrl(['module' => $module->slug], panel: 'admin'))
                 ->isActiveWhen(fn (): bool => $this->selectedModuleId === $module->id))
             ->all();
     }
@@ -100,11 +108,13 @@ class SystemDocs extends Page
             ->firstOrFail();
 
         $this->selectedArticleId = $article->id;
+        $this->articleSlug = $article->slug;
     }
 
     public function backToArticles(): void
     {
         $this->selectedArticleId = null;
+        $this->articleSlug = null;
     }
 
     protected function getViewData(): array
