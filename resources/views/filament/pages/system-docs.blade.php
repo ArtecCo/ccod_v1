@@ -19,13 +19,15 @@
             </p>
         </div>
 
-        <x-filament::section heading="Title">
-            <h1 style="font-size: 2rem; line-height: 1.2; font-weight: 700;">
-                {{ $selectedArticle->title }}
-            </h1>
-        </x-filament::section>
+        <x-filament::section>
+            <x-slot name="heading">
+                <h1 style="font-size: 2rem; line-height: 1.2; font-weight: 700;">
+                    {{ $selectedArticle->title }}
+                </h1>
+            </x-slot>
 
-        {{ $this->content }}
+            {{ $this->content }}
+        </x-filament::section>
     @elseif ($selectedModule)
         <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div class="flex items-start gap-3">
