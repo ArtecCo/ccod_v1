@@ -86,6 +86,7 @@ class DocumentationPdfController extends Controller
         }
 
         $stylesheet = $fontCss . '
+            @page { size: A4; margin: 22mm 18mm 17mm; }
             * { box-sizing: border-box; }
             html, body { margin: 0; padding: 0; }
             body {
@@ -241,14 +242,14 @@ class DocumentationPdfController extends Controller
         $brandHeader = '<header class="document-header">'
             . '<div class="brand-row">'
             . ($logoDataUri
-                ? '<img class="brand-logo" src="' . $logoDataUri . '" alt="' . e($brandName) . '">'
+                ? '<img class="brand-logo" style="display:block;width:150px;max-width:150px;max-height:38px;height:auto;" src="' . $logoDataUri . '" alt="' . e($brandName) . '">'
                 : '<div class="brand-name">' . e($brandName) . '</div>')
             . '</div>'
             . '<h1 class="document-title">' . e($documentation->title) . '</h1>'
             . $metadata
             . '</header>';
 
-        $documentHtml = $brandHeader . $renderer->toHtml();
+        $documentHtml = $brandHeader . '<main class="fi-arte-pdf">' . $renderer->toHtml() . '</main>';
 
         return RichEditorPdf::make($documentHtml)
             ->renderer(fn (AdvancedRichContentRenderer $pdfRenderer) => $pdfRenderer
