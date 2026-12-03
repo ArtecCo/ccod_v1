@@ -10,7 +10,7 @@ use Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer;
 
 class SystemDocs extends Page
 {
-    protected static ?string $slug = 'system-docs';
+    protected static ?string $slug = 'system-docs-library';
     protected static bool $shouldRegisterNavigation = false;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
     protected string $view = 'filament.pages.system-docs';
