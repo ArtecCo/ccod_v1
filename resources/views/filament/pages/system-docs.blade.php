@@ -10,9 +10,6 @@
         </div>
 
         <div class="mb-4">
-            <h1 class="text-3xl font-bold tracking-tight text-gray-950 dark:text-white">
-                {{ $selectedArticle->title }}
-            </h1>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 {{ $selectedModule->name }}
                 @if ($selectedArticle->author?->name)
