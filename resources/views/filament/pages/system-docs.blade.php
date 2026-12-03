@@ -18,9 +18,7 @@
                 @endif
                 · {{ $selectedArticle->updated_at?->format('d M Y') }}
             </x-slot>
-            <div class="prose max-w-none dark:prose-invert">
-                {!! $articleContent !!}
-            </div>
+            {{ $this->content }}
         </x-filament::section>
     @elseif ($selectedModule)
         <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
