@@ -7,12 +7,13 @@ use App\Models\SystemDoc;
 use App\Models\User;
 use App\Services\AccessAuthorizationService;
 use App\Support\FilamentStyling;
+use Barryvdh\DomPDF\Facade\Pdf;
+use DOMDocument;
+use DOMElement;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Support\HtmlString;
-use Kisame76\FilamentAdvancedRichEditor\Pdf\RichEditorPdf;
-use Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer;
-use Symfony\Component\HttpFoundation\Response;
 
 class DocumentationPdfController extends Controller
 {
@@ -40,21 +41,8 @@ class DocumentationPdfController extends Controller
 
     private function generate(Documentation|SystemDoc $documentation): Response
     {
-        $storedContent = $documentation->content;
-
-        if (blank($storedContent)) {
-            $renderer = AdvancedRichContentRenderer::make(null);
-        } elseif (! preg_match('/<\/?[a-z][^>]*>/i', (string) $storedContent)) {
-            $renderer = AdvancedRichContentRenderer::make(
-                Str::markdown((string) $storedContent, ['max_nesting_level' => 100]),
-            );
-        } else {
-            $renderer = AdvancedRichContentRenderer::make($storedContent);
-        }
-
-        $renderer
-            ->fileAttachmentsDisk('public')
-            ->fileAttachmentsVisibility('public');
+        $content = $this->renderContent($documentation->content);
+        $content = $this->resolveLocalImages($content);
 
         $styling = FilamentStyling::settings();
         $brandName = FilamentStyling::brandName();
@@ -62,202 +50,55 @@ class DocumentationPdfController extends Controller
         $accentColor = $primaryPalette[600] ?? $primaryPalette['600'] ?? '#d97706';
         $logoPath = $this->resolveBrandLogo($styling?->logo_light);
 
-        $footer = new HtmlString(
-            '<p class="ccod-pdf-footer">'
-            . '<span class="ccod-pdf-footer-brand">SX/EAL2-MM · ' . e($brandName) . ' · Documentation</span>'
-            . '<span class="ccod-pdf-page-number">Page {page}</span>'
-            . '</p>',
+        // Dompdf writes generated font metrics (.ufm) and cached font data.
+        // Keep those writable files out of vendor/, which should remain read-only.
+        $fontDirectory = storage_path('app/dompdf/fonts');
+        $tempDirectory = storage_path('app/dompdf/temp');
+
+        File::ensureDirectoryExists($fontDirectory);
+        File::ensureDirectoryExists($tempDirectory);
+
+        $pdf = Pdf::loadView('documentations.pdf', [
+            'documentation' => $documentation,
+            'content' => $content,
+            'brandName' => $brandName,
+            'logoPath' => $logoPath,
+            'accentColor' => $accentColor,
+        ])->setPaper('a4')->setOptions([
+            'defaultFont' => 'Instrument Sans',
+            'fontDir' => $fontDirectory,
+            'fontCache' => $fontDirectory,
+            'tempDir' => $tempDirectory,
+            'chroot' => [public_path(), storage_path('app/public')],
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => false,
+        ]);
+
+        $pdf->render();
+
+        $fontMetrics = $pdf->getFontMetrics();
+        $font = $fontMetrics->getFont('Instrument Sans', 'normal');
+        $canvas = $pdf->getCanvas();
+        $pageCount = $canvas->get_page_count();
+        $pageLabel = "Page {$pageCount} of {$pageCount}";
+        $pageLabelWidth = $fontMetrics->getTextWidth($pageLabel, $font, 8);
+        $rightMargin = 18 * 72 / 25.4;
+        $pageNumberX = $canvas->get_width() - $rightMargin - $pageLabelWidth;
+
+        $canvas->page_text(
+            $pageNumberX,
+            808,
+            'Page {PAGE_NUM} of {PAGE_COUNT}',
+            $font,
+            8,
+            [0.40, 0.44, 0.50],
         );
 
-        $fontPath = public_path('fonts/instrument_sans/InstrumentSans-VariableFont_wdth,wght.ttf');
-        $italicFontPath = public_path('fonts/instrument_sans/InstrumentSans-Italic-VariableFont_wdth,wght.ttf');
-
-        $fontCss = '';
-
-        if (is_file($fontPath)) {
-            $fontCss .= '@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; src: url("' . $fontPath . '") format("truetype"); }';
-        }
-
-        if (is_file($italicFontPath)) {
-            $fontCss .= '@font-face { font-family: "Instrument Sans"; font-style: italic; font-weight: 400 700; src: url("' . $italicFontPath . '") format("truetype"); }';
-        }
-
-        $stylesheet = $fontCss . '
-            * { box-sizing: border-box; }
-            html, body { margin: 0; padding: 0; }
-            body {
-                color: #202938;
-                font-family: "Instrument Sans", sans-serif;
-                font-size: 9pt;
-                line-height: 1.48;
-            }
-            .document-header {
-                margin-bottom: 8pt;
-                padding-bottom: 8pt;
-                border-bottom: 2px solid ' . $accentColor . ';
-            }
-            .brand-row {
-                margin-bottom: 15pt;
-                min-height: 34px;
-            }
-            .brand-logo {
-                display: block;
-                width: 180px;
-                max-width: 180px;
-                max-height: 50px;
-            }
-            .brand-name {
-                color: ' . $accentColor . ';
-                font-size: 13pt;
-                font-weight: bold;
-                letter-spacing: .4pt;
-            }
-            .document-title {
-                margin: 0 0 7pt;
-                color: #111827;
-                font-size: 20pt;
-                line-height: 1.2;
-                font-weight: bold;
-            }
-            .document-meta {
-                color: #64748b;
-                font-size: 8.5pt;
-            }
-            .fi-arte-pdf { overflow-wrap: break-word; }
-            .fi-arte-pdf h1,
-            .fi-arte-pdf h2,
-            .fi-arte-pdf h3,
-            .fi-arte-pdf h4,
-            .fi-arte-pdf h5,
-            .fi-arte-pdf h6 {
-                margin: 18pt 0 8pt;
-                color: #111827;
-                line-height: 1.25;
-                page-break-after: avoid;
-            }
-            .fi-arte-pdf h1 { font-size: 16pt; }
-            .fi-arte-pdf h2 { font-size: 13pt; }
-            .fi-arte-pdf h3 { font-size: 11pt; }
-            .fi-arte-pdf h4,
-            .fi-arte-pdf h5,
-            .fi-arte-pdf h6 { font-size: 9.5pt; }
-            .fi-arte-pdf p { margin: 0 0 8pt; }
-            .fi-arte-pdf ul,
-            .fi-arte-pdf ol { margin: 5pt 0 10pt; padding-left: 22pt; }
-            .fi-arte-pdf li { margin-bottom: 3pt; }
-            .fi-arte-pdf blockquote {
-                margin: 12pt 0;
-                padding: 3pt 0 3pt 12pt;
-                border-left: 3px solid #94a3b8;
-                color: #475569;
-            }
-            .fi-arte-pdf img { max-width: 100%; height: auto; }
-            .fi-arte-pdf figure {
-                margin: 12pt 0;
-                text-align: center;
-                page-break-inside: avoid;
-            }
-            .fi-arte-pdf figcaption {
-                margin-top: 5pt;
-                color: #64748b;
-                font-size: 8pt;
-                text-align: center;
-            }
-            .fi-arte-pdf table {
-                width: 100%;
-                margin: 12pt 0;
-                border-collapse: collapse;
-                page-break-inside: auto;
-            }
-            .fi-arte-pdf tr { page-break-inside: avoid; }
-            .fi-arte-pdf th,
-            .fi-arte-pdf td {
-                padding: 6pt;
-                border: 1px solid #cbd5e1;
-                vertical-align: top;
-            }
-            .fi-arte-pdf th {
-                background: #f1f5f9;
-                color: #1e293b;
-                font-weight: bold;
-            }
-            .fi-arte-pdf pre {
-                margin: 10pt 0;
-                padding: 9pt;
-                border: 1px solid #e2e8f0;
-                background: #f8fafc;
-                font-family: "DejaVu Sans Mono", monospace;
-                font-size: 8pt;
-                white-space: pre-wrap;
-                word-wrap: break-word;
-                page-break-inside: avoid;
-            }
-            .fi-arte-pdf code {
-                font-family: "DejaVu Sans Mono", monospace;
-                font-size: 8.5pt;
-            }
-            .fi-arte-pdf a { color: ' . $accentColor . '; text-decoration: underline; }
-            .fi-arte-pdf hr {
-                margin: 14pt 0;
-                border: 0;
-                border-top: 1px solid #cbd5e1;
-            }
-            .fi-arte-pdf-footer {
-                position: fixed;
-                bottom: -10mm;
-                left: 0;
-                right: 0;
-            }
-            .ccod-pdf-footer {
-                margin: 0;
-                padding-top: 4pt;
-                border-top: 1px solid #d7dde5;
-                color: #64748b;
-                font-size: 7.5pt;
-                letter-spacing: .25pt;
-            }
-            .ccod-pdf-footer-brand {
-                color: ' . $accentColor . ';
-                font-weight: bold;
-                text-transform: uppercase;
-            }
-            .ccod-pdf-page-number { float: right; }
-        ';
-
-        $author = $documentation->author?->name;
-        $publishedAt = optional($documentation->created_at)->format('d M Y');
-        $updatedAt = $documentation->updated_at && $documentation->updated_at->ne($documentation->created_at)
-            ? $documentation->updated_at->format('d M Y')
-            : null;
-
-        $metadata = '<div class="ccod-pdf-meta">'
-            . ($author ? 'By ' . e($author) . ' · ' : '')
-            . 'Published ' . e((string) $publishedAt)
-            . ($updatedAt ? ' · Updated ' . e($updatedAt) : '')
-            . '</div>';
-
-        $brandHeader = '<header class="document-header">'
-            . '<div class="brand-row">'
-            . ($logoPath !== null
-                ? '<img class="brand-logo" src="' . e($logoPath) . '" alt="' . e($brandName) . '">'
-                : '<div class="brand-name">' . e($brandName) . '</div>')
-            . '</div>'
-            . '<h1 class="document-title">' . e($documentation->title) . '</h1>'
-            . $metadata
-            . '</header>';
-
-        $documentHtml = $brandHeader . $renderer->toHtml();
-
-        return RichEditorPdf::make($documentHtml)
-            ->renderer(fn (AdvancedRichContentRenderer $pdfRenderer) => $pdfRenderer
-                ->fileAttachmentsDisk('public')
-                ->fileAttachmentsVisibility('public'))
-            ->page('a4')
-            ->margins(5, 5, 17, 5)
-            ->title($documentation->title ?: 'Documentation')
-            ->footer($footer)
-            ->stylesheet($stylesheet)
-            ->download(Str::slug($documentation->title ?: 'documentation') . '.pdf');
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . Str::slug($documentation->title ?: 'documentation') . '.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     private function resolveBrandLogo(?string $logo): ?string
@@ -286,5 +127,118 @@ class DocumentationPdfController extends Controller
             : null;
     }
 
+    private function renderContent(?string $content): string
+    {
+        if (blank($content)) {
+            return '';
+        }
 
+        if (! preg_match('/<\/?[a-z][^>]*>/i', $content)) {
+            return Str::markdown($content, ['max_nesting_level' => 100]);
+        }
+
+        return \Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer::make($content)
+            ->fileAttachmentsDisk('public')
+            ->fileAttachmentsVisibility('public')
+            ->toHtml();
+    }
+
+    private function resolveLocalImages(string $html): string
+    {
+        $disk = Storage::disk('public');
+        $diskUrl = rtrim($disk->url(''), '/');
+        $diskUrlParts = parse_url($diskUrl) ?: [];
+        $diskPath = rtrim((string) ($diskUrlParts['path'] ?? ''), '/') . '/';
+        $root = realpath(config('filesystems.disks.public.root', storage_path('app/public')));
+
+        if ($root === false) {
+            return $html;
+        }
+
+        $document = new DOMDocument('1.0', 'UTF-8');
+        $previousErrors = libxml_use_internal_errors(true);
+
+        try {
+            $document->loadHTML(
+                '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>',
+                LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD,
+            );
+
+            foreach ($document->getElementsByTagName('img') as $image) {
+                if (! $image instanceof DOMElement) {
+                    continue;
+                }
+
+                $source = trim($image->getAttribute('src'));
+                $parts = parse_url($source);
+
+                if (! is_array($parts)) {
+                    $image->removeAttribute('src');
+                    continue;
+                }
+
+                if (isset($parts['host']) && strcasecmp((string) $parts['host'], (string) ($diskUrlParts['host'] ?? '')) !== 0) {
+                    $image->removeAttribute('src');
+                    continue;
+                }
+
+                $sourcePath = (string) ($parts['path'] ?? '');
+
+                if (! str_starts_with($sourcePath, $diskPath)) {
+                    $image->removeAttribute('src');
+                    continue;
+                }
+
+                $relativePath = rawurldecode(substr($sourcePath, strlen($diskPath)));
+
+                if ($relativePath === '' || str_contains($relativePath, '\\') || str_contains($relativePath, "\0")) {
+                    $image->removeAttribute('src');
+                    continue;
+                }
+
+                $segments = explode('/', $relativePath);
+
+                if (in_array('..', $segments, true) || ! $disk->exists($relativePath)) {
+                    $image->removeAttribute('src');
+                    continue;
+                }
+
+                $localPath = realpath($disk->path($relativePath));
+
+                if ($localPath === false || ! str_starts_with($localPath, $root . DIRECTORY_SEPARATOR)) {
+                    $image->removeAttribute('src');
+                    continue;
+                }
+
+                $mimeType = function_exists('mime_content_type') ? mime_content_type($localPath) : false;
+
+                if (! in_array($mimeType, ['image/jpeg', 'image/png', 'image/gif', 'image/bmp'], true)) {
+                    $image->removeAttribute('src');
+                    continue;
+                }
+
+                $image->setAttribute('src', $localPath);
+                $image->removeAttribute('srcset');
+                $image->removeAttribute('sizes');
+                $image->removeAttribute('loading');
+            }
+
+            $body = $document->getElementsByTagName('body')->item(0);
+
+            if (! $body) {
+                return '';
+            }
+
+            $rendered = '';
+
+            foreach ($body->childNodes as $child) {
+                $rendered .= $document->saveHTML($child);
+            }
+
+            return $rendered;
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousErrors);
+        }
+    }
 }
