@@ -55,10 +55,10 @@
         <x-filament::section class="mb-5">
             <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 2rem; row-gap: 1rem; width: 100%;">
                 <div style="display: flex; flex: 1 1 18rem; min-width: 0; align-items: center; gap: 1rem;">
-                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                         <x-filament::icon
                             icon="{{ $isAllDocs ? 'heroicon-o-book-open' : 'heroicon-o-folder-open' }}"
-                            class="h-7 w-7"
+                            style="width: 2.25rem; height: 2.25rem;"
                         />
                     </div>
                     <div style="min-width: 0;">
@@ -90,10 +90,10 @@
                     <x-filament::section>
                         <div class="flex flex-wrap items-center justify-between gap-4">
                             <div class="flex min-w-0 items-center gap-4">
-                                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                                     <x-filament::icon
                                         :icon="$article->is_restricted ? 'heroicon-o-lock-closed' : 'heroicon-o-document-text'"
-                                        class="h-6 w-6"
+                                        style="width: 1.875rem; height: 1.875rem;"
                                     />
                                 </div>
                                 <div class="min-w-0">
