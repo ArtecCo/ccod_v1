@@ -53,25 +53,29 @@
         </x-filament::section>
     @elseif ($selectedModule)
         <x-filament::section class="mb-5">
-            <x-slot name="heading">
-                <div class="flex flex-wrap items-center gap-3">
-                    <x-filament::icon icon="heroicon-o-folder-open" class="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                    <span>{{ $selectedModule->name }}</span>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-3">
+                        <x-filament::icon icon="heroicon-o-folder-open" class="h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" />
+                        <h2 class="text-lg font-semibold text-gray-950 dark:text-white">
+                            {{ $selectedModule->name }}
+                        </h2>
+                    </div>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        {{ filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.' }}
+                    </p>
                 </div>
-            </x-slot>
-            <x-slot name="description">
-                {{ filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.' }}
-            </x-slot>
 
-            <div class="mt-4 max-w-xl">
-                <x-filament::input.wrapper>
-                    <x-filament::input
-                        type="search"
-                        wire:model.live.debounce.300ms="search"
-                        placeholder="Search articles..."
-                        aria-label="Search articles"
-                    />
-                </x-filament::input.wrapper>
+                <div class="w-full sm:max-w-sm sm:shrink-0">
+                    <x-filament::input.wrapper>
+                        <x-filament::input
+                            type="search"
+                            wire:model.live.debounce.300ms="search"
+                            placeholder="Search articles..."
+                            aria-label="Search articles"
+                        />
+                    </x-filament::input.wrapper>
+                </div>
             </div>
         </x-filament::section>
 
