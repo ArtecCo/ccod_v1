@@ -182,7 +182,6 @@ class ConsolidatedResourceCostBreakdown extends TableWidget
                         ->pluck('region', 'region')
                         ->all()),
             ])
-            ->persistInSession()
             ->defaultSort('cost_eur', 'desc')
             ->toolbarActions([
                 XlsxExportAction::make()
@@ -199,7 +198,7 @@ class ConsolidatedResourceCostBreakdown extends TableWidget
                     }),
             ])
             ->paginated([10, 25, 50])
-            ->defaultPaginationPageOption(25)
+            ->defaultPaginationPageOption(10)
             ->striped(false)
             ->recordActions([]);
     }
