@@ -106,6 +106,7 @@ class AdminPanelProvider extends PanelProvider
                 $baseItems = [];
                 if ($user instanceof User) $baseItems[] = NavigationItem::make('Dashboard')->icon(Heroicon::OutlinedHome)->url(Dashboard::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.pages.dashboard'));
                 $baseItems[] = NavigationItem::make('Notifications')->icon(Heroicon::OutlinedBell)->url(ClientNotifications::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.pages.notifications'));
+                $baseItems[] = NavigationItem::make('Legal')->icon(Heroicon::OutlinedScale)->url(\\App\\Filament\\Pages\\Legal\\Legal::getUrl(panel: 'admin'))->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.pages.legal'));
                 if ($user instanceof User && $authz->hasPermission($user, 'documentation.view')) $baseItems[] = NavigationItem::make('Documentation')->icon(Heroicon::OutlinedDocumentText)->url(DocumentationResource::getUrl())->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.documentations.*'));
 
                 $base = NavigationGroup::make()->items($baseItems);
