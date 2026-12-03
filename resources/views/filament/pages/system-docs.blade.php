@@ -32,7 +32,7 @@
             @if ($selectedArticle->author?->name)
                 <div class="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-gray-600 dark:text-gray-300">
                     <x-filament::icon icon="heroicon-o-user" class="h-4 w-4 text-gray-400" />
-                    <span>Updated by {{ $selectedArticle->author->name }}</span>
+                    <span>By {{ $selectedArticle->author->name }}</span>
                 </div>
             @endif
 
