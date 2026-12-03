@@ -9,7 +9,7 @@
                 @endif
             </td>
             <td class="ccod-pdf-header-title">
-                {{ $documentTitle }}
+                Documentation
             </td>
         </tr>
     </table>
