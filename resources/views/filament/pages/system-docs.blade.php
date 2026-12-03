@@ -51,18 +51,21 @@
 
             {{ $this->content }}
         </x-filament::section>
-    @elseif ($selectedModule)
+    @elseif ($selectedModule || $isAllDocs)
         <x-filament::section class="mb-5">
             <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 2rem; row-gap: 1rem; width: 100%;">
                 <div style="flex: 1 1 18rem; min-width: 0;">
                     <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <x-filament::icon icon="heroicon-o-folder-open" style="width: 1.25rem; height: 1.25rem; flex: 0 0 auto;" />
+                        <x-filament::icon
+                            icon="{{ $isAllDocs ? 'heroicon-o-book-open' : 'heroicon-o-folder-open' }}"
+                            style="width: 1.25rem; height: 1.25rem; flex: 0 0 auto;"
+                        />
                         <h2 style="margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600;">
-                            {{ $selectedModule->name }}
+                            {{ $isAllDocs ? 'All documentation' : $selectedModule->name }}
                         </h2>
                     </div>
                     <p style="margin: 0.35rem 0 0 2rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-500);">
-                        {{ filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.' }}
+                        {{ $isAllDocs ? 'Browse all published articles across the System Docs library.' : (filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.') }}
                     </p>
                 </div>
 
@@ -93,6 +96,9 @@
                                         {{ $article->title }}
                                     </h3>
                                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                        @if ($isAllDocs && $article->module)
+                                            {{ $article->module->name }} ·
+                                        @endif
                                         Updated {{ $article->updated_at?->format('d M Y') }}
                                     </p>
                                 </div>
@@ -110,10 +116,12 @@
                     </x-filament::section>
                 @endforeach
             </div>
+
+            {{ $articles->links() }}
         @else
             <x-filament::empty-state icon="heroicon-o-document-text">
                 <x-slot name="heading">
-                    {{ filled($search) ? 'No matching articles' : 'No articles in this module' }}
+                    {{ filled($search) ? 'No matching articles' : ($isAllDocs ? 'No documentation available' : 'No articles in this module') }}
                 </x-slot>
                 <x-slot name="description">
                     {{ filled($search) ? 'Try a different search term.' : 'Published articles will appear here when available.' }}
