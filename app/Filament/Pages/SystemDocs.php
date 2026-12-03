@@ -68,6 +68,32 @@ class SystemDocs extends Page
             ->all();
     }
 
+    public function content(Schema $schema): Schema
+    {
+        $article = $this->selectedArticleId
+            ? SystemDoc::query()
+                ->whereKey($this->selectedArticleId)
+                ->where('module_id', $this->selectedModuleId)
+                ->where('is_published', true)
+                ->first()
+            : null;
+
+        return $schema->components([
+            Section::make('Article')
+                ->schema([
+                    AdvancedRichEntry::make('content')
+                        ->hiddenLabel()
+                        ->state(fn (): string => $article?->content ?? '')
+                        ->anchorHeadings()
+                        ->columnSpanFull()
+                        ->extraAttributes([
+                            'class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto',
+                        ]),
+                ])
+                ->columnSpanFull(),
+        ]);
+    }
+
     public function selectArticle(int $articleId): void
     {
         $article = SystemDoc::query()
@@ -102,23 +128,6 @@ class SystemDocs extends Page
             ? $articles->firstWhere('id', $this->selectedArticleId)
             : null;
 
-        $articleContent = '';
-
-        if ($selectedArticle && filled($selectedArticle->content)) {
-            $storedContent = $selectedArticle->content;
-            $decodedContent = json_decode($storedContent, true);
-            $isRichEditorDocument = json_last_error() === JSON_ERROR_NONE
-                && is_array($decodedContent)
-                && ($decodedContent['type'] ?? null) === 'doc';
-
-            $articleContent = $isRichEditorDocument
-                ? AdvancedRichContentRenderer::make($storedContent)
-                    ->fileAttachmentsDisk('public')
-                    ->fileAttachmentsVisibility('public')
-                    ->toHtml()
-                : Str::markdown($storedContent, ['max_nesting_level' => 100]);
-        }
-
-        return compact('selectedModule', 'articles', 'selectedArticle', 'articleContent');
+        return compact('selectedModule', 'articles', 'selectedArticle');
     }
 }
