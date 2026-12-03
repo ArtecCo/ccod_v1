@@ -159,7 +159,7 @@ class SystemDocs extends Page
 
         $articlesQuery = $isAllDocs
             ? SystemDoc::query()
-                ->with('module')
+                ->with(['module', 'author'])
                 ->where('is_published', true)
                 ->orderBy(SystemDocModule::query()
                     ->select('sort_order')
@@ -170,7 +170,7 @@ class SystemDocs extends Page
                 ->orderBy('sort_order')
                 ->orderBy('title')
             : ($selectedModule
-                ? $selectedModule->articles()->where('is_published', true)
+                ? $selectedModule->articles()->with('author')->where('is_published', true)
                 : SystemDoc::query()->whereRaw('1 = 0'));
 
         $articles = $articlesQuery
