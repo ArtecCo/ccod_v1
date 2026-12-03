@@ -54,19 +54,21 @@
     @elseif ($selectedModule || $isAllDocs)
         <x-filament::section class="mb-5">
             <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 2rem; row-gap: 1rem; width: 100%;">
-                <div style="flex: 1 1 18rem; min-width: 0;">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="display: flex; flex: 1 1 18rem; min-width: 0; align-items: center; gap: 1rem;">
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                         <x-filament::icon
                             icon="{{ $isAllDocs ? 'heroicon-o-book-open' : 'heroicon-o-folder-open' }}"
-                            style="width: 1.25rem; height: 1.25rem; flex: 0 0 auto;"
+                            class="h-7 w-7"
                         />
+                    </div>
+                    <div style="min-width: 0;">
                         <h2 style="margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600;">
                             {{ $isAllDocs ? 'All documentation' : $selectedModule->name }}
                         </h2>
+                        <p style="margin: 0.35rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-500);">
+                            {{ $isAllDocs ? 'Browse all published articles across the System Docs library.' : (filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.') }}
+                        </p>
                     </div>
-                    <p style="margin: 0.35rem 0 0 2rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-500);">
-                        {{ $isAllDocs ? 'Browse all published articles across the System Docs library.' : (filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.') }}
-                    </p>
                 </div>
 
                 <div style="flex: 0 1 24rem; min-width: min(100%, 16rem);">
@@ -87,11 +89,11 @@
                 @foreach ($articles as $article)
                     <x-filament::section>
                         <div class="flex flex-wrap items-center justify-between gap-4">
-                            <div class="flex min-w-0 items-start gap-3">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                            <div class="flex min-w-0 items-center gap-4">
+                                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                                     <x-filament::icon
                                         :icon="$article->is_restricted ? 'heroicon-o-lock-closed' : 'heroicon-o-document-text'"
-                                        class="h-5 w-5"
+                                        class="h-6 w-6"
                                     />
                                 </div>
                                 <div class="min-w-0">
