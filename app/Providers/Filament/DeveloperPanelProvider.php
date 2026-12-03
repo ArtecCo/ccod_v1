@@ -10,7 +10,6 @@ use App\Filament\Auth\BoschAppAuthentication;
 use App\Filament\GlobalSearch\NavigationOnlyGlobalSearchProvider;
 use App\Filament\Pages\LogsControl;
 use App\Filament\Pages\MaintenanceMode;
-use App\Filament\Pages\PillColors;
 use App\Filament\Pages\Reports;
 use App\Filament\Pages\SendNotification;
 use App\Filament\Pages\Styling;
@@ -112,7 +111,6 @@ class DeveloperPanelProvider extends PanelProvider
                 TabAccess::class,
                 MfaSettingsPage::class,
                 SendNotification::class,
-                PillColors::class,
                 LogsControl::class,
                 DatabaseTablePage::class,
                 MaintenanceMode::class,
