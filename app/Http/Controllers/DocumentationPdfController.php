@@ -26,11 +26,15 @@ class DocumentationPdfController extends Controller
         return $this->generate($documentation);
     }
 
-    public function systemDoc(SystemDoc $systemDoc): Response
+    public function systemDoc(SystemDoc $systemDoc, AccessAuthorizationService $authorization): Response
     {
         $user = auth('web')->user();
 
         abort_unless($user instanceof User && $user->is_active && $systemDoc->is_published, 403);
+
+        if ($systemDoc->is_restricted) {
+            abort_unless($authorization->hasPermission($user, 'documentation.restricted.view'), 403);
+        }
 
         return $this->generate($systemDoc);
     }
