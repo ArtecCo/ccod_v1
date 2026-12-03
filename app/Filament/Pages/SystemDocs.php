@@ -33,6 +33,7 @@ class SystemDocs extends Page
     public ?int $selectedModuleId = null;
     public ?int $selectedArticleId = null;
     public string $search = '';
+    public bool $returnToAllDocs = false;
 
     public function mount(): void
     {
@@ -117,6 +118,8 @@ class SystemDocs extends Page
 
     public function selectArticle(int $articleId): void
     {
+        $this->returnToAllDocs = $this->moduleSlug === 'all';
+
         $article = SystemDoc::query()
             ->whereKey($articleId)
             ->where('is_published', true)
@@ -133,6 +136,12 @@ class SystemDocs extends Page
     {
         $this->selectedArticleId = null;
         $this->articleSlug = null;
+
+        if ($this->returnToAllDocs) {
+            $this->selectedModuleId = null;
+            $this->moduleSlug = 'all';
+            $this->returnToAllDocs = false;
+        }
     }
 
     public function updatedSearch(): void
