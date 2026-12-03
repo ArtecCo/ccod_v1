@@ -105,12 +105,18 @@ class SystemDocs extends Page
         $articleContent = '';
 
         if ($selectedArticle && filled($selectedArticle->content)) {
-            $articleContent = preg_match('/<\/?[a-z][^>]*>/i', $selectedArticle->content)
-                ? AdvancedRichContentRenderer::make($selectedArticle->content)
+            $storedContent = $selectedArticle->content;
+            $decodedContent = json_decode($storedContent, true);
+            $isRichEditorDocument = json_last_error() === JSON_ERROR_NONE
+                && is_array($decodedContent)
+                && ($decodedContent['type'] ?? null) === 'doc';
+
+            $articleContent = $isRichEditorDocument
+                ? AdvancedRichContentRenderer::make($storedContent)
                     ->fileAttachmentsDisk('public')
                     ->fileAttachmentsVisibility('public')
                     ->toHtml()
-                : Str::markdown($selectedArticle->content, ['max_nesting_level' => 100]);
+                : Str::markdown($storedContent, ['max_nesting_level' => 100]);
         }
 
         return compact('selectedModule', 'articles', 'selectedArticle', 'articleContent');
