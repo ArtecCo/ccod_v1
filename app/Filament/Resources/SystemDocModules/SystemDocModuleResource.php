@@ -20,7 +20,7 @@ class SystemDocModuleResource extends Resource
     protected static ?string $model = SystemDocModule::class;
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
     protected static ?string $navigationLabel = 'Modules';
-    protected static ?string $navigationGroup = 'System Docs';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Docs';
     protected static ?int $navigationSort = 1;
 
     public static function canViewAny(): bool

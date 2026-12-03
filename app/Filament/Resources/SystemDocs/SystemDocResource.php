@@ -27,7 +27,7 @@ class SystemDocResource extends Resource
     protected static ?string $model = SystemDoc::class;
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
     protected static ?string $navigationLabel = 'Articles';
-    protected static ?string $navigationGroup = 'System Docs';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Docs';
     protected static ?int $navigationSort = 2;
 
     public static function canViewAny(): bool
