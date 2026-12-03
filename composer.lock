@@ -2704,16 +2704,16 @@
         },
         {
             "name": "kisame76/filament-advanced-rich-editor",
-            "version": "v1.10.0",
+            "version": "v1.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Kisame76/filament-advanced-rich-editor.git",
-                "reference": "1206e3ea315a31e5a73d792ab1e1d816d8787347"
+                "reference": "a2eadd464bd69559c76e9223d07d7b386886f96c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Kisame76/filament-advanced-rich-editor/zipball/1206e3ea315a31e5a73d792ab1e1d816d8787347",
-                "reference": "1206e3ea315a31e5a73d792ab1e1d816d8787347",
+                "url": "https://api.github.com/repos/Kisame76/filament-advanced-rich-editor/zipball/a2eadd464bd69559c76e9223d07d7b386886f96c",
+                "reference": "a2eadd464bd69559c76e9223d07d7b386886f96c",
                 "shasum": ""
             },
             "require": {
