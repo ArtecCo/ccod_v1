@@ -175,13 +175,46 @@ def build():
     doc.add_paragraph("Prepared from the reviewed repository source. Deployment-specific schedules and settings must be verified on the live server.")
     doc.add_page_break()
 
-    # Contents page with a Word TOC field; Word can refresh it on open.
-    h = doc.add_heading("Contents", level=1)
+    # Contents page with a standards-compliant complex Word TOC field.
+    # Word populates this field when fields are updated/opened.
+    doc.add_heading("Contents", level=1)
     p = doc.add_paragraph()
-    fld = OxmlElement("w:fldSimple")
-    fld.set(qn("w:instr"), 'TOC \\o "1-3" \\h \\z \\u')
-    p._p.append(fld)
-    doc.add_paragraph("If the contents list is empty, update the table of contents in Microsoft Word.")
+    r = p.add_run()
+    begin = OxmlElement("w:fldChar")
+    begin.set(qn("w:fldCharType"), "begin")
+    begin.set(qn("w:dirty"), "true")
+    r._r.append(begin)
+
+    instr_run = OxmlElement("w:r")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = ' TOC \\o "1-3" \\h \\z \\u '
+    instr_run.append(instr)
+    p._p.append(instr_run)
+
+    separate_run = OxmlElement("w:r")
+    separate = OxmlElement("w:fldChar")
+    separate.set(qn("w:fldCharType"), "separate")
+    separate_run.append(separate)
+    p._p.append(separate_run)
+
+    placeholder = p.add_run("Right-click here and choose Update Field to build the table of contents.")
+    placeholder.italic = True
+    placeholder.font.color.rgb = RGBColor.from_string(MID)
+
+    end_run = OxmlElement("w:r")
+    end = OxmlElement("w:fldChar")
+    end.set(qn("w:fldCharType"), "end")
+    end_run.append(end)
+    p._p.append(end_run)
+
+    # Ask Word to refresh fields when the document is opened.
+    settings = doc.settings._element
+    update_fields = settings.find(qn("w:updateFields"))
+    if update_fields is None:
+        update_fields = OxmlElement("w:updateFields")
+        settings.append(update_fields)
+    update_fields.set(qn("w:val"), "true")
     doc.add_page_break()
 
     i = 0
