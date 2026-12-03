@@ -61,7 +61,6 @@ class DocumentationPdfController extends Controller
         $primaryPalette = FilamentStyling::colors()['primary'] ?? [];
         $accentColor = $primaryPalette[600] ?? $primaryPalette['600'] ?? '#d97706';
         $logoPath = $this->resolveBrandLogo($styling?->logo_light);
-        $logoDataUri = $this->logoDataUri($logoPath);
 
         $footer = new HtmlString(
             '<p class="ccod-pdf-footer">'
@@ -72,17 +71,15 @@ class DocumentationPdfController extends Controller
 
         $fontPath = public_path('fonts/instrument_sans/InstrumentSans-VariableFont_wdth,wght.ttf');
         $italicFontPath = public_path('fonts/instrument_sans/InstrumentSans-Italic-VariableFont_wdth,wght.ttf');
-        $fontContents = is_file($fontPath) ? file_get_contents($fontPath) : false;
-        $italicFontContents = is_file($italicFontPath) ? file_get_contents($italicFontPath) : false;
 
         $fontCss = '';
 
-        if (is_string($fontContents)) {
-            $fontCss .= '@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; src: url("data:font/ttf;base64,' . base64_encode($fontContents) . '") format("truetype"); }';
+        if (is_file($fontPath)) {
+            $fontCss .= '@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; src: url("' . $fontPath . '") format("truetype"); }';
         }
 
-        if (is_string($italicFontContents)) {
-            $fontCss .= '@font-face { font-family: "Instrument Sans"; font-style: italic; font-weight: 400 700; src: url("data:font/ttf;base64,' . base64_encode($italicFontContents) . '") format("truetype"); }';
+        if (is_file($italicFontPath)) {
+            $fontCss .= '@font-face { font-family: "Instrument Sans"; font-style: italic; font-weight: 400 700; src: url("' . $italicFontPath . '") format("truetype"); }';
         }
 
         $stylesheet = $fontCss . '
@@ -242,14 +239,14 @@ class DocumentationPdfController extends Controller
         $brandHeader = '<header class="document-header">'
             . '<div class="brand-row">'
             . ($logoDataUri
-                ? '<img class="brand-logo" style="display:block;width:150px;max-width:150px;max-height:38px;height:auto;" src="' . $logoDataUri . '" alt="' . e($brandName) . '">'
+                ? '<img class="brand-logo" src="' . e($logoPath) . '" alt="' . e($brandName) . '">'
                 : '<div class="brand-name">' . e($brandName) . '</div>')
             . '</div>'
             . '<h1 class="document-title">' . e($documentation->title) . '</h1>'
             . $metadata
             . '</header>';
 
-        $documentHtml = $brandHeader . '<main class="fi-arte-pdf">' . $renderer->toHtml() . '</main>';
+        $documentHtml = $brandHeader . $renderer->toHtml();
 
         return RichEditorPdf::make($documentHtml)
             ->renderer(fn (AdvancedRichContentRenderer $pdfRenderer) => $pdfRenderer
@@ -289,19 +286,5 @@ class DocumentationPdfController extends Controller
             : null;
     }
 
-    private function logoDataUri(?string $path): ?string
-    {
-        if ($path === null || ! is_file($path)) {
-            return null;
-        }
 
-        $mimeType = mime_content_type($path);
-        $contents = file_get_contents($path);
-
-        if (! is_string($mimeType) || ! is_string($contents)) {
-            return null;
-        }
-
-        return 'data:' . $mimeType . ';base64,' . base64_encode($contents);
-    }
 }
