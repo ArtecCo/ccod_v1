@@ -195,12 +195,7 @@
          */
 
         /* Inline toolbar formatting is stored as validated inline CSS. */
-        .document-content span[style*="font-family"] { font-family: inherit; }
         .document-content span[style*="font-size"] { line-height: inherit; }
-        .document-content span[style*="color"] { }
-        .document-content span[style*="background-color"] { }
-        .document-content [style*="text-align"] { }
-        .document-content [style*="line-height"] { }
 
         .document-content s,
         .document-content del,
