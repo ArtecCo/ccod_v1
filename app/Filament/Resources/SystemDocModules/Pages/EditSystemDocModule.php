@@ -12,6 +12,6 @@ class EditSystemDocModule extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [DeleteAction::make()];
+        return [DeleteAction::make()->visible(fn (): bool => ! $this->record->articles()->exists())];
     }
 }
