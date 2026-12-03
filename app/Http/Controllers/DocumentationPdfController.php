@@ -140,6 +140,7 @@ class DocumentationPdfController extends Controller
         return \Kisame76\FilamentAdvancedRichEditor\RichEditor\AdvancedRichContentRenderer::make($content)
             ->fileAttachmentsDisk('public')
             ->fileAttachmentsVisibility('public')
+            ->highlightCode()
             ->toHtml();
     }
 
