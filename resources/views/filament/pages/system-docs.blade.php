@@ -1,31 +1,29 @@
 <x-filament-panels::page>
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <aside class="lg:col-span-3">
-            <x-filament::section
-                heading="System Docs"
-                description="Browse published documentation by module."
-                icon="heroicon-o-book-open"
-            >
-                <div class="flex flex-col gap-2">
-                    @forelse ($modules as $module)
-                        <x-filament::button
-                            color="{{ $selectedModule?->id === $module->id ? 'primary' : 'gray' }}"
-                            :outlined="$selectedModule?->id !== $module->id"
-                            icon="heroicon-o-cube"
-                            badge-color="gray"
-                            class="w-full justify-start"
-                            wire:click="selectModule({{ $module->id }})"
-                        >
-                            {{ $module->name }}
-                            <x-slot name="badge">{{ $module->published_articles_count }}</x-slot>
-                        </x-filament::button>
-                    @empty
-                        <x-filament::empty-state icon="heroicon-o-book-open">
-                            <x-slot name="heading">No modules published</x-slot>
-                            <x-slot name="description">Published documentation modules will appear here.</x-slot>
-                        </x-filament::empty-state>
-                    @endforelse
-                </div>
+            <x-filament::section heading="Modules" icon="heroicon-o-book-open">
+                @if ($modules->isNotEmpty())
+                    <nav class="flex flex-col gap-2" aria-label="System documentation modules">
+                        @foreach ($modules as $module)
+                            <x-filament::button
+                                color="{{ $selectedModule?->id === $module->id ? 'primary' : 'gray' }}"
+                                :outlined="$selectedModule?->id !== $module->id"
+                                icon="heroicon-o-folder"
+                                badge-color="gray"
+                                class="w-full justify-start"
+                                wire:click="selectModule({{ $module->id }})"
+                            >
+                                {{ $module->name }}
+                                <x-slot name="badge">{{ $module->published_articles_count }}</x-slot>
+                            </x-filament::button>
+                        @endforeach
+                    </nav>
+                @else
+                    <x-filament::empty-state icon="heroicon-o-folder">
+                        <x-slot name="heading">No modules published</x-slot>
+                        <x-slot name="description">Published modules will appear here.</x-slot>
+                    </x-filament::empty-state>
+                @endif
             </x-filament::section>
         </aside>
 
@@ -38,7 +36,7 @@
                         outlined
                         wire:click="backToArticles"
                     >
-                        Back to {{ $selectedModule->name }}
+                        Back to articles
                     </x-filament::button>
 
                     <x-filament::button
@@ -66,17 +64,17 @@
                         {!! $articleContent !!}
                     </div>
                 </x-filament::section>
-            @else
+            @elseif ($selectedModule)
                 <x-filament::section
-                    :heading="$selectedModule?->name ?? 'System documentation'"
-                    :description="$selectedModule?->description ?: 'Choose an article below to read the documentation.'"
+                    :heading="$selectedModule->name"
+                    :description="$selectedModule->description ?: 'Select an article to read.'"
                     icon="heroicon-o-folder-open"
                 >
                     @if ($articles->isNotEmpty())
-                        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <div class="flex flex-col gap-3">
                             @foreach ($articles as $article)
                                 <x-filament::section>
-                                    <div class="flex items-center justify-between gap-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
                                         <div class="min-w-0">
                                             <div class="font-medium text-gray-950 dark:text-white">
                                                 {{ $article->title }}
@@ -92,7 +90,7 @@
                                             icon="heroicon-o-arrow-right"
                                             wire:click="selectArticle({{ $article->id }})"
                                         >
-                                            Read
+                                            Read article
                                         </x-filament::button>
                                     </div>
                                 </x-filament::section>
@@ -101,9 +99,16 @@
                     @else
                         <x-filament::empty-state icon="heroicon-o-document-text">
                             <x-slot name="heading">No articles in this module</x-slot>
-                            <x-slot name="description">Published articles will appear here when they are available.</x-slot>
+                            <x-slot name="description">Published articles will appear here when available.</x-slot>
                         </x-filament::empty-state>
                     @endif
+                </x-filament::section>
+            @else
+                <x-filament::section heading="System documentation" icon="heroicon-o-document-text">
+                    <x-filament::empty-state icon="heroicon-o-book-open">
+                        <x-slot name="heading">No documentation available</x-slot>
+                        <x-slot name="description">Published modules and their articles will appear here.</x-slot>
+                    </x-filament::empty-state>
                 </x-filament::section>
             @endif
         </main>
