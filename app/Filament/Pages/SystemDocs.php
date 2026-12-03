@@ -59,6 +59,13 @@ class SystemDocs extends Page
 
     public function mount(): void
     {
+        if (blank($this->moduleSlug)) {
+            $this->moduleSlug = 'all';
+            $this->selectedModuleId = null;
+
+            return;
+        }
+
         if ($this->moduleSlug === 'all') {
             $this->selectedModuleId = null;
 
