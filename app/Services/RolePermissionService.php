@@ -12,6 +12,7 @@ class RolePermissionService
     {
         return [
             'documentation.view' => ['category' => 'Documentation', 'name' => 'View documents'],
+            'documentation.restricted.view' => ['category' => 'Documentation', 'name' => 'View restricted documentations'],
             'documentation.create' => ['category' => 'Documentation', 'name' => 'Create documents'],
             'documentation.edit' => ['category' => 'Documentation', 'name' => 'Edit documents'],
             'documentation.delete' => ['category' => 'Documentation', 'name' => 'Delete documents'],
