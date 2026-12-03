@@ -185,6 +185,195 @@
             border: 0;
             border-top: 1px solid #cbd5e1;
         }
+
+        /*
+         * Advanced Rich Editor content support.
+         *
+         * Keep the legacy document shell above unchanged. These rules cover only the
+         * additional markup emitted by AdvancedRichContentRenderer and use CSS supported
+         * by DomPDF (no flexbox, CSS variables, masks or logical properties).
+         */
+
+        /* Inline toolbar formatting is stored as validated inline CSS. */
+        .document-content span[style*="font-family"] { font-family: inherit; }
+        .document-content span[style*="font-size"] { line-height: inherit; }
+        .document-content span[style*="color"] { }
+        .document-content span[style*="background-color"] { }
+        .document-content [style*="text-align"] { }
+        .document-content [style*="line-height"] { }
+
+        .document-content s,
+        .document-content del,
+        .document-content strike { text-decoration: line-through; }
+
+        .document-content mark {
+            padding: 0 1pt;
+            color: inherit;
+            background: #fff2a8;
+        }
+
+        .document-content sup { vertical-align: super; font-size: 75%; }
+        .document-content sub { vertical-align: sub; font-size: 75%; }
+
+        /* Checklist markup: flex-based editor layout is replaced with a print-safe list. */
+        .document-content .fi-arte-task-list {
+            margin: 5pt 0 10pt;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .document-content .fi-arte-task-item {
+            display: block;
+            margin: 0 0 4pt;
+            padding: 0;
+            list-style: none;
+        }
+
+        .document-content .fi-arte-task-item-control {
+            display: inline-block;
+            width: 12pt;
+            margin-right: 4pt;
+            vertical-align: top;
+        }
+
+        .document-content .fi-arte-task-item-box {
+            display: inline-block;
+            width: 8pt;
+            height: 8pt;
+            border: 1px solid #64748b;
+            vertical-align: middle;
+        }
+
+        .document-content .fi-arte-task-item-checked > .fi-arte-task-item-control > .fi-arte-task-item-box {
+            background: #64748b;
+        }
+
+        .document-content .fi-arte-task-item-content {
+            display: inline;
+        }
+
+        .document-content .fi-arte-task-item-checked > .fi-arte-task-item-content {
+            color: #64748b;
+            text-decoration: line-through;
+        }
+
+        /* Callouts retain their meaning without relying on unsupported CSS masks/variables. */
+        .document-content .fi-arte-callout {
+            margin: 10pt 0;
+            padding: 8pt 10pt;
+            border: 1px solid #cbd5e1;
+            border-left: 3px solid #64748b;
+            background: #f8fafc;
+            page-break-inside: avoid;
+        }
+
+        .document-content .fi-arte-callout-note {
+            border-left-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .document-content .fi-arte-callout-tip {
+            border-left-color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .document-content .fi-arte-callout-warning {
+            border-left-color: #ca8a04;
+            background: #fffbeb;
+        }
+
+        .document-content .fi-arte-callout-danger {
+            border-left-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .document-content .fi-arte-callout > :first-child { margin-top: 0; }
+        .document-content .fi-arte-callout > :last-child { margin-bottom: 0; }
+
+        /* Footnotes and image captions emitted by the plugin renderer. */
+        .document-content .fi-arte-footnote-ref {
+            font-size: 7pt;
+            vertical-align: super;
+        }
+
+        .document-content .fi-arte-footnotes {
+            margin-top: 16pt;
+            padding-top: 8pt;
+            border-top: 1px solid #cbd5e1;
+            font-size: 8pt;
+        }
+
+        .document-content .fi-arte-footnote { margin: 0 0 3pt; }
+        .document-content .fi-arte-footnote > p { margin: 0; }
+        .document-content .fi-arte-footnote-back { text-decoration: none; }
+
+        .document-content .fi-arte-figure {
+            margin: 12pt auto;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .document-content .fi-arte-figure img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        .document-content .fi-arte-figure > figcaption {
+            margin-top: 5pt;
+            color: #64748b;
+            font-size: 8pt;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        /* Native details blocks are printed expanded so their content is not lost. */
+        .document-content details {
+            display: block;
+            margin: 10pt 0;
+            padding: 6pt 8pt;
+            border: 1px solid #cbd5e1;
+            page-break-inside: avoid;
+        }
+
+        .document-content summary {
+            display: block;
+            margin-bottom: 5pt;
+            color: #111827;
+            font-weight: bold;
+        }
+
+        /* Rich code highlighting writes token colours inline; retain the old code-block shell. */
+        .document-content .fi-arte-code-block pre {
+            padding: 9pt;
+        }
+
+        .document-content .fi-arte-code-block-language {
+            display: none;
+        }
+
+        .document-content .fi-arte-embed,
+        .document-content .fi-arte-media-block {
+            margin: 10pt 0;
+            page-break-inside: avoid;
+        }
+
+        .document-content .fi-arte-embed-card {
+            display: block;
+            margin: 8pt 0;
+            padding: 7pt 9pt;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .document-content .fi-arte-file {
+            display: inline-block;
+            margin: 3pt 0;
+            padding: 5pt 7pt;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+        }
     </style>
 </head>
 <body>
