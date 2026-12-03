@@ -7,14 +7,16 @@ use App\Models\SystemDocModule;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Pages\Page;
-use Livewire\Attributes\Url;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Kisame76\FilamentAdvancedRichEditor\Infolists\Components\AdvancedRichEntry;
+use Livewire\Attributes\Url;
+use Livewire\WithPagination;
 
 class SystemDocs extends Page
 {
+    use WithPagination;
+
     protected static ?string $slug = 'system-docs-library';
     protected static bool $shouldRegisterNavigation = false;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
@@ -34,6 +36,12 @@ class SystemDocs extends Page
 
     public function mount(): void
     {
+        if ($this->moduleSlug === 'all') {
+            $this->selectedModuleId = null;
+
+            return;
+        }
+
         $modules = SystemDocModule::query()
             ->whereHas('articles', fn ($query) => $query->where('is_published', true));
 
@@ -64,7 +72,14 @@ class SystemDocs extends Page
     /** @return array<NavigationItem> */
     public function getSubNavigation(): array
     {
-        return SystemDocModule::query()
+        $items = [
+            NavigationItem::make('All docs')
+                ->icon(Heroicon::OutlinedBookOpen)
+                ->url(static::getUrl(['module' => 'all'], panel: 'admin'))
+                ->isActiveWhen(fn (): bool => $this->moduleSlug === 'all' && $this->selectedArticleId === null),
+        ];
+
+        $modules = SystemDocModule::query()
             ->whereHas('articles', fn ($query) => $query->where('is_published', true))
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -72,8 +87,9 @@ class SystemDocs extends Page
             ->map(fn (SystemDocModule $module): NavigationItem => NavigationItem::make($module->name)
                 ->icon(Heroicon::OutlinedFolder)
                 ->url(static::getUrl(['module' => $module->slug], panel: 'admin'))
-                ->isActiveWhen(fn (): bool => $this->selectedModuleId === $module->id))
-            ->all();
+                ->isActiveWhen(fn (): bool => $this->selectedModuleId === $module->id));
+
+        return [...$items, ...$modules->all()];
     }
 
     public function content(Schema $schema): Schema
@@ -103,11 +119,13 @@ class SystemDocs extends Page
     {
         $article = SystemDoc::query()
             ->whereKey($articleId)
-            ->where('module_id', $this->selectedModuleId)
             ->where('is_published', true)
+            ->when($this->selectedModuleId !== null, fn ($query) => $query->where('module_id', $this->selectedModuleId))
             ->firstOrFail();
 
         $this->selectedArticleId = $article->id;
+        $this->selectedModuleId = $article->module_id;
+        $this->moduleSlug = $article->module()->value('slug');
         $this->articleSlug = $article->slug;
     }
 
@@ -117,25 +135,51 @@ class SystemDocs extends Page
         $this->articleSlug = null;
     }
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
     protected function getViewData(): array
     {
         $selectedModule = $this->selectedModuleId
             ? SystemDocModule::query()->find($this->selectedModuleId)
             : null;
 
-        $articles = $selectedModule
-            ? $selectedModule->articles()
+        $isAllDocs = $this->moduleSlug === 'all' && $this->selectedArticleId === null;
+
+        $articlesQuery = $isAllDocs
+            ? SystemDoc::query()
+                ->with('module')
                 ->where('is_published', true)
-                ->when(filled($this->search), fn ($query) => $query->where('title', 'like', '%' . trim($this->search) . '%'))
+                ->orderBy(SystemDocModule::query()
+                    ->select('sort_order')
+                    ->whereColumn('system_doc_modules.id', 'system_docs.module_id'))
+                ->orderBy(SystemDocModule::query()
+                    ->select('name')
+                    ->whereColumn('system_doc_modules.id', 'system_docs.module_id'))
                 ->orderBy('sort_order')
                 ->orderBy('title')
-                ->get()
-            : collect();
+            : ($selectedModule
+                ? $selectedModule->articles()->where('is_published', true)
+                : SystemDoc::query()->whereRaw('1 = 0'));
+
+        $articles = $articlesQuery
+            ->when(filled($this->search), fn ($query) => $query->where('title', 'like', '%' . trim($this->search) . '%'))
+            ->paginate(10);
 
         $selectedArticle = $this->selectedArticleId
-            ? $articles->firstWhere('id', $this->selectedArticleId)
+            ? SystemDoc::query()
+                ->with(['module', 'author'])
+                ->whereKey($this->selectedArticleId)
+                ->where('is_published', true)
+                ->first()
             : null;
 
-        return compact('selectedModule', 'articles', 'selectedArticle');
+        if ($selectedArticle) {
+            $selectedModule = $selectedArticle->module;
+        }
+
+        return compact('selectedModule', 'articles', 'selectedArticle', 'isAllDocs');
     }
 }
