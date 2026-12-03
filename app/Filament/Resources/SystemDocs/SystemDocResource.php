@@ -60,14 +60,7 @@ class SystemDocResource extends Resource
                     ->previewStylesheets([asset('css/documentation-preview.css')])
                     ->previewWrapperClass('ccod-documentation-preview')
                     ->minHeight('24rem')->stickyToolbar()
-                    ->toolbarButtons([
-                        ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
-                        ['h2', 'h3', 'fontSize'],
-                        ['alignStart', 'alignCenter', 'alignEnd'],
-                        ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
-                        ['table', 'attachFiles'],
-                        ['undo', 'redo'],
-                    ])
+                    ->preset('full')
                     ->formatStateUsing(function (?string $state): ?string {
                         if (! filled($state)) return $state;
                         return preg_match('/<\/?[a-z][^>]*>/i', $state) ? $state : Str::markdown($state);
