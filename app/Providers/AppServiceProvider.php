@@ -79,12 +79,12 @@ class AppServiceProvider extends ServiceProvider
                     ->visible(fn (): bool => $panel->getId() === 'admin' && auth()->guard('web')->check())
                     ->sort(90),
                 'logout' => fn (Action $action): Action => $action->sort(100),
-                Action::make('changelog')
-                    ->label('Changelog')
-                    ->icon(Heroicon::OutlinedMegaphone)
-                    ->url(fn (): string => \Ysfkaya\ShipLog\Filament\Pages\Changelog::getUrl())
-                    ->visible(fn (): bool => auth()->check())
-                    ->sort(110),
+                Action::make('legal')
+                    ->label('Legal')
+                    ->icon(Heroicon::OutlinedScale)
+                    ->url(fn (): string => \\App\\Filament\\Pages\\Legal\\Legal::getUrl(panel: 'admin'))
+                    ->visible(fn (): bool => $panel->getId() === 'admin' && auth()->guard('web')->check())
+                    ->sort(95),
             ]);
 
             $darkModeCss = FilamentStyling::darkModeTheme() === 'blue'
