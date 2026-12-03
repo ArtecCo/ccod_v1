@@ -238,7 +238,7 @@ class DocumentationPdfController extends Controller
 
         $brandHeader = '<header class="document-header">'
             . '<div class="brand-row">'
-            . ($logoDataUri
+            . ($logoPath !== null
                 ? '<img class="brand-logo" src="' . e($logoPath) . '" alt="' . e($brandName) . '">'
                 : '<div class="brand-name">' . e($brandName) . '</div>')
             . '</div>'
