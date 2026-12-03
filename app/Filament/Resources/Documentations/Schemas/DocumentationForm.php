@@ -64,8 +64,6 @@ class DocumentationForm
                         ->minHeight('24rem')
                         ->stickyToolbar()
                         ->preset('full')
-                        ->callouts()
-                        ->taskList()
                         // Existing pages were stored as Markdown. Convert them for
                         // editing without changing the database until the page is saved.
                         ->formatStateUsing(function (?string $state): ?string {
