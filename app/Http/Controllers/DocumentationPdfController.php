@@ -71,7 +71,7 @@ class DocumentationPdfController extends Controller
         $footer = new HtmlString(
             '<p class="ccod-pdf-footer">'
             . '<span class="ccod-pdf-footer-brand">SX/EAL2-MM · ' . e($brandName) . ' · Documentation</span>'
-            . '<span class="ccod-pdf-page-number">Page {page} of {pages}</span>'
+            . '<span class="ccod-pdf-page-number">Page {page}</span>'
             . '</p>',
         );
 
