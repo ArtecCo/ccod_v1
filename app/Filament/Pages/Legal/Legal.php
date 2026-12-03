@@ -3,15 +3,13 @@
 namespace App\Filament\Pages\Legal;
 
 use App\Models\LegalPage;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Kisame76\FilamentAdvancedRichEditor\Infolists\Components\AdvancedRichEntry;
 
-class Legal extends Page implements HasInfolists
+class Legal extends Page
 {
-    use InteractsWithInfolists;
 
     protected static ?string $navigationLabel = 'Legal';
     protected static ?string $title = 'Legal';
@@ -32,7 +30,7 @@ class Legal extends Page implements HasInfolists
                 && auth()->guard('developers')->user()?->is_active === true);
     }
 
-    public function infolist(Schema $schema): Schema
+    public function content(Schema $schema): Schema
     {
         return $schema->components([
             Section::make('Licenses')
