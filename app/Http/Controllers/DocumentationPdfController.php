@@ -65,7 +65,6 @@ class DocumentationPdfController extends Controller
 
         $header = view('documentations.pdf.header', [
             'brandName' => $brandName,
-            'documentTitle' => $documentation->title,
             'logoDataUri' => $logoDataUri,
         ]);
 
@@ -84,6 +83,7 @@ class DocumentationPdfController extends Controller
         $stylesheet = $fontCss . '
             body { font-family: "Instrument Sans", "DejaVu Sans", sans-serif; color: #202938; }
             h1, h2, h3, h4, h5, h6 { color: #111827; }
+            .ccod-pdf-document-title { margin: 0 0 7pt; font-size: 20pt; line-height: 1.2; }
             a { color: ' . $accentColor . '; }
             .ccod-pdf-header { border-bottom: 2px solid ' . $accentColor . '; padding-bottom: 5pt; }
             .ccod-pdf-header table { width: 100%; border: 0; border-collapse: collapse; }
@@ -96,7 +96,12 @@ class DocumentationPdfController extends Controller
             .ccod-pdf-page-number { float: right; }
         ';
 
-        return RichEditorPdf::fromRenderer($renderer)
+        $documentHtml = '<h1 class="ccod-pdf-document-title">' . e($documentation->title) . '</h1>' . $renderer->toHtml();
+
+        return RichEditorPdf::make($documentHtml)
+            ->renderer(fn (AdvancedRichContentRenderer $pdfRenderer) => $pdfRenderer
+                ->fileAttachmentsDisk('public')
+                ->fileAttachmentsVisibility('public'))
             ->page('a4')
             ->margins(22, 18, 17, 18)
             ->title($documentation->title ?: 'Documentation')
