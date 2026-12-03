@@ -1,17 +1,17 @@
 <?php
 
-namespace App\\Filament\\Pages\\Legal;
+namespace App\Filament\Pages\Legal;
 
-use App\\Models\\LegalPage;
-use Filament\\Facades\\Filament;
-use Filament\\Forms\\Concerns\\InteractsWithForms;
-use Filament\\Forms\\Contracts\\HasForms;
-use Filament\\Notifications\\Notification;
-use Filament\\Pages\\Page;
-use Filament\\Schemas\\Components\\Section;
-use Filament\\Schemas\\Schema;
-use Illuminate\\Support\\Str;
-use Kisame76\\FilamentAdvancedRichEditor\\Forms\\Components\\AdvancedRichEditor;
+use App\Models\LegalPage;
+use Filament\Facades\Filament;
+use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
+use Kisame76\FilamentAdvancedRichEditor\Forms\Components\AdvancedRichEditor;
 
 abstract class LegalDocumentPage extends Page implements HasForms
 {
