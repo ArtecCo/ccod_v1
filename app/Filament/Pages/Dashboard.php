@@ -87,8 +87,6 @@ class Dashboard extends BaseDashboard
                             ? 'Your projects do not currently have any Azure subscriptions assigned. Please contact your administrator for access.'
                             : 'Your user group is not currently assigned to any projects. Please contact your administrator to get access.'
                     )
-                    ->icon('heroicon-o-folder-open')
-                    ->iconColor('gray')
                     ->extraAttributes([
                         'class' => '!bg-transparent !border-0 !shadow-none !ring-0 !rounded-none !px-0 !py-12 text-center [&_.fi-section-header]:justify-center [&_.fi-section-header]:text-center [&_.fi-section-content]:text-center [&_.fi-section-header-heading]:text-xl [&_.fi-section-header-description]:max-w-2xl [&_.fi-section-header-description]:mx-auto',
                     ])
