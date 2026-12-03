@@ -30,6 +30,8 @@ use App\Filament\Resources\TeamsWebhooks\TeamsWebhookResource;
 use App\Filament\Resources\UserGroups\UserGroupResource;
 use App\Filament\Resources\UserInvitations\UserInvitationResource;
 use App\Filament\Resources\DeveloperInvitations\DeveloperInvitationResource;
+use App\Filament\Resources\SystemDocModules\SystemDocModuleResource;
+use App\Filament\Resources\SystemDocs\SystemDocResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Widgets\DeveloperOverview;
 use App\Filament\Widgets\DeveloperRecentActivity;
@@ -85,6 +87,7 @@ class DeveloperPanelProvider extends PanelProvider
                 NavigationGroup::make('Administration')->icon('heroicon-o-cog-6-tooth'),
                 NavigationGroup::make('Notifications')->icon('heroicon-o-bell'),
                 NavigationGroup::make('Operations')->icon('heroicon-o-bolt'),
+                NavigationGroup::make('System Docs')->icon('heroicon-o-book-open'),
                 NavigationGroup::make('Database')->icon('heroicon-o-circle-stack'),
                 NavigationGroup::make('Logging')->icon('heroicon-o-clipboard-document-list'),
                 NavigationGroup::make('Styling')->icon('heroicon-o-paint-brush'),
@@ -106,6 +109,8 @@ class DeveloperPanelProvider extends PanelProvider
                 AuditLogResource::class,
                 NotificationRuleResource::class,
                 TeamsWebhookResource::class,
+                SystemDocModuleResource::class,
+                SystemDocResource::class,
             ])
             ->pages([
                 Dashboard::class,

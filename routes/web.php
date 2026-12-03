@@ -67,6 +67,9 @@ Route::middleware('auth:developers')->get('/developer/reports/{report}/download/
 Route::middleware('auth:web')->get('/documentations/{documentation}/pdf', DocumentationPdfController::class)
     ->name('documentations.pdf');
 
+Route::middleware('auth:web')->get('/system-docs/{systemDoc}/pdf', [DocumentationPdfController::class, 'systemDoc'])
+    ->name('system-docs.pdf');
+
 Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function (): void {
     Route::get('/data', [ClientPortalNotificationController::class, 'index'])->name('index');
     Route::post('/{notification}/read', [ClientPortalNotificationController::class, 'read'])->name('read');

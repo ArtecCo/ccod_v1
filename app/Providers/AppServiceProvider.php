@@ -79,6 +79,12 @@ class AppServiceProvider extends ServiceProvider
                     ->visible(fn (): bool => $panel->getId() === 'admin' && auth()->guard('web')->check())
                     ->sort(90),
                 'logout' => fn (Action $action): Action => $action->sort(100),
+                Action::make('system-docs')
+                    ->label('System Docs')
+                    ->icon(Heroicon::OutlinedBookOpen)
+                    ->url(fn (): string => \\App\\Filament\\Pages\\SystemDocs::getUrl(panel: 'admin'))
+                    ->visible(fn (): bool => $panel->getId() === 'admin' && auth()->guard('web')->check())
+                    ->sort(94),
                 Action::make('legal')
                     ->label('Legal')
                     ->icon(Heroicon::OutlinedScale)

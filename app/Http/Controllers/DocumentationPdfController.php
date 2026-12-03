@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Documentation;
+use App\Models\SystemDoc;
 use App\Models\User;
 use App\Services\AccessAuthorizationService;
 use App\Support\FilamentStyling;
@@ -22,6 +23,20 @@ class DocumentationPdfController extends Controller
 
         abort_unless($user instanceof User && $authorization->hasPermission($user, 'documentation.view'), 403);
 
+        return $this->generate($documentation);
+    }
+
+    public function systemDoc(SystemDoc $systemDoc): Response
+    {
+        $user = auth('web')->user();
+
+        abort_unless($user instanceof User && $user->is_active && $systemDoc->is_published, 403);
+
+        return $this->generate($systemDoc);
+    }
+
+    private function generate(Documentation|SystemDoc $documentation): Response
+    {
         $content = $this->renderContent($documentation->content);
         $content = $this->resolveLocalImages($content);
 
