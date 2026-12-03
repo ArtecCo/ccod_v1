@@ -89,7 +89,10 @@
                         <div class="flex flex-wrap items-center justify-between gap-4">
                             <div class="flex min-w-0 items-start gap-3">
                                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                    <x-filament::icon icon="heroicon-o-document-text" class="h-5 w-5" />
+                                    <x-filament::icon
+                                        :icon="$article->is_restricted ? 'heroicon-o-lock-closed' : 'heroicon-o-document-text'"
+                                        class="h-5 w-5"
+                                    />
                                 </div>
                                 <div class="min-w-0">
                                     <h3 class="font-semibold text-gray-950 dark:text-white">
