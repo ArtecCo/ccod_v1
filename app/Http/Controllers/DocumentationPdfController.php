@@ -84,6 +84,7 @@ class DocumentationPdfController extends Controller
             body { font-family: "Instrument Sans", "DejaVu Sans", sans-serif; color: #202938; }
             h1, h2, h3, h4, h5, h6 { color: #111827; }
             .ccod-pdf-document-title { margin: 0 0 7pt; font-size: 20pt; line-height: 1.2; }
+            .ccod-pdf-meta { margin: 0 0 12pt; color: #64748b; font-size: 8.5pt; }
             a { color: ' . $accentColor . '; }
             .ccod-pdf-header { border-bottom: 2px solid ' . $accentColor . '; padding-bottom: 5pt; }
             .ccod-pdf-header table { width: 100%; border: 0; border-collapse: collapse; }
@@ -96,7 +97,21 @@ class DocumentationPdfController extends Controller
             .ccod-pdf-page-number { float: right; }
         ';
 
-        $documentHtml = '<h1 class="ccod-pdf-document-title">' . e($documentation->title) . '</h1>' . $renderer->toHtml();
+        $author = $documentation->author?->name;
+        $publishedAt = optional($documentation->created_at)->format('d M Y');
+        $updatedAt = $documentation->updated_at && $documentation->updated_at->ne($documentation->created_at)
+            ? $documentation->updated_at->format('d M Y')
+            : null;
+
+        $metadata = '<div class="ccod-pdf-meta">'
+            . ($author ? 'By ' . e($author) . ' · ' : '')
+            . 'Published ' . e((string) $publishedAt)
+            . ($updatedAt ? ' · Updated ' . e($updatedAt) : '')
+            . '</div>';
+
+        $documentHtml = '<h1 class="ccod-pdf-document-title">' . e($documentation->title) . '</h1>'
+            . $metadata
+            . $renderer->toHtml();
 
         return RichEditorPdf::make($documentHtml)
             ->renderer(fn (AdvancedRichContentRenderer $pdfRenderer) => $pdfRenderer
