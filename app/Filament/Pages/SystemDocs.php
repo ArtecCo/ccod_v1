@@ -80,18 +80,14 @@ class SystemDocs extends Page
             : null;
 
         return $schema->components([
-            Section::make('Article')
-                ->schema([
-                    AdvancedRichEntry::make('content')
-                        ->hiddenLabel()
-                        ->state(fn (): string => $article?->content ?? '')
-                        ->anchorHeadings()
-                        ->columnSpanFull()
-                        ->extraAttributes([
-                            'class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto',
-                        ]),
-                ])
+            AdvancedRichEntry::make('content')
+                ->hiddenLabel()
+                ->state(fn (): string => $article?->content ?? '')
+                ->anchorHeadings()
                 ->columnSpanFull()
+                ->extraAttributes([
+                    'class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto',
+                ])
                 ->hidden(fn (): bool => $article === null),
         ]);
     }
