@@ -53,20 +53,20 @@
         </x-filament::section>
     @elseif ($selectedModule)
         <x-filament::section class="mb-5">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-3">
-                        <x-filament::icon icon="heroicon-o-folder-open" class="h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" />
-                        <h2 class="text-lg font-semibold text-gray-950 dark:text-white">
+            <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 2rem; row-gap: 1rem; width: 100%;">
+                <div style="flex: 1 1 18rem; min-width: 0;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <x-filament::icon icon="heroicon-o-folder-open" style="width: 1.25rem; height: 1.25rem; flex: 0 0 auto;" />
+                        <h2 style="margin: 0; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600;">
                             {{ $selectedModule->name }}
                         </h2>
                     </div>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    <p style="margin: 0.35rem 0 0 2rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-500);">
                         {{ filled($selectedModule->description) ? $selectedModule->description : 'Browse the articles in this module.' }}
                     </p>
                 </div>
 
-                <div class="w-full sm:max-w-sm sm:shrink-0">
+                <div style="flex: 0 1 24rem; min-width: min(100%, 16rem);">
                     <x-filament::input.wrapper>
                         <x-filament::input
                             type="search"
