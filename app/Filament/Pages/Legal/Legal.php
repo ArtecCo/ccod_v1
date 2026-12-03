@@ -4,7 +4,8 @@ namespace App\Filament\Pages\Legal;
 
 use App\Models\LegalPage;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Kisame76\FilamentAdvancedRichEditor\Infolists\Components\AdvancedRichEntry;
 
@@ -33,33 +34,32 @@ class Legal extends Page
     public function content(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Licenses')
-                ->schema([
-                    AdvancedRichEntry::make('licenses')
-                        ->hiddenLabel()
-                        ->state(fn () => LegalPage::query()->where('slug', 'licenses')->value('content') ?? '')
-                        ->columnSpanFull()
-                        ->extraAttributes(['class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto']),
-                ])
-                ->columnSpanFull(),
-
-            Section::make('Privacy Policy')
-                ->schema([
-                    AdvancedRichEntry::make('privacy_policy')
-                        ->hiddenLabel()
-                        ->state(fn () => LegalPage::query()->where('slug', 'privacy-policy')->value('content') ?? '')
-                        ->columnSpanFull()
-                        ->extraAttributes(['class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto']),
-                ])
-                ->columnSpanFull(),
-
-            Section::make('Terms & Conditions')
-                ->schema([
-                    AdvancedRichEntry::make('terms_and_conditions')
-                        ->hiddenLabel()
-                        ->state(fn () => LegalPage::query()->where('slug', 'terms-and-conditions')->value('content') ?? '')
-                        ->columnSpanFull()
-                        ->extraAttributes(['class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto']),
+            Tabs::make('Legal documents')
+                ->tabs([
+                    Tab::make('Licenses')
+                        ->schema([
+                            AdvancedRichEntry::make('licenses')
+                                ->hiddenLabel()
+                                ->state(fn () => LegalPage::query()->where('slug', 'licenses')->value('content') ?? '')
+                                ->columnSpanFull()
+                                ->extraAttributes(['class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto']),
+                        ]),
+                    Tab::make('Privacy Policy')
+                        ->schema([
+                            AdvancedRichEntry::make('privacy_policy')
+                                ->hiddenLabel()
+                                ->state(fn () => LegalPage::query()->where('slug', 'privacy-policy')->value('content') ?? '')
+                                ->columnSpanFull()
+                                ->extraAttributes(['class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto']),
+                        ]),
+                    Tab::make('Terms & Conditions')
+                        ->schema([
+                            AdvancedRichEntry::make('terms_and_conditions')
+                                ->hiddenLabel()
+                                ->state(fn () => LegalPage::query()->where('slug', 'terms-and-conditions')->value('content') ?? '')
+                                ->columnSpanFull()
+                                ->extraAttributes(['class' => 'fi-prose documentation-article-content w-full max-w-none overflow-x-auto']),
+                        ]),
                 ])
                 ->columnSpanFull(),
         ]);
