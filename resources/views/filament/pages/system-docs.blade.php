@@ -100,6 +100,9 @@
                                             {{ $article->module->name }} ·
                                         @endif
                                         Updated {{ $article->updated_at?->format('d M Y') }}
+                                        @if ($article->author?->name)
+                                            · By {{ $article->author->name }}
+                                        @endif
                                     </p>
                                 </div>
                             </div>
