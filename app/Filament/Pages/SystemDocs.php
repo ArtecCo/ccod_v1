@@ -77,7 +77,7 @@ class SystemDocs extends Page
             NavigationItem::make('All docs')
                 ->icon(Heroicon::OutlinedBookOpen)
                 ->url(static::getUrl(['module' => 'all'], panel: 'admin'))
-                ->isActiveWhen(fn (): bool => $this->moduleSlug === 'all' && $this->selectedArticleId === null),
+                ->isActiveWhen(fn (): bool => $this->moduleSlug === 'all' || $this->returnToAllDocs),
         ];
 
         $modules = SystemDocModule::query()
@@ -88,7 +88,7 @@ class SystemDocs extends Page
             ->map(fn (SystemDocModule $module): NavigationItem => NavigationItem::make($module->name)
                 ->icon(Heroicon::OutlinedFolder)
                 ->url(static::getUrl(['module' => $module->slug], panel: 'admin'))
-                ->isActiveWhen(fn (): bool => $this->selectedModuleId === $module->id));
+                ->isActiveWhen(fn (): bool => ! $this->returnToAllDocs && $this->selectedModuleId === $module->id));
 
         return [...$items, ...$modules->all()];
     }
