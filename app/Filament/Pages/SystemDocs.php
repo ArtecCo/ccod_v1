@@ -7,7 +7,6 @@ use App\Models\SystemDocModule;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Pages\Page;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -81,21 +80,6 @@ class SystemDocs extends Page
             : null;
 
         return $schema->components([
-            Section::make()
-                ->schema([
-                    TextEntry::make('title')
-                        ->label('')
-                        ->state(fn (): string => $article?->title ?? '')
-                        ->size('3xl')
-                        ->weight('bold')
-                        ->extraAttributes([
-                            'class' => 'tracking-tight',
-                        ])
-                        ->hidden(fn (): bool => $article === null),
-                ])
-                ->columnSpanFull()
-                ->hidden(fn (): bool => $article === null),
-
             Section::make('Article')
                 ->schema([
                     AdvancedRichEntry::make('content')
