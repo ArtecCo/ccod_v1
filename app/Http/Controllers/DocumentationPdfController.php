@@ -83,7 +83,6 @@ class DocumentationPdfController extends Controller
         }
 
         $stylesheet = $fontCss . '
-            @page { size: A4; margin: 22mm 18mm 17mm; }
             * { box-sizing: border-box; }
             html, body { margin: 0; padding: 0; }
             body {
@@ -103,8 +102,9 @@ class DocumentationPdfController extends Controller
             }
             .brand-logo {
                 display: block;
-                max-width: 150px;
-                max-height: 38px;
+                width: 180px;
+                max-width: 180px;
+                max-height: 50px;
             }
             .brand-name {
                 color: ' . $accentColor . ';
@@ -253,7 +253,7 @@ class DocumentationPdfController extends Controller
                 ->fileAttachmentsDisk('public')
                 ->fileAttachmentsVisibility('public'))
             ->page('a4')
-            ->margins(22, 18, 17, 18)
+            ->margins(5, 5, 17, 5)
             ->title($documentation->title ?: 'Documentation')
             ->footer($footer)
             ->stylesheet($stylesheet)
