@@ -31,6 +31,12 @@ class UserResource extends Resource
     public static function canEdit($record): bool { return static::canManage('users.edit'); }
     public static function canDelete($record): bool
     {
+        $developer = auth()->guard('developers')->user();
+
+        if ($developer instanceof Developer) {
+            return (bool) $developer->is_active;
+        }
+
         $user = auth()->guard('web')->user();
 
         return $user instanceof User
