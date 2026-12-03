@@ -9,8 +9,10 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Kisame76\FilamentAdvancedRichEditor\Infolists\Components\AdvancedRichEntry;
 
-class Legal extends Page
+class Legal extends Page implements HasInfolists
 {
+    use InteractsWithInfolists;
+
     protected static ?string $navigationLabel = 'Legal';
     protected static ?string $title = 'Legal';
     protected static ?string $slug = 'legal';
