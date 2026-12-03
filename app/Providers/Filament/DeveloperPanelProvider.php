@@ -85,6 +85,7 @@ class DeveloperPanelProvider extends PanelProvider
                 NavigationGroup::make('Database')->icon('heroicon-o-circle-stack'),
                 NavigationGroup::make('Logging')->icon('heroicon-o-clipboard-document-list'),
                 NavigationGroup::make('Styling')->icon('heroicon-o-paint-brush'),
+                NavigationGroup::make('Legal')->icon('heroicon-o-scale'),
                 NavigationGroup::make('Maintenance')->icon('heroicon-o-wrench-screwdriver'),
             ])
             ->resources([
@@ -107,6 +108,9 @@ class DeveloperPanelProvider extends PanelProvider
                 Dashboard::class,
                 DeveloperProfile::class,
                 Styling::class,
+                Licenses::class,
+                PrivacyPolicy::class,
+                TermsAndConditions::class,
                 Reports::class,
                 TabAccess::class,
                 MfaSettingsPage::class,
